@@ -165,11 +165,7 @@ func (s *notifierGRPCServer) ListConfigOptions(ctx context.Context, req *proto.L
 	if err != nil {
 		return nil, err
 	}
-	out := make([]*proto.ConfigFieldOption, len(opts))
-	for i, o := range opts {
-		out[i] = &proto.ConfigFieldOption{Value: o.Value, Label: o.Label}
-	}
-	return &proto.ListConfigOptionsResponse{Options: out}, nil
+	return &proto.ListConfigOptionsResponse{Options: configOptionsToProto(opts)}, nil
 }
 
 func (s *notifierGRPCServer) roles() (ChatMemberRoler, error) {
@@ -247,11 +243,11 @@ func (c *notifierGRPCClient) ListConfigOptions(ctx context.Context, tenantID, ke
 	if err != nil {
 		return nil, err
 	}
-	out := make([]ConfigOption, len(resp.Options))
-	for i, o := range resp.Options {
-		out[i] = ConfigOption{Value: o.Value, Label: o.Label}
+	if len(resp.Options) == 0 {
+		// A successful empty notifier listing returns an empty slice to callers.
+		return []ConfigOption{}, nil
 	}
-	return out, nil
+	return configOptionsFromProto(resp.Options), nil
 }
 
 func (c *notifierGRPCClient) GetChatMember(ctx context.Context, tenantID, userID string, config map[string]string) (ChatMember, error) {

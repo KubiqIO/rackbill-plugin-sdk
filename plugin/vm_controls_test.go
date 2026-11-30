@@ -57,8 +57,8 @@ func (v *controlsVM) VMSetGroup(_ context.Context, _ VMRef, id, name string) (VM
 	return VMGroup{ID: "3", Name: name}, nil
 }
 
-func TestVMControlsRoundTrip(t *testing.T) {
-	impl := &controlsVM{}
+func dialProvisionerRPC(t *testing.T, impl Provisioner) proto.ProvisionerClient {
+	t.Helper()
 	lis := bufconn.Listen(1 << 20)
 	srv := grpc.NewServer()
 	proto.RegisterProvisionerServer(srv, ProvisionerServer(impl))
@@ -70,7 +70,12 @@ func TestVMControlsRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	c := ProvisionerClient(proto.NewProvisionerClient(conn))
+	return proto.NewProvisionerClient(conn)
+}
+
+func TestVMControlsRoundTrip(t *testing.T) {
+	impl := &controlsVM{}
+	c := ProvisionerClient(dialProvisionerRPC(t, impl))
 	ctx := t.Context()
 
 	info, err := c.Describe(ctx)
