@@ -21,11 +21,19 @@ func serveSetup() {
 	serveSetupOnce.Do(redirectStdLog)
 }
 
+// MaxGRPCMessageBytes caps a single plugin gRPC request or response message.
+// Raised from grpc-go's 4 MiB default so 4 MiB game file writes plus protobuf
+// framing and large registrar/IPAM listing responses do not fail with
+// RESOURCE_EXHAUSTED.
+const MaxGRPCMessageBytes = 16 << 20
+
 // grpcServer is the GRPCServer every Serve* passes to go-plugin: the
 // default server plus the interceptors that apply the agent's log level
 // from call metadata and record each RPC at debug.
 func grpcServer(opts []grpc.ServerOption) *grpc.Server {
 	opts = append(opts,
+		grpc.MaxRecvMsgSize(MaxGRPCMessageBytes),
+		grpc.MaxSendMsgSize(MaxGRPCMessageBytes),
 		grpc.ChainUnaryInterceptor(unaryServerInterceptor),
 		grpc.ChainStreamInterceptor(streamServerInterceptor),
 	)

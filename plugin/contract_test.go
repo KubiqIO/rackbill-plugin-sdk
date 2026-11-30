@@ -29,7 +29,7 @@ import (
 // first if not. The failure message prints the new value.
 // Content providers require a host that recognizes the content kind and
 // offers its static packs through the portal content draft workflow.
-const pinnedContractSurface = "a0714dedbce90547081c27afc6347939eeff5565993a8d66ce3588b9fe5b453c"
+const pinnedContractSurface = "45126a1c43990c20a11de9b74dea3d506ed68092c1b0542dc0e86d0dd7ac1ede"
 
 const protoPackage = "rackbill.plugin.v1"
 
