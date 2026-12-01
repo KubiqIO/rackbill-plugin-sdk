@@ -1,6 +1,6 @@
 module rackbill.com/sdk
 
-go 1.26.10
+go 1.26.11
 
 require (
 	github.com/hashicorp/go-plugin v1.8.0
