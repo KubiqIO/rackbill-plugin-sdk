@@ -3,7 +3,11 @@ package plugin
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"log/slog"
+	"math"
+	"net/netip"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -72,6 +76,76 @@ func TestLogWritesHclogJSON(t *testing.T) {
 	}
 	if level, _, _ := parseHclogLine(t, lines[1]); level != "warn" {
 		t.Fatalf("second level = %q", level)
+	}
+}
+
+func TestLogStructuredProviderDiagnostics(t *testing.T) {
+	buf := captureLog(t, "err")
+	if LogLevel() != LogError {
+		t.Fatalf("log level = %q, want error", LogLevel())
+	}
+	logger := Log.With("@level", "debug", "@message", "caller message", "@timestamp", "caller timestamp").
+		WithGroup("provider").With("attempt", uint64(1<<34)).WithGroup("transfer")
+	logger.Warn("retrying")
+	start := time.Date(2040, 5, 1, 10, 0, 0, 125000000, time.FixedZone("provider", 7200))
+	logger.LogAttrs(t.Context(), slog.LevelError, "transfer interrupted",
+		slog.Group("timing", slog.Time("start", start), slog.Duration("elapsed", 1500*time.Millisecond)),
+		slog.Float64("percent", 62.5), slog.Any("peer", netip.MustParseAddr("2001:db8::7")), slog.Attr{},
+	)
+	level, message, fields := parseHclogLine(t, strings.TrimSpace(buf.String()))
+	want := map[string]any{
+		"provider.attempt":                 float64(1 << 34),
+		"provider.transfer.timing.start":   "2040-05-01T08:00:00.125Z",
+		"provider.transfer.timing.elapsed": "1.5s",
+		"provider.transfer.percent":        62.5,
+		"provider.transfer.peer":           "2001:db8::7",
+	}
+	if level != LogError || message != "transfer interrupted" || !reflect.DeepEqual(fields, want) {
+		t.Fatalf("diagnostic record = %q, %q, %v", level, message, fields)
+	}
+}
+
+func TestPluginLogLevelAtStartup(t *testing.T) {
+	cmd := testPluginCommand(t, "notifier-mail", "startup-log")
+	cmd.Env = append(cmd.Env, EnvLogLevel+"=error")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("run plugin: %v, stderr %q", err, &stderr)
+	}
+	level, message, _ := parseHclogLine(t, strings.TrimSpace(stderr.String()))
+	if level != LogError || message != "provider unavailable" {
+		t.Fatalf("startup record = %q, %q", level, message)
+	}
+}
+
+func TestLogHandlerRecoversAfterUnencodableRecord(t *testing.T) {
+	buf := captureLog(t, LogInfo)
+	// A forwarding slog handler may have no optional groups or attributes.
+	handler := Log.Handler().WithGroup("provider").WithAttrs(nil).WithGroup("")
+	record := slog.NewRecord(time.Time{}, slog.LevelInfo, "provider sample", 0)
+	record.AddAttrs(slog.Float64("load", math.NaN()))
+	var badValue *json.UnsupportedValueError
+	if err := handler.Handle(t.Context(), record); !errors.As(err, &badValue) || buf.Len() != 0 {
+		t.Fatalf("invalid sample returned %v and wrote %q", err, buf.String())
+	}
+
+	before := time.Now().UTC().Truncate(time.Microsecond)
+	record = slog.NewRecord(time.Time{}, slog.LevelInfo, "provider recovered", 0)
+	record.AddAttrs(slog.Float64("load", 0.5))
+	if err := handler.Handle(t.Context(), record); err != nil {
+		t.Fatal(err)
+	}
+	line := strings.TrimSpace(buf.String())
+	level, message, fields := parseHclogLine(t, line)
+	if level != LogInfo || message != "provider recovered" || fields["provider.load"] != 0.5 {
+		t.Fatalf("recovery record = %q, %q, %v", level, message, fields)
+	}
+	var header struct {
+		Time time.Time `json:"@timestamp"`
+	}
+	if err := json.Unmarshal([]byte(line), &header); err != nil || header.Time.Before(before) || header.Time.After(time.Now()) {
+		t.Fatalf("timestamp for an undated record = %s, err %v", header.Time, err)
 	}
 }
 

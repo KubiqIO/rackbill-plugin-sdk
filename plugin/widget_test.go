@@ -2,35 +2,14 @@ package plugin
 
 import (
 	"context"
-	"net"
 	"reflect"
 	"testing"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
-	"google.golang.org/grpc/test/bufconn"
 	"rackbill.com/sdk/plugin/proto"
 )
-
-func pluginTestConn(t *testing.T, register func(*grpc.Server) error) *grpc.ClientConn {
-	t.Helper()
-	listener := bufconn.Listen(1 << 20)
-	server := grpc.NewServer()
-	if err := register(server); err != nil {
-		t.Fatal(err)
-	}
-	go server.Serve(listener)
-	t.Cleanup(server.Stop)
-	conn, err := grpc.NewClient("passthrough:///plugin", grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	return conn
-}
 
 type dashboardWidgetProvider struct {
 	catalog []WidgetDescriptor
@@ -46,17 +25,6 @@ func (p *dashboardWidgetProvider) DescribeWidgets(context.Context) ([]WidgetDesc
 func (p *dashboardWidgetProvider) GetWidgetData(_ context.Context, in WidgetDataInput) (WidgetDataResult, error) {
 	p.input = in
 	return p.reply, p.err
-}
-
-func dialWidgetProvider(t *testing.T, impl WidgetProvider) WidgetProvider {
-	t.Helper()
-	plugin := &WidgetPlugin{Impl: impl}
-	conn := pluginTestConn(t, func(s *grpc.Server) error { return plugin.GRPCServer(nil, s) })
-	client, err := plugin.GRPCClient(t.Context(), nil, conn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return client.(WidgetProvider)
 }
 
 func TestWidgetCatalogAndDataRoundTrip(t *testing.T) {
@@ -112,7 +80,7 @@ func TestWidgetCatalogAndDataRoundTrip(t *testing.T) {
 	for _, widget := range widgets {
 		provider.catalog = append(provider.catalog, widget.desc)
 	}
-	client := dialWidgetProvider(t, provider)
+	client := pluginTestClient[WidgetProvider](t, &WidgetPlugin{Impl: provider}, &WidgetPlugin{})
 	catalog, err := client.DescribeWidgets(t.Context())
 	if err != nil || !reflect.DeepEqual(catalog, provider.catalog) {
 		t.Fatalf("widget catalog = %+v, err %v", catalog, err)
@@ -135,7 +103,7 @@ func TestWidgetCatalogAndDataRoundTrip(t *testing.T) {
 
 func TestWidgetDeclaredFailureAndRPCError(t *testing.T) {
 	provider := &dashboardWidgetProvider{reply: WidgetDataResult{Status: WidgetFailed, FailureReason: "No settlement account selected."}}
-	client := dialWidgetProvider(t, provider)
+	client := pluginTestClient[WidgetProvider](t, &WidgetPlugin{Impl: provider}, &WidgetPlugin{})
 	input := WidgetDataInput{TenantID: "company-2", WidgetID: "balance"}
 	got, err := client.GetWidgetData(t.Context(), input)
 	if err != nil || !reflect.DeepEqual(got, provider.reply) || !reflect.DeepEqual(provider.input, input) {

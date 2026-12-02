@@ -30,7 +30,7 @@ type deliveryRelay struct {
 	err      error
 }
 
-func (r *deliveryRelay) Describe(context.Context) (NotifierInfo, error) { return r.info, nil }
+func (r *deliveryRelay) Describe(context.Context) (NotifierInfo, error) { return r.info, r.err }
 
 func (r *deliveryRelay) Send(_ context.Context, in SendInput) (SendResult, error) {
 	r.messages = append(r.messages, in)
@@ -145,6 +145,13 @@ func TestNotifierMemberRolesRoundTrip(t *testing.T) {
 	}
 	if guild.changedMember != userID || !slices.Equal(guild.added, add) || !slices.Equal(guild.removed, remove) {
 		t.Fatalf("role change for %q added %v, removed %v", guild.changedMember, guild.added, guild.removed)
+	}
+	guild.err = status.Error(codes.Unavailable, "membership service disconnected")
+	if result, err := roles.ModifyChatMemberRoles(ctx, guild.tenant, userID, add, remove, guild.config); status.Code(err) != codes.Unavailable || result != (RoleChangeResult{}) {
+		t.Fatalf("unconfirmed role change returned %+v, %v", result, err)
+	}
+	if info, err := client.Describe(ctx); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(info, NotifierInfo{}) {
+		t.Fatalf("failed notifier discovery returned %+v, %v", info, err)
 	}
 }
 

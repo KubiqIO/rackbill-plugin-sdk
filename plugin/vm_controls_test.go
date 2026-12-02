@@ -2,13 +2,13 @@ package plugin
 
 import (
 	"context"
-	"net"
+	"reflect"
 	"slices"
 	"testing"
 
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
-	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"rackbill.com/sdk/plugin/proto"
 )
 
@@ -17,6 +17,7 @@ type controlsVM struct {
 	Provisioner
 	hostname, rdnsAddr, rdnsDomain, groupID, newName string
 	reinstallKeys, provisionKeys, accountKeys        []SSHKey
+	err                                              error
 }
 
 func (v *controlsVM) Describe(context.Context) (ProvisionerInfo, error) {
@@ -30,52 +31,49 @@ func (v *controlsVM) Provision(_ context.Context, in ProvisionInput) (ProvisionR
 }
 func (v *controlsVM) VMReinstall(_ context.Context, ref VMRef) (string, error) {
 	v.reinstallKeys = ref.SSHKeys
-	return "", nil
+	return "reinstall-ticket", v.err
 }
 func (v *controlsVM) VMSetHostname(_ context.Context, _ VMRef, h string) error {
 	if h == "taken.example" {
 		return Refused("hostname %s is taken", h)
 	}
 	v.hostname = h
-	return nil
+	return v.err
 }
 func (v *controlsVM) VMAddresses(context.Context, VMRef) ([]VMAddress, error) {
 	return []VMAddress{
 		{Address: "192.0.2.10", Primary: true, ReverseDNS: "host.example", ReverseDNSEditable: true},
 		{Address: "2001:db8::1", Range: "2001:db8::/64"},
-	}, nil
+	}, v.err
 }
 func (v *controlsVM) VMSetReverseDNS(_ context.Context, _ VMRef, addr, domain string) error {
 	v.rdnsAddr, v.rdnsDomain = addr, domain
-	return nil
+	return v.err
 }
 func (v *controlsVM) VMGroups(context.Context, VMRef) (VMGroups, error) {
-	return VMGroups{CurrentID: "1", CanCreate: true, Groups: []VMGroup{{ID: "1", Name: "Default"}, {ID: "2", Name: "Web"}}}, nil
+	return VMGroups{CurrentID: "1", CanCreate: true, Groups: []VMGroup{{ID: "1", Name: "Default"}, {ID: "2", Name: "Web"}}}, v.err
 }
-func (v *controlsVM) VMSetGroup(_ context.Context, _ VMRef, id, name string) (VMGroup, error) {
+func (v *controlsVM) VMSetGroup(_ context.Context, ref VMRef, id, name string) (VMGroup, error) {
+	if ref.ServiceID == "" {
+		return VMGroup{}, Refused("service ID is required")
+	}
 	v.groupID, v.newName = id, name
-	return VMGroup{ID: "3", Name: name}, nil
+	return VMGroup{ID: "3", Name: name}, v.err
 }
 
 func dialProvisionerRPC(t *testing.T, impl Provisioner) proto.ProvisionerClient {
 	t.Helper()
-	lis := bufconn.Listen(1 << 20)
-	srv := grpc.NewServer()
-	proto.RegisterProvisionerServer(srv, ProvisionerServer(impl))
-	go srv.Serve(lis)
-	t.Cleanup(srv.Stop)
-	conn, err := grpc.NewClient("passthrough:///buf", grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) { return lis.Dial() }))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	conn := pluginTestConn(t, func(s *grpc.Server) error {
+		proto.RegisterProvisionerServer(s, ProvisionerServer(impl))
+		return nil
+	})
 	return proto.NewProvisionerClient(conn)
 }
 
 func TestVMControlsRoundTrip(t *testing.T) {
 	impl := &controlsVM{}
-	c := ProvisionerClient(dialProvisionerRPC(t, impl))
+	wire := dialProvisionerRPC(t, impl)
+	c := ProvisionerClient(wire)
 	ctx := t.Context()
 
 	info, err := c.Describe(ctx)
@@ -90,7 +88,7 @@ func TestVMControlsRoundTrip(t *testing.T) {
 		t.Fatalf("provision keys %+v account %+v err %v", impl.provisionKeys, impl.accountKeys, err)
 	}
 	ref := VMRef{ServiceID: "s", SSHKeys: keys}
-	if _, err := c.(VMReinstaller).VMReinstall(ctx, ref); err != nil || !slices.Equal(impl.reinstallKeys, keys) {
+	if password, err := c.(VMReinstaller).VMReinstall(ctx, ref); err != nil || password != "reinstall-ticket" || !slices.Equal(impl.reinstallKeys, keys) {
 		t.Fatalf("reinstall keys %+v err %v", impl.reinstallKeys, err)
 	}
 	if err := c.(VMHostnameSetter).VMSetHostname(ctx, ref, "web1.example"); err != nil || impl.hostname != "web1.example" {
@@ -113,5 +111,38 @@ func TestVMControlsRoundTrip(t *testing.T) {
 	g, err := c.(VMGrouper).VMSetGroup(ctx, ref, "", "Staging")
 	if err != nil || g.ID != "3" || impl.newName != "Staging" {
 		t.Fatalf("set group %+v err %v", g, err)
+	}
+	// An omitted nested VM message reaches the provider as a zero reference.
+	_, err = wire.SetVMGroup(ctx, &proto.VMGroupRequest{GroupId: "2"})
+	if status.Code(err) != codes.FailedPrecondition || status.Convert(err).Message() != "service ID is required" {
+		t.Fatalf("group request without a VM reference returned %v", err)
+	}
+}
+
+func TestVMOptionalControlErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		impl Provisioner
+		code codes.Code
+	}{
+		{"provider offline", &controlsVM{err: status.Error(codes.Unavailable, "server unreachable")}, codes.Unavailable},
+		{"controls unavailable", testProvisioner{}, codes.Unimplemented},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := ProvisionerClient(dialProvisionerRPC(t, tc.impl))
+			ctx, ref := t.Context(), vmFeatureRef()
+			password, err := client.(VMReinstaller).VMReinstall(ctx, ref)
+			checkVMRPCError(t, "reinstall", tc.code, password == "", err)
+			err = client.(VMHostnameSetter).VMSetHostname(ctx, ref, "new.example.test")
+			checkVMRPCError(t, "rename", tc.code, true, err)
+			addresses, err := client.(VMNetworkReader).VMAddresses(ctx, ref)
+			checkVMRPCError(t, "addresses", tc.code, len(addresses) == 0, err)
+			err = client.(VMReverseDNSSetter).VMSetReverseDNS(ctx, ref, "192.0.2.10", "new.example.test")
+			checkVMRPCError(t, "reverse DNS", tc.code, true, err)
+			groups, err := client.(VMGrouper).VMGroups(ctx, ref)
+			checkVMRPCError(t, "groups", tc.code, reflect.DeepEqual(groups, VMGroups{}), err)
+			group, err := client.(VMGrouper).VMSetGroup(ctx, ref, "group-2", "")
+			checkVMRPCError(t, "move group", tc.code, group == (VMGroup{}), err)
+		})
 	}
 }

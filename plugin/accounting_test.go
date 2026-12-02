@@ -2,30 +2,67 @@ package plugin
 
 import (
 	"context"
-	"net"
+	"errors"
+	"reflect"
 	"strings"
 	"testing"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
-	"google.golang.org/grpc/test/bufconn"
 	"rackbill.com/sdk/money"
 	"rackbill.com/sdk/plugin/proto"
 )
 
 type taxAccounting struct {
 	AccountingProvider
-	taxes []AccountingInvoiceTax
+	taxes       []AccountingInvoiceTax
+	invoices    int
+	describeErr error
 }
 
-func (*taxAccounting) Describe(context.Context) (AccountingInfo, error) {
-	return AccountingInfo{Name: "tax"}, nil
+func (p *taxAccounting) Describe(context.Context) (AccountingInfo, error) {
+	return AccountingInfo{Name: "tax"}, p.describeErr
 }
 func (p *taxAccounting) SyncInvoice(_ context.Context, in SyncInvoiceInput) (SyncResult, error) {
+	p.invoices++
 	p.taxes = in.Taxes
 	return SyncResult{Status: SyncSynced}, nil
+}
+
+func TestAccountingRejectsInvalidOrUnconfirmedInvoiceTax(t *testing.T) {
+	impl := &taxAccounting{}
+	client := accountingClient(t, impl)
+	ctx := t.Context()
+	invoice := SyncInvoiceInput{InvoiceID: "invoice-24", Taxes: []AccountingInvoiceTax{{RateBps: 825}, {RateBps: 972.50001}}}
+	if got, err := client.SyncInvoice(ctx, invoice); !errors.Is(err, money.ErrTaxRate) || !reflect.DeepEqual(got, SyncResult{}) || impl.invoices != 0 {
+		t.Fatalf("invalid fractional tax returned %+v, err %v, exports %d", got, err, impl.invoices)
+	}
+	invoice.Taxes[1].RateBps = 972.5
+	impl.describeErr = status.Error(codes.Unavailable, "accounting capabilities unavailable")
+	if got, err := client.SyncInvoice(ctx, invoice); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(got, SyncResult{}) || impl.invoices != 0 {
+		t.Fatalf("unconfirmed fractional tax capability returned %+v, err %v, exports %d", got, err, impl.invoices)
+	}
+	if info, err := client.Describe(ctx); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(info, AccountingInfo{}) {
+		t.Fatalf("interrupted discovery returned %+v, err %v", info, err)
+	}
+
+	// Other-language hosts send the wire values directly. A nonzero rate_units is authoritative.
+	wire := client.client
+	for _, invalid := range []*proto.AccountingInvoiceTax{
+		{RateBps: -1},
+		{RateBps: 825, RateUnits: money.TaxRateDenominator + 1},
+	} {
+		_, err := wire.SyncInvoice(ctx, &proto.SyncInvoiceRequest{Taxes: []*proto.AccountingInvoiceTax{invalid}})
+		if err == nil || impl.invoices != 0 {
+			t.Fatalf("invalid wire tax %v returned %v, exports %d", invalid, err, impl.invoices)
+		}
+	}
+	wireTax := &proto.AccountingInvoiceTax{RateBps: 825, RateUnits: 9_725_000}
+	_, err := wire.SyncInvoice(ctx, &proto.SyncInvoiceRequest{Taxes: []*proto.AccountingInvoiceTax{wireTax}})
+	if err != nil || impl.invoices != 1 || len(impl.taxes) != 1 || impl.taxes[0].RateBps != 972.5 {
+		t.Fatalf("wire rate_units reached provider as %+v, err %v, exports %d", impl.taxes, err, impl.invoices)
+	}
 }
 
 // A pre-upgrade server neither advertises nor reads the additive rate field.
@@ -40,22 +77,13 @@ func TestAccountingFractionalTaxTransport(t *testing.T) {
 		t.Run(map[bool]string{false: "current", true: "legacy"}[old], func(t *testing.T) {
 			impl := &taxAccounting{}
 			server := &accountingGRPCServer{impl: impl}
-			lis := bufconn.Listen(1 << 20)
 			srv := grpc.NewServer()
 			if old {
 				proto.RegisterAccountingServer(srv, &oldTaxServer{server})
 			} else {
 				proto.RegisterAccountingServer(srv, server)
 			}
-			go srv.Serve(lis)
-			t.Cleanup(srv.Stop)
-			conn, err := grpc.NewClient("passthrough:///buf", grpc.WithTransportCredentials(insecure.NewCredentials()),
-				grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) { return lis.Dial() }))
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() { conn.Close() })
-			wire := proto.NewAccountingClient(conn)
+			wire := proto.NewAccountingClient(dialTestServer(t, srv))
 			client := &accountingGRPCClient{client: wire}
 			for _, rate := range []money.TaxRate{825, 972.5, 997.5, 1234.5678, 0.0001} {
 				impl.taxes = nil
@@ -71,7 +99,7 @@ func TestAccountingFractionalTaxTransport(t *testing.T) {
 				}
 			}
 			// Old agents only send integer basis points; updated plugins retain them.
-			_, err = wire.SyncInvoice(t.Context(), &proto.SyncInvoiceRequest{Taxes: []*proto.AccountingInvoiceTax{{RateBps: 825}}})
+			_, err := wire.SyncInvoice(t.Context(), &proto.SyncInvoiceRequest{Taxes: []*proto.AccountingInvoiceTax{{RateBps: 825}}})
 			if err != nil || impl.taxes[0].RateBps != 825 {
 				t.Fatalf("legacy host: %+v %v", impl.taxes, err)
 			}
@@ -81,55 +109,46 @@ func TestAccountingFractionalTaxTransport(t *testing.T) {
 
 type mappingAccounting struct {
 	AccountingProvider
-	lines   []AccountingInvoiceLine
-	refunds []AccountingRefundLine
+	invoice SyncInvoiceInput
+	refund  SyncRefundInput
+	result  SyncResult
+	err     error
 }
 
 func (*mappingAccounting) Describe(context.Context) (AccountingInfo, error) {
 	return AccountingInfo{Name: "mapping"}, nil
 }
 func (p *mappingAccounting) SyncInvoice(_ context.Context, in SyncInvoiceInput) (SyncResult, error) {
-	p.lines = in.Lines
-	return SyncResult{Status: SyncSynced}, nil
+	p.invoice = in
+	return p.result, p.err
 }
 func (p *mappingAccounting) SyncRefund(_ context.Context, in SyncRefundInput) (SyncResult, error) {
-	p.refunds = in.Lines
-	return SyncResult{Status: SyncSynced}, nil
+	p.refund = in
+	return p.result, p.err
 }
 
 type listingAccounting struct{ mappingAccounting }
 
-func (*listingAccounting) ListAccountingOptions(_ context.Context, tenantID, key string, config map[string]string) (AccountingOptions, error) {
+func (p *listingAccounting) ListAccountingOptions(_ context.Context, tenantID, key string, config map[string]string) (AccountingOptions, error) {
 	if key == "broken" {
 		return AccountingOptions{FailureReason: "listing refused", ConfigUpdates: map[string]string{"refresh_token": "rotated"}}, nil
 	}
 	return AccountingOptions{
 		Options:       []ConfigOption{{Value: "57", Label: key + " " + tenantID + " " + config["realm_id"], Description: "Income"}},
 		ConfigUpdates: map[string]string{"refresh_token": "rotated"},
-	}, nil
+	}, p.err
 }
 
 // A plugin built against the plain lister still answers, without rotations.
 type plainListingAccounting struct{ mappingAccounting }
 
-func (*plainListingAccounting) ListConfigOptions(context.Context, string, string, map[string]string) ([]ConfigOption, error) {
-	return []ConfigOption{{Value: "1", Label: "One"}}, nil
+func (p *plainListingAccounting) ListConfigOptions(context.Context, string, string, map[string]string) ([]ConfigOption, error) {
+	return []ConfigOption{{Value: "1", Label: "One"}}, p.err
 }
 
 func accountingClient(t *testing.T, impl AccountingProvider) *accountingGRPCClient {
 	t.Helper()
-	lis := bufconn.Listen(1 << 20)
-	srv := grpc.NewServer()
-	proto.RegisterAccountingServer(srv, &accountingGRPCServer{impl: impl})
-	go srv.Serve(lis)
-	t.Cleanup(srv.Stop)
-	conn, err := grpc.NewClient("passthrough:///buf", grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) { return lis.Dial() }))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	return &accountingGRPCClient{client: proto.NewAccountingClient(conn)}
+	return pluginTestClient[*accountingGRPCClient](t, &AccountingPlugin{Impl: impl}, &AccountingPlugin{})
 }
 
 // Contract 15: line mappings and refund allocations cross the wire intact,
@@ -138,17 +157,29 @@ func TestAccountingProductMappingTransport(t *testing.T) {
 	impl := &listingAccounting{}
 	client := accountingClient(t, impl)
 	mapping := map[string]string{"revenue_account": "57"}
-	if _, err := client.SyncInvoice(t.Context(), SyncInvoiceInput{Lines: []AccountingInvoiceLine{{AmountCents: 100, Config: mapping}, {AmountCents: 50}}}); err != nil {
-		t.Fatal(err)
+	company := map[string]string{"realm_id": "r9", "refresh_token": "current"}
+	invoice := SyncInvoiceInput{
+		TenantID: "tenant-5", InvoiceID: "invoice-16", Number: "INV-2027-81", Status: "paid", Currency: "CAD",
+		SubtotalCents: 1500, TaxCents: 150, TotalCents: 1650, IssuedAtUnix: 2_220_000_000, DueAtUnix: 2_220_604_800,
+		CustomerRef: "contact-4", ExternalRef: "previous-invoice", Config: company,
+		Lines: []AccountingInvoiceLine{
+			{Description: "VM hours", Kind: "usage", Quantity: 4, UnitCents: 250, AmountCents: 1000, Config: mapping},
+			{Description: "Storage", Kind: "service", Quantity: 1, UnitCents: 500, AmountCents: 500},
+		},
+		Taxes: []AccountingInvoiceTax{{Name: "Sales tax", RateBps: 1000, AmountCents: 150}},
 	}
-	if len(impl.lines) != 2 || impl.lines[0].Config["revenue_account"] != "57" || len(impl.lines[1].Config) != 0 {
-		t.Fatalf("invoice lines = %+v", impl.lines)
+	impl.result = SyncResult{Status: SyncSynced, ExternalRef: "adopted-invoice"}
+	if got, err := client.SyncInvoice(t.Context(), invoice); err != nil || !reflect.DeepEqual(got, impl.result) || !reflect.DeepEqual(impl.invoice, invoice) {
+		t.Fatalf("SyncInvoice received %+v, returned %+v, err %v", impl.invoice, got, err)
 	}
-	if _, err := client.SyncRefund(t.Context(), SyncRefundInput{AmountCents: 150, Lines: []AccountingRefundLine{{AmountCents: 100, Config: mapping}, {AmountCents: 50}}}); err != nil {
-		t.Fatal(err)
+	refund := SyncRefundInput{
+		TenantID: invoice.TenantID, RefundID: "refund-22", PaymentRef: "receipt-9", CustomerRef: invoice.CustomerRef,
+		AmountCents: 1650, Currency: invoice.Currency, RefundedAtUnix: 2_220_604_820, ExternalRef: "previous-credit", Config: company,
+		Lines: []AccountingRefundLine{{AmountCents: 1100, Config: mapping}, {AmountCents: 550}},
 	}
-	if len(impl.refunds) != 2 || impl.refunds[0].AmountCents != 100 || impl.refunds[0].Config["revenue_account"] != "57" || impl.refunds[1].AmountCents != 50 {
-		t.Fatalf("refund lines = %+v", impl.refunds)
+	impl.result = SyncResult{Status: SyncSynced, ExternalRef: "adopted-credit", ConfigUpdates: map[string]string{"refresh_token": "rotated"}}
+	if got, err := client.SyncRefund(t.Context(), refund); err != nil || !reflect.DeepEqual(got, impl.result) || !reflect.DeepEqual(impl.refund, refund) {
+		t.Fatalf("SyncRefund received %+v, returned %+v, err %v", impl.refund, got, err)
 	}
 	res, err := client.ListAccountingOptions(t.Context(), "t1", "revenue_account", map[string]string{"realm_id": "r9"})
 	if err != nil || len(res.Options) != 1 || res.Options[0].Value != "57" || res.Options[0].Label != "revenue_account t1 r9" || res.Options[0].Description != "Income" || res.ConfigUpdates["refresh_token"] != "rotated" {
@@ -162,6 +193,28 @@ func TestAccountingProductMappingTransport(t *testing.T) {
 	}
 	if _, err := accountingClient(t, &mappingAccounting{}).ListAccountingOptions(t.Context(), "t1", "revenue_account", nil); status.Code(err) != codes.Unimplemented {
 		t.Fatalf("plugin without a lister: %v", err)
+	}
+}
+
+func TestAccountingInterruptedWritesAndOptionListings(t *testing.T) {
+	outage := status.Error(codes.Unavailable, "accounting connection interrupted")
+	ledger := &listingAccounting{mappingAccounting{
+		result: SyncResult{Status: SyncSynced, ExternalRef: "unconfirmed-receipt", ConfigUpdates: map[string]string{"refresh_token": "partial"}},
+		err:    outage,
+	}}
+	client := accountingClient(t, ledger)
+	ctx := t.Context()
+	if got, err := client.SyncInvoice(ctx, SyncInvoiceInput{InvoiceID: "invoice-16"}); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(got, SyncResult{}) {
+		t.Fatalf("interrupted invoice export returned %+v, err %v", got, err)
+	}
+	if got, err := client.SyncRefund(ctx, SyncRefundInput{RefundID: "refund-22"}); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(got, SyncResult{}) {
+		t.Fatalf("interrupted refund export returned %+v, err %v", got, err)
+	}
+	legacy := accountingClient(t, &plainListingAccounting{mappingAccounting{err: outage}})
+	for _, lister := range []AccountingOptionLister{client, legacy} {
+		if got, err := lister.ListAccountingOptions(ctx, "tenant-5", "revenue_account", nil); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(got, AccountingOptions{}) {
+			t.Fatalf("interrupted mapping lookup returned %+v, err %v", got, err)
+		}
 	}
 }
 

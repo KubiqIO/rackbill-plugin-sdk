@@ -4,6 +4,11 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"rackbill.com/sdk/plugin/proto"
 )
 
 type testUsage struct{ name string }
@@ -73,6 +78,23 @@ func TestBinaryInfoServedKinds(t *testing.T) {
 	}
 }
 
+func TestLegacyPluginWithoutBundleManifest(t *testing.T) {
+	conn := pluginTestConn(t, func(server *grpc.Server) error {
+		return (&UsageSourcePlugin{Impl: testUsage{"legacy"}}).GRPCServer(nil, server)
+	})
+	ctx := t.Context()
+	raw, err := (&BundlePlugin{}).GRPCClient(ctx, nil, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kinds, err := raw.(BundleDescriber).DescribeBundle(ctx); status.Code(err) != codes.Unimplemented || len(kinds) != 0 {
+		t.Fatalf("legacy manifest probe = %v, %v", kinds, err)
+	}
+	if info, err := UsageSourceClient(proto.NewUsageSourceClient(conn)).Describe(ctx); err != nil || info.Name != "legacy" {
+		t.Fatalf("legacy meter description = %+v, %v", info, err)
+	}
+}
+
 type testWidgets struct {
 	ids  []string
 	hits map[string]int
@@ -115,6 +137,14 @@ func TestMergedWidgets(t *testing.T) {
 	dup := mergedWidgets{a, a}
 	if _, err := dup.DescribeWidgets(ctx); err == nil || !strings.Contains(err.Error(), "more than one") {
 		t.Fatalf("duplicate id: %v", err)
+	}
+	offline := &dashboardWidgetProvider{err: status.Error(codes.Unavailable, "catalog offline")}
+	partial := mergedWidgets{a, offline, b}
+	if ws, err := partial.DescribeWidgets(ctx); status.Code(err) != codes.Unavailable || len(ws) != 0 {
+		t.Fatalf("incomplete catalog returned %+v, %v", ws, err)
+	}
+	if _, err := partial.GetWidgetData(ctx, WidgetDataInput{WidgetID: "seats"}); status.Code(err) != codes.Unavailable || b.hits["seats"] != 1 {
+		t.Fatalf("widget routed past an unavailable catalog: hits %v, err %v", b.hits, err)
 	}
 }
 

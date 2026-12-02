@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -24,6 +23,10 @@ type registryOrders struct {
 	result                      DomainOpResult
 	state                       DomainStatus
 	err                         error
+}
+
+func (r *registryOrders) Describe(context.Context) (RegistrarInfo, error) {
+	return RegistrarInfo{Name: "registry", SupportsTransfers: true}, r.err
 }
 
 func (r *registryOrders) CheckAvailability(_ context.Context, tenant, domain string, config map[string]string) (bool, string, error) {
@@ -157,6 +160,32 @@ func TestRegistrarTransferOrderPollingRoundTrip(t *testing.T) {
 	}
 }
 
+func TestRegistrarOrderOutageLeavesOutcomeUnknown(t *testing.T) {
+	registry := &registryOrders{
+		result: DomainOpResult{Status: DomainOpSucceeded, OrderRef: "partial-order"},
+		state:  DomainStatus{Status: DomainActive, Nameservers: []string{"ns1.example.test"}},
+		err:    status.Error(codes.Unavailable, "registry connection interrupted"),
+	}
+	client := dialRegistrar(t, registry)
+	ctx := t.Context()
+	ref := DomainRef{TenantID: "company-4", ServiceID: "domain-15", Domain: "bookshop.example.test"}
+	if info, err := client.Describe(ctx); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(info, RegistrarInfo{}) {
+		t.Fatalf("interrupted discovery returned %+v, err %v", info, err)
+	}
+	if order, err := client.Register(ctx, RegisterInput{DomainRef: ref, Years: 2}); status.Code(err) != codes.Unavailable || order != (DomainOpResult{}) {
+		t.Fatalf("unconfirmed registration returned %+v, err %v", order, err)
+	}
+	if order, err := client.Transfer(ctx, TransferInput{DomainRef: ref, AuthCode: "transfer-code"}); status.Code(err) != codes.Unavailable || order != (DomainOpResult{}) {
+		t.Fatalf("unconfirmed transfer returned %+v, err %v", order, err)
+	}
+	if order, err := client.SetNameservers(ctx, ref, []string{"ns1.example.test"}); status.Code(err) != codes.Unavailable || order != (DomainOpResult{}) {
+		t.Fatalf("unconfirmed delegation returned %+v, err %v", order, err)
+	}
+	if state, err := client.Status(ctx, ref, "order-15"); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(state, DomainStatus{}) {
+		t.Fatalf("unconfirmed order status returned %+v, err %v", state, err)
+	}
+}
+
 type priceSheetRegistrar struct {
 	Registrar
 	info   RegistrarInfo
@@ -187,14 +216,9 @@ func TestRegistrarCatalogAndCostSheetRoundTrip(t *testing.T) {
 			{TLD: "net", Currency: "EUR", RegisterCents: 1100, RenewCents: 1200, TransferCents: 1095},
 		},
 	}
-	plugin := &RegistrarPlugin{Impl: registry}
-	conn := pluginTestConn(t, func(server *grpc.Server) error { return plugin.GRPCServer(nil, server) })
 	ctx := t.Context()
-	client, err := plugin.GRPCClient(ctx, nil, conn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	info, err := client.(Registrar).Describe(ctx)
+	client := dialRegistrar(t, registry)
+	info, err := client.Describe(ctx)
 	if err != nil || !reflect.DeepEqual(info, registry.info) {
 		t.Fatalf("registrar catalog = %+v, err=%v", info, err)
 	}

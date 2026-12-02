@@ -8,18 +8,47 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
+	"rackbill.com/sdk/plugin/proto"
 )
 
 func dialIPAM(t *testing.T, provider IPAMProvider) IPAMProvider {
 	t.Helper()
-	plugin := &IPAMPlugin{Impl: provider}
-	conn := pluginTestConn(t, func(server *grpc.Server) error { return plugin.GRPCServer(nil, server) })
-	client, err := plugin.GRPCClient(t.Context(), nil, conn)
+	return pluginTestClient[IPAMProvider](t, &IPAMPlugin{Impl: provider}, &IPAMPlugin{})
+}
+
+func TestIPAMCachedPrefixInventoryPreservesPositions(t *testing.T) {
+	// A client interceptor can serve a Go reply directly from a local cache.
+	cached := func(_ context.Context, method string, _, reply any, _ *grpc.ClientConn, _ grpc.UnaryInvoker, _ ...grpc.CallOption) error {
+		if method != proto.IPAMProvider_ListIPAMPrefixes_FullMethodName {
+			return status.Errorf(codes.Unimplemented, "no cached response for %s", method)
+		}
+		reply.(*proto.ListIPAMPrefixesResponse).Prefixes = []*proto.IPAMPrefix{
+			{Ref: "subnet", Cidr: "192.0.2.0/24", Importable: true},
+			nil,
+			{Ref: "aggregate", Cidr: "2001:db8::/32", Status: IPAMPrefixContainer},
+		}
+		return nil
+	}
+	conn, err := grpc.NewClient("passthrough:///ipam-cache", grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithUnaryInterceptor(cached))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return client.(IPAMProvider)
+	t.Cleanup(func() { conn.Close() })
+	raw, err := (&IPAMPlugin{}).GRPCClient(t.Context(), nil, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefixes, err := raw.(IPAMProvider).ListPrefixes(t.Context(), "company-a", nil)
+	want := []IPAMPrefix{
+		{Ref: "subnet", CIDR: "192.0.2.0/24", Importable: true},
+		{},
+		{Ref: "aggregate", CIDR: "2001:db8::/32", Status: IPAMPrefixContainer},
+	}
+	if err != nil || !reflect.DeepEqual(prefixes, want) {
+		t.Fatalf("cached prefixes = %+v, want %+v, err %v", prefixes, want, err)
+	}
 }
 
 type ipamDirectory struct {
@@ -33,7 +62,7 @@ type ipamDirectory struct {
 	err       error
 }
 
-func (d *ipamDirectory) Describe(context.Context) (IPAMProviderInfo, error) { return d.info, nil }
+func (d *ipamDirectory) Describe(context.Context) (IPAMProviderInfo, error) { return d.info, d.err }
 
 func (d *ipamDirectory) ListPrefixes(_ context.Context, tenant string, config map[string]string) ([]IPAMPrefix, error) {
 	d.tenant, d.config = tenant, config
@@ -83,8 +112,11 @@ func TestIPAMPrefixDiscoveryAndRecordedAddresses(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(records, directory.addresses) || !reflect.DeepEqual(directory.query, query) {
 		t.Fatalf("inventory for %+v returned %+v, err=%v", directory.query, records, err)
 	}
-	// An interrupted listing must not appear to free addresses missing from a partial page.
 	directory.err = status.Error(codes.Unavailable, "inventory page unavailable")
+	if info, err := client.Describe(ctx); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(info, IPAMProviderInfo{}) {
+		t.Fatalf("unavailable IPAM provider advertised %+v, err=%v", info, err)
+	}
+	// An interrupted listing must not appear to free addresses missing from a partial page.
 	if prefixes, err := client.ListPrefixes(ctx, "company-14", config); status.Code(err) != codes.Unavailable || len(prefixes) != 0 {
 		t.Fatalf("interrupted prefix catalog returned %+v, err=%v", prefixes, err)
 	}
@@ -156,6 +188,11 @@ func TestIPAMAddressAllocationUpdateAndRelease(t *testing.T) {
 	provider.record.Address.Status = update.Status
 	provider.record.Address.Hostname = update.Hostname
 	provider.record.Address.Description = update.Description
+	provider.err = status.Error(codes.DeadlineExceeded, "address update acknowledgement timed out")
+	if result, err := client.UpdateAddress(ctx, update); status.Code(err) != codes.DeadlineExceeded || !reflect.DeepEqual(result, IPAMAddressResult{}) {
+		t.Fatalf("unconfirmed address update returned %+v, err=%v", result, err)
+	}
+	provider.err = nil
 	updated, err := client.UpdateAddress(ctx, update)
 	if err != nil || !reflect.DeepEqual(updated, provider.record) || !reflect.DeepEqual(provider.updated, update) {
 		t.Fatalf("update received %+v, returned %+v, err=%v", provider.updated, updated, err)

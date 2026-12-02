@@ -34,21 +34,22 @@ func (p *gameTestPanel) checkRef(ref GameRef) {
 
 type gameDashboardPanel struct {
 	gameTestPanel
-	server   GameServer
-	activity GameActivityPage
-	page     int
-	err      error
+	server    GameServer
+	serverRef GameRef
+	activity  GameActivityPage
+	page      int
+	err       error
 }
 
 func (p *gameDashboardPanel) GameServer(_ context.Context, ref GameRef) (GameServer, error) {
-	p.checkRef(ref)
+	p.serverRef = ref
 	return p.server, p.err
 }
 
 func (p *gameDashboardPanel) GameActivity(_ context.Context, ref GameRef, page int) (GameActivityPage, error) {
 	p.checkRef(ref)
 	p.page = page
-	return p.activity, nil
+	return p.activity, p.err
 }
 
 func TestGameDashboardAndActivityRoundTrip(t *testing.T) {
@@ -79,16 +80,21 @@ func TestGameDashboardAndActivityRoundTrip(t *testing.T) {
 	}
 	client := provisioner.(GameServerManager)
 	server, err := client.GameServer(ctx, gameTestRef())
-	if err != nil || !reflect.DeepEqual(server, panel.server) {
-		t.Fatalf("server = %+v, err %v", server, err)
+	if err != nil || !reflect.DeepEqual(server, panel.server) || !reflect.DeepEqual(panel.serverRef, gameTestRef()) {
+		t.Fatalf("server for %+v = %+v, err %v", panel.serverRef, server, err)
 	}
 	page, err := client.GameActivity(ctx, gameTestRef(), 2)
 	if err != nil || panel.page != 2 || !reflect.DeepEqual(page, panel.activity) {
 		t.Fatalf("activity requested page %d, returned %+v, err %v", panel.page, page, err)
 	}
+	panel.err = status.Error(codes.Unavailable, "activity log unavailable")
+	page, err = client.GameActivity(ctx, gameTestRef(), 2)
+	if status.Code(err) != codes.Unavailable || !reflect.DeepEqual(page, GameActivityPage{}) {
+		t.Fatalf("unavailable activity returned %+v, err %v", page, err)
+	}
 }
 
-func TestGameServerRefusalAndUnavailableCapability(t *testing.T) {
+func TestGameServerRefusalAndOutage(t *testing.T) {
 	panel := &gameDashboardPanel{gameTestPanel: gameTestPanel{t: t}}
 	wire := dialProvisionerRPC(t, panel)
 	client := ProvisionerClient(wire).(GameServerManager)
@@ -111,10 +117,53 @@ func TestGameServerRefusalAndUnavailableCapability(t *testing.T) {
 	if _, refused := IsRefused(err); refused || status.Code(err) != codes.Unavailable {
 		t.Fatalf("panel outage returned %v", err)
 	}
-	legacy := ProvisionerClient(dialProvisionerRPC(t, struct{ Provisioner }{})).(GameServerManager)
-	_, err = legacy.GameServer(ctx, ref)
-	if _, refused := IsRefused(err); refused || status.Code(err) != codes.Unimplemented {
-		t.Fatalf("provisioner without game support returned %v", err)
+	panel.err = Refused("Select a server.")
+	reply, err := wire.GetGameServer(ctx, &proto.GameServerRequest{})
+	if st := status.Convert(err); st.Code() != codes.FailedPrecondition || st.Message() != "Select a server." ||
+		reply != nil || !reflect.DeepEqual(panel.serverRef, GameRef{}) {
+		t.Fatalf("missing server reference arrived as %+v, returned %+v, err %v", panel.serverRef, reply, err)
+	}
+}
+
+// Every game operation is optional on the provisioner wire contract. A host
+// probing a plain provisioner must get Unimplemented, including on actions
+// where an empty response would otherwise mean the change succeeded.
+func TestGameOperationsRequireGameServerCapability(t *testing.T) {
+	game := ProvisionerClient(dialProvisionerRPC(t, testProvisioner{})).(GameServerManager)
+	ctx, ref := t.Context(), gameTestRef()
+	result := func(value any, err error) error {
+		if value != nil && !reflect.ValueOf(value).IsZero() {
+			return fmt.Errorf("returned a value %+v with error %v", value, err)
+		}
+		return err
+	}
+	for name, err := range map[string]error{
+		"overview":        result(game.GameServer(ctx, ref)),
+		"console session": result(game.GameConsole(ctx, ref)),
+		"console command": game.GameCommand(ctx, ref, "list"),
+		"list files":      result(game.GameFiles(ctx, ref, "/saves")),
+		"read file":       result(game.GameFileRead(ctx, ref, "/saves/level.dat")),
+		"write file":      game.GameFileWrite(ctx, ref, "/saves/level.dat", []byte("save")),
+		"file action":     result(game.GameFileAction(ctx, ref, GameFileAction{Action: GameFileMkdir, Name: "worlds"})),
+		"list backups":    result(game.GameBackups(ctx, ref)),
+		"backup action":   result(game.GameBackupAction(ctx, ref, GameBackupAction{Action: GameBackupCreate, Name: "world"})),
+		"list databases":  result(game.GameDatabases(ctx, ref)),
+		"database action": result(game.GameDatabaseAction(ctx, ref, GameDatabaseAction{Action: GameDatabaseRotate, ID: "db-1"})),
+		"list schedules":  result(game.GameSchedules(ctx, ref)),
+		"schedule action": result(game.GameScheduleAction(ctx, ref, GameScheduleAction{Action: GameActionExecute, ID: "schedule-2"})),
+		"task action":     result(game.GameTaskAction(ctx, ref, GameTaskAction{Action: GameActionDelete, ScheduleID: "schedule-2", ID: "task-1"})),
+		"allocations":     result(game.GameAllocations(ctx, ref)),
+		"allocation edit": result(game.GameAllocationAction(ctx, ref, GameAllocationAction{Action: GameAllocationPrimary, ID: "port-1"})),
+		"list users":      result(game.GameUsers(ctx, ref)),
+		"user action":     result(game.GameUserAction(ctx, ref, GameUserAction{Action: GameActionDelete, ID: "guest"})),
+		"startup config":  result(game.GameStartup(ctx, ref)),
+		"set variable":    result(game.GameVariableSet(ctx, ref, "MAX_PLAYERS", "20")),
+		"settings":        game.GameSettings(ctx, ref, GameSettingsAction{Action: GameSettingsRename, Name: "New server"}),
+		"activity":        result(game.GameActivity(ctx, ref, 1)),
+	} {
+		if _, refused := IsRefused(err); refused || status.Code(err) != codes.Unimplemented {
+			t.Errorf("%s on a plain provisioner returned %v", name, err)
+		}
 	}
 }
 
@@ -123,17 +172,18 @@ type gameBackupPanel struct {
 	list   GameBackupList
 	action GameBackupAction
 	reply  GameBackupActionResult
+	err    error
 }
 
 func (p *gameBackupPanel) GameBackups(_ context.Context, ref GameRef) (GameBackupList, error) {
 	p.checkRef(ref)
-	return p.list, nil
+	return p.list, p.err
 }
 
 func (p *gameBackupPanel) GameBackupAction(_ context.Context, ref GameRef, in GameBackupAction) (GameBackupActionResult, error) {
 	p.checkRef(ref)
 	p.action = in
-	return p.reply, nil
+	return p.reply, p.err
 }
 
 func TestGameBackupInventoryAndActionsRoundTrip(t *testing.T) {
@@ -165,6 +215,17 @@ func TestGameBackupInventoryAndActionsRoundTrip(t *testing.T) {
 			}
 		})
 	}
+	panel.err = Refused("Unlock this backup before deleting it.")
+	panel.reply = GameBackupActionResult{Backup: &finished}
+	result, err := client.GameBackupAction(ctx, gameTestRef(), GameBackupAction{Action: GameBackupDelete, ID: finished.ID})
+	if reason, refused := IsRefused(err); !refused || reason != "Unlock this backup before deleting it." || result != (GameBackupActionResult{}) {
+		t.Fatalf("deleting a locked backup returned %+v, err %v", result, err)
+	}
+	panel.err = status.Error(codes.Unavailable, "backup inventory offline")
+	list, err = client.GameBackups(ctx, gameTestRef())
+	if status.Code(err) != codes.Unavailable || len(list.Backups) != 0 || list.Limit != 0 {
+		t.Fatalf("unavailable backup inventory returned %+v, err %v", list, err)
+	}
 }
 
 type gameSchedulePanel struct {
@@ -174,23 +235,38 @@ type gameSchedulePanel struct {
 	scheduleReply  *GameSchedule
 	taskAction     GameTaskAction
 	taskReply      *GameTask
+	err            error
 }
 
 func (p *gameSchedulePanel) GameSchedules(_ context.Context, ref GameRef) ([]GameSchedule, error) {
 	p.checkRef(ref)
-	return p.list, nil
+	return p.list, p.err
 }
 
 func (p *gameSchedulePanel) GameScheduleAction(_ context.Context, ref GameRef, in GameScheduleAction) (*GameSchedule, error) {
 	p.checkRef(ref)
 	p.scheduleAction = in
-	return p.scheduleReply, nil
+	return p.scheduleReply, p.err
 }
 
 func (p *gameSchedulePanel) GameTaskAction(_ context.Context, ref GameRef, in GameTaskAction) (*GameTask, error) {
 	p.checkRef(ref)
 	p.taskAction = in
-	return p.taskReply, nil
+	return p.taskReply, p.err
+}
+
+func TestGameScheduleExecuteWithoutWireCron(t *testing.T) {
+	panel := &gameSchedulePanel{gameTestPanel: gameTestPanel{t: t}}
+	wire := dialProvisionerRPC(t, panel)
+	// Only saving a schedule takes a cron expression. A host executing a
+	// schedule can omit the nested cron message entirely.
+	reply, err := wire.GameScheduleAction(t.Context(), &proto.GameScheduleActionRequest{
+		Ref: gameRefToProto(gameTestRef()), Action: GameActionExecute, Id: "weekly",
+	})
+	want := GameScheduleAction{Action: GameActionExecute, ID: "weekly"}
+	if err != nil || reply.GetSchedule() != nil || panel.scheduleAction != want {
+		t.Fatalf("execute received %+v, returned %+v, err %v", panel.scheduleAction, reply, err)
+	}
 }
 
 func TestGameSchedulesAndTasksRoundTrip(t *testing.T) {
@@ -245,5 +321,20 @@ func TestGameSchedulesAndTasksRoundTrip(t *testing.T) {
 	remove := GameTaskAction{Action: GameActionDelete, ScheduleID: schedule.ID, ID: updated.ID}
 	if got, err := client.GameTaskAction(ctx, gameTestRef(), remove); err != nil || got != nil || panel.taskAction != remove {
 		t.Fatalf("delete task received %+v, returned %+v, err %v", panel.taskAction, got, err)
+	}
+	const busy = "This schedule is already running."
+	panel.err = Refused(busy)
+	panel.scheduleReply, panel.taskReply = &running, &updated
+	savedSchedule, err := client.GameScheduleAction(ctx, gameTestRef(), save)
+	if reason, refused := IsRefused(err); !refused || reason != busy || savedSchedule != nil {
+		t.Fatalf("rejected schedule edit returned %+v, err %v", savedSchedule, err)
+	}
+	saved, err = client.GameTaskAction(ctx, gameTestRef(), task)
+	if reason, refused := IsRefused(err); !refused || reason != busy || saved != nil {
+		t.Fatalf("rejected task edit returned %+v, err %v", saved, err)
+	}
+	panel.err = status.Error(codes.Unavailable, "schedule inventory unavailable")
+	if list, err := client.GameSchedules(ctx, gameTestRef()); status.Code(err) != codes.Unavailable || len(list) != 0 {
+		t.Fatalf("unavailable schedule inventory returned %+v, err %v", list, err)
 	}
 }

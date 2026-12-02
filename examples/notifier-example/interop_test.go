@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,6 +22,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	sdk "rackbill.com/sdk/plugin"
 	"rackbill.com/sdk/plugin/proto"
@@ -145,6 +147,29 @@ func TestPythonPlugin(t *testing.T) {
 			_, err = proto.NewStorageManifestClient(conn).DescribeStorage(ctx, &proto.StorageDescribeRequest{})
 			if status.Code(err) != codes.Unimplemented {
 				t.Fatalf("storage probe: %v", err)
+			}
+			// These optional go-plugin streams need gRPC trailers so the Go host
+			// can distinguish an unsupported facility from a broken connection.
+			for _, probe := range []struct {
+				path          string
+				clientStreams bool
+			}{
+				{"/plugin.GRPCStdio/StreamStdio", false},
+				{"/plugin.GRPCBroker/StartStream", true},
+			} {
+				stream, err := conn.NewStream(ctx, &grpc.StreamDesc{ServerStreams: true, ClientStreams: probe.clientStreams}, probe.path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := stream.SendMsg(&emptypb.Empty{}); err != nil && err != io.EOF {
+					t.Fatalf("%s request: %v", probe.path, err)
+				}
+				if err := stream.CloseSend(); err != nil {
+					t.Fatal(err)
+				}
+				if err := stream.RecvMsg(&emptypb.Empty{}); status.Code(err) != codes.Unimplemented {
+					t.Fatalf("%s probe returned %v", probe.path, err)
+				}
 			}
 
 			if mtls {

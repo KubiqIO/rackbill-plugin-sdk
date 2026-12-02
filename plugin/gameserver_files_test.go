@@ -19,7 +19,7 @@ type gameFilesPanel struct {
 	action    GameFileAction
 	reply     GameFileActionResult
 	listErr   error
-	writeErr  error
+	actionErr error
 }
 
 func (p *gameFilesPanel) GameFiles(_ context.Context, ref GameRef, directory string) ([]GameFile, error) {
@@ -39,8 +39,8 @@ func (p *gameFilesPanel) GameFileRead(_ context.Context, ref GameRef, path strin
 
 func (p *gameFilesPanel) GameFileWrite(_ context.Context, ref GameRef, path string, data []byte) error {
 	p.checkRef(ref)
-	if p.writeErr != nil {
-		return p.writeErr
+	if p.actionErr != nil {
+		return p.actionErr
 	}
 	p.contents[path] = data
 	return nil
@@ -49,7 +49,7 @@ func (p *gameFilesPanel) GameFileWrite(_ context.Context, ref GameRef, path stri
 func (p *gameFilesPanel) GameFileAction(_ context.Context, ref GameRef, in GameFileAction) (GameFileActionResult, error) {
 	p.checkRef(ref)
 	p.action = in
-	return p.reply, nil
+	return p.reply, p.actionErr
 }
 
 func TestGameFileInventoryAndContentRoundTrip(t *testing.T) {
@@ -80,7 +80,7 @@ func TestGameFileInventoryAndContentRoundTrip(t *testing.T) {
 	if err := client.GameFileWrite(ctx, ref, path, updated); err != nil || !bytes.Equal(panel.contents[path], updated) {
 		t.Fatalf("saved game write = %x, err %v", panel.contents[path], err)
 	}
-	panel.writeErr = Refused("The server has reached its disk quota.")
+	panel.actionErr = Refused("The server has reached its disk quota.")
 	err = client.GameFileWrite(ctx, ref, path, original)
 	if reason, refused := IsRefused(err); !refused || reason != "The server has reached its disk quota." {
 		t.Fatalf("disk quota refusal returned %v", err)
@@ -124,5 +124,12 @@ func TestGameFileActionsRoundTrip(t *testing.T) {
 				t.Fatalf("panel received %+v, want %+v", in, want)
 			}
 		})
+	}
+	const reason = "Downloads are disabled during transfer."
+	panel.actionErr = Refused(reason)
+	panel.reply = GameFileActionResult{URL: "https://files.example.test/download/42"}
+	got, err := client.GameFileAction(t.Context(), gameTestRef(), GameFileAction{Action: GameFileDownload, Files: []string{"/saves/worlds.tar.gz"}})
+	if message, refused := IsRefused(err); !refused || message != reason || got != (GameFileActionResult{}) {
+		t.Fatalf("refused download returned %+v, err %v", got, err)
 	}
 }

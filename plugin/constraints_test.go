@@ -47,6 +47,33 @@ func TestCheckValuePatternIsAnchored(t *testing.T) {
 	}
 }
 
+func TestLimitHintsMatchPluginValidation(t *testing.T) {
+	for _, tc := range []struct {
+		field                ConfigField
+		hint, valid, invalid string
+	}{
+		{ConfigField{Key: "quota", Min: i64(0)}, "at least 0", "0", "-1"},
+		{ConfigField{Key: "credit", Max: i64(0)}, "at most 0", "-20", "1"},
+		{ConfigField{Key: "label", MinLength: 2, MaxLength: 3}, "2 to 3 characters", "東京", "京"},
+	} {
+		t.Run(tc.field.Key, func(t *testing.T) {
+			got := configFieldsFromProto(configFieldsToProto([]ConfigField{tc.field}))[0]
+			if hint := got.LimitsHint(); hint != tc.hint {
+				t.Fatalf("hint = %q, want %q", hint, tc.hint)
+			}
+			if err := got.CheckValue(tc.valid); err != nil {
+				t.Fatalf("valid value %q: %v", tc.valid, err)
+			}
+			if err := got.CheckValue(tc.invalid); err == nil || err.Error() != got.Key+" must be "+tc.hint {
+				t.Fatalf("invalid value %q: %v", tc.invalid, err)
+			}
+		})
+	}
+	if hint := (ConfigField{Key: "notes"}).LimitsHint(); hint != "" {
+		t.Fatalf("unbounded field advertised %q", hint)
+	}
+}
+
 // Constraints survive the wire both ways, including a declared bound of 0,
 // which is not the same as no bound.
 func TestConstraintsRoundTrip(t *testing.T) {

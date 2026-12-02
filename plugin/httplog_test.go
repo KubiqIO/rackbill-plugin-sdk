@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -338,6 +339,122 @@ func TestLoggingTransportBinaryAndTruncation(t *testing.T) {
 	}
 }
 
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+func TestLoggingTransportRecordsOnlyTheResponseBytesRead(t *testing.T) {
+	buf := captureLog(t, LogDebug)
+	const payload = "OK\nremaining provider output"
+	body := strings.NewReader(payload)
+	client := &http.Client{Transport: LoggingTransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK, Status: "200 OK", Body: io.NopCloser(body), ContentLength: int64(len(payload)),
+		}, nil
+	}))}
+	resp, err := client.Get("https://panel.example.test/task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := make([]byte, 2)
+	if _, err := io.ReadFull(resp.Body, prefix); err != nil || string(prefix) != "OK" {
+		t.Fatalf("read prefix %q, %v", prefix, err)
+	}
+	if buf.Len() != 0 {
+		t.Fatal("response was logged before the caller closed the body")
+	}
+	if err := resp.Body.Close(); err != nil {
+		t.Fatal(err)
+	}
+	_, message, fields := parseHclogLine(t, strings.TrimSpace(buf.String()))
+	if body.Len() != len(payload)-2 || fields["response_bytes"] != float64(2) ||
+		!strings.HasSuffix(message, "< OK") || strings.Contains(message, "remaining provider output") {
+		t.Fatalf("unread bytes = %d, log = %q, fields = %v", body.Len(), message, fields)
+	}
+}
+
+func TestLoggingTransportWithoutContentType(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, excerpt string
+	}{
+		{"text", "München\nzone\tready", "< München\n< zone\tready"},
+		{"invalid UTF-8", "\xffraw", "< <4 bytes of binary>"},
+		{"control byte", "raw\x00data", "< <8 bytes of binary>"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := captureLog(t, LogDebug)
+			client := &http.Client{Transport: LoggingTransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
+				return &http.Response{StatusCode: http.StatusOK, Status: "200 OK", Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+			}))}
+			resp, err := client.Get("https://panel.example.test/zone")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			if buf.Len() != 0 {
+				t.Fatal("response was logged before the caller read it")
+			}
+			body, err := io.ReadAll(resp.Body)
+			if err != nil || string(body) != tc.body {
+				t.Fatalf("caller read %q, err %v", body, err)
+			}
+			_, message, fields := parseHclogLine(t, strings.TrimSpace(buf.String()))
+			if !strings.Contains(message, tc.excerpt) || fields["response_bytes"] != float64(len(tc.body)) {
+				t.Fatalf("logged response = %q, fields = %v", message, fields)
+			}
+			if strings.Contains(message, "raw") {
+				t.Fatalf("binary contents appeared in log: %q", message)
+			}
+		})
+	}
+}
+
+func TestLoggingTransportHEADRedactsURLCredentials(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		user   *url.Userinfo
+		secret string
+	}{
+		{"password", url.UserPassword("operator", "private-password"), "private-password"},
+		{"token as username", url.User("private-identity"), "private-identity"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			buf := captureLog(t, LogDebug)
+			target := &url.URL{Scheme: "https", Host: "panel.example.test", User: tc.user, Path: "/inventory", RawQuery: "page=2"}
+			base := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				if req.Method != http.MethodHead || req.URL.String() != target.String() {
+					t.Error("transport changed the outbound HEAD request")
+				}
+				return &http.Response{StatusCode: http.StatusOK, Status: "200 OK", ContentLength: 4096}, nil
+			})
+			// A client wrapper and its plugin may both enable HTTP logging.
+			client := &http.Client{Transport: LoggingTransport(LoggingTransport(base))}
+			resp, err := client.Head(target.String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp.Body.Close()
+			record := strings.TrimSpace(buf.String())
+			if strings.Contains(record, tc.secret) {
+				t.Fatal("URL credential reached the debug log")
+			}
+			_, message, fields := parseHclogLine(t, record)
+			address, ok := fields["url"].(string)
+			if !ok {
+				t.Fatalf("missing URL in HEAD record: %v", fields)
+			}
+			loggedURL, err := url.Parse(address)
+			if err != nil || loggedURL.Host != target.Host || loggedURL.Path != target.Path ||
+				loggedURL.Query().Get("page") != "2" || !strings.Contains(message, loggedURL.String()) {
+				t.Fatalf("logged URL = %v, message = %q, err %v", loggedURL, message, err)
+			}
+			if fields["response_bytes"] != float64(0) || !strings.Contains(message, "< <4096 bytes not read>") {
+				t.Fatalf("bodyless HEAD response logged as %q, fields = %v", message, fields)
+			}
+		})
+	}
+}
+
 func TestLoggingTransportErrors(t *testing.T) {
 	buf := captureLog(t, LogDebug)
 	c := HTTPClient(time.Second)
@@ -348,6 +465,18 @@ func TestLoggingTransportErrors(t *testing.T) {
 	_, msg, kv := parseHclogLine(t, strings.TrimSpace(buf.String()))
 	if !strings.HasPrefix(msg, "GET http://127.0.0.1:1/nope -> error: ") || kv["error"] == nil {
 		t.Fatalf("error record = %q %v", msg, kv)
+	}
+}
+
+func TestLoggingTransportReportsMissingURL(t *testing.T) {
+	buf := captureLog(t, LogDebug)
+	resp, err := LoggingTransport(nil).RoundTrip(&http.Request{Method: http.MethodGet})
+	if err == nil || resp != nil {
+		t.Fatalf("request without a URL returned %v, %v", resp, err)
+	}
+	level, _, fields := parseHclogLine(t, strings.TrimSpace(buf.String()))
+	if level != LogDebug || fields["method"] != http.MethodGet || fields["url"] != "" || fields["error"] != err.Error() {
+		t.Fatalf("missing-URL diagnostic = %q, %v, want transport error %v", level, fields, err)
 	}
 }
 
@@ -402,6 +531,17 @@ func TestRedactSecrets(t *testing.T) {
 	for in, want := range cases {
 		if got := RedactSecrets(in); got != want {
 			t.Errorf("RedactSecrets(%q)\n got %q\nwant %q", in, got, want)
+		}
+	}
+}
+
+func TestRedactSecretsPreservesIncompleteHelpURLs(t *testing.T) {
+	// An excerpt can end partway through an escape. Other fields in the
+	// same provider diagnostic still need their usual redaction.
+	for _, address := range []string{"https://panel.example/help%", "https%3A%2F%2Fpanel.example%2Fhelp%"} {
+		got := RedactSecrets("token=example-value help=" + address)
+		if want := "token=[redacted] help=" + address; got != want {
+			t.Errorf("redacted diagnostic = %q, want %q", got, want)
 		}
 	}
 }

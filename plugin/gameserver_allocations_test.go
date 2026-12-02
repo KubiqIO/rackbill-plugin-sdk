@@ -16,7 +16,7 @@ type gameAllocationPanel struct {
 
 func (p *gameAllocationPanel) GameAllocations(_ context.Context, ref GameRef) (GameAllocationList, error) {
 	p.checkRef(ref)
-	return p.list, nil
+	return p.list, p.err
 }
 
 func (p *gameAllocationPanel) GameAllocationAction(_ context.Context, ref GameRef, in GameAllocationAction) (*GameAllocation, error) {
@@ -56,5 +56,11 @@ func TestGameNetworkAllocationsRoundTrip(t *testing.T) {
 	got, err = client.GameAllocationAction(ctx, ref, remove)
 	if reason, refused := IsRefused(err); !refused || reason != "The primary allocation cannot be removed." || got != nil || panel.action != remove {
 		t.Fatalf("primary deletion received %+v, returned %+v, err %v", panel.action, got, err)
+	}
+	const reason = "Allocations are unavailable during transfer."
+	panel.err = Refused(reason)
+	list, err = client.GameAllocations(ctx, ref)
+	if message, refused := IsRefused(err); !refused || message != reason || len(list.Allocations) != 0 || list.Limit != 0 {
+		t.Fatalf("refused allocation list returned %+v, err %v", list, err)
 	}
 }

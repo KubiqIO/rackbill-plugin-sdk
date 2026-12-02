@@ -3,38 +3,14 @@ package plugin
 import (
 	"context"
 	"maps"
-	"net"
 	"reflect"
 	"testing"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
-	"google.golang.org/grpc/test/bufconn"
+	"rackbill.com/sdk/plugin/proto"
 )
-
-func dialBackup(t *testing.T, provider BackupProvider) BackupProvider {
-	t.Helper()
-	listener := bufconn.Listen(1 << 20)
-	server := grpc.NewServer()
-	if err := (&BackupPlugin{Impl: provider}).GRPCServer(nil, server); err != nil {
-		t.Fatal(err)
-	}
-	go server.Serve(listener)
-	t.Cleanup(server.Stop)
-	conn, err := grpc.NewClient("passthrough:///buf", grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	raw, err := (&BackupPlugin{}).GRPCClient(t.Context(), nil, conn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return raw.(BackupProvider)
-}
 
 type snapshotRepository struct {
 	BackupProvider
@@ -43,20 +19,21 @@ type snapshotRepository struct {
 	created  CreateSnapshotInput
 	restored RestoreSnapshotInput
 	released ReleaseTargetInput
+	err      error
 }
 
-func (*snapshotRepository) Describe(context.Context) (BackupProviderInfo, error) {
-	return BackupProviderInfo{SupportsDirectBackup: true, SupportsRestore: true}, nil
+func (r *snapshotRepository) Describe(context.Context) (BackupProviderInfo, error) {
+	return BackupProviderInfo{SupportsDirectBackup: true, SupportsRestore: true}, r.err
 }
 
 func (r *snapshotRepository) PrepareTarget(_ context.Context, in PrepareTargetInput) (PrepareTargetResult, error) {
 	r.prepared = in
-	return PrepareTargetResult{Status: BackupSucceeded, Target: r.target}, nil
+	return PrepareTargetResult{Status: BackupSucceeded, Target: r.target}, r.err
 }
 
 func (r *snapshotRepository) CreateSnapshot(_ context.Context, in CreateSnapshotInput) (BackupOperation, error) {
 	r.created = in
-	return BackupOperation{Status: BackupPending, JobRef: "jobs/47", ProgressPct: 12}, nil
+	return BackupOperation{Status: BackupPending, JobRef: "jobs/47", ProgressPct: 12}, r.err
 }
 
 func (r *snapshotRepository) GetJob(_ context.Context, tenantID string, config map[string]string, jobRef string) (BackupOperation, error) {
@@ -73,14 +50,14 @@ func (r *snapshotRepository) RestoreSnapshot(_ context.Context, in RestoreSnapsh
 
 func (r *snapshotRepository) ReleaseTarget(_ context.Context, in ReleaseTargetInput) (BackupResult, error) {
 	r.released = in
-	return BackupResult{Status: BackupSucceeded}, nil
+	return BackupResult{Status: BackupSucceeded}, r.err
 }
 
 func TestBackupTargetAndSnapshotJobRoundTrip(t *testing.T) {
 	repo := &snapshotRepository{target: BackupTarget{
 		TargetRef: "datastore-3", Namespace: "guests/vm-102", Options: map[string]string{"pool": "cold"},
 	}}
-	client := dialBackup(t, repo)
+	client := pluginTestClient[BackupProvider](t, &BackupPlugin{Impl: repo}, &BackupPlugin{})
 	ctx := t.Context()
 	if info, err := client.Describe(ctx); err != nil || !info.SupportsDirectBackup || !info.SupportsRestore {
 		t.Fatalf("direct backup and restore capabilities = %+v, err %v", info, err)
@@ -130,12 +107,40 @@ func TestBackupTargetAndSnapshotJobRoundTrip(t *testing.T) {
 	}
 }
 
+func TestBackupRepositoryErrorDiscardsPartialResults(t *testing.T) {
+	repo := &snapshotRepository{
+		target: BackupTarget{TargetRef: "archive", Namespace: "guests/42"},
+		err:    status.Error(codes.Unavailable, "repository offline"),
+	}
+	client := pluginTestClient[BackupProvider](t, &BackupPlugin{Impl: repo}, &BackupPlugin{})
+	ctx := t.Context()
+	if info, err := client.Describe(ctx); status.Code(err) != codes.Unavailable || !reflect.DeepEqual(info, BackupProviderInfo{}) {
+		t.Fatalf("unavailable repository advertised %+v, err %v", info, err)
+	}
+	prep := PrepareTargetInput{TenantID: "company-a", ServiceID: "service-42", ExternalRef: "vm-42"}
+	target, err := client.PrepareTarget(ctx, prep)
+	if status.Code(err) != codes.Unavailable || !reflect.DeepEqual(target, PrepareTargetResult{}) {
+		t.Fatalf("unconfirmed preparation returned %+v, err %v", target, err)
+	}
+	create := CreateSnapshotInput{TenantID: prep.TenantID, ServiceID: prep.ServiceID, ExternalRef: prep.ExternalRef, Target: repo.target}
+	operation, err := client.CreateSnapshot(ctx, create)
+	if status.Code(err) != codes.Unavailable || operation != (BackupOperation{}) {
+		t.Fatalf("unconfirmed snapshot returned %+v, err %v", operation, err)
+	}
+	purge := ReleaseTargetInput{TenantID: prep.TenantID, ServiceID: prep.ServiceID, Target: repo.target, Purge: true}
+	result, err := client.ReleaseTarget(ctx, purge)
+	if status.Code(err) != codes.Unavailable || result != (BackupResult{}) {
+		t.Fatalf("unconfirmed purge returned %+v, err %v", result, err)
+	}
+}
+
 type inventoryRepository struct {
 	BackupProvider
 	info      BackupProviderInfo
 	config    map[string]string
 	target    BackupTarget
 	snapshots []Snapshot
+	listErr   error
 }
 
 func (r *inventoryRepository) Describe(context.Context) (BackupProviderInfo, error) {
@@ -150,7 +155,7 @@ func (r *inventoryRepository) ListSnapshots(_ context.Context, tenantID string, 
 	if !r.matchesTarget(tenantID, config, target) {
 		return nil, status.Error(codes.NotFound, "unknown location")
 	}
-	return r.snapshots, nil
+	return r.snapshots, r.listErr
 }
 
 func (r *inventoryRepository) DeleteSnapshot(_ context.Context, tenantID string, config map[string]string, target BackupTarget, snapshotID string) (BackupResult, error) {
@@ -174,10 +179,17 @@ func (r *inventoryRepository) Usage(_ context.Context, tenantID string, config m
 }
 
 func (r *inventoryRepository) SetQuota(_ context.Context, tenantID string, config map[string]string, target BackupTarget, bytes int64, snapshots int) (BackupResult, error) {
-	if !r.matchesTarget(tenantID, config, target) || bytes != 32<<30 || snapshots != 11 {
+	if !r.matchesTarget(tenantID, config, target) {
+		return BackupResult{}, status.Error(codes.NotFound, "unknown quota target")
+	}
+	if bytes != 32<<30 || snapshots != 11 {
 		return BackupResult{}, status.Error(codes.InvalidArgument, "unexpected quota request")
 	}
 	return BackupResult{Status: BackupSucceeded}, nil
+}
+
+func (*inventoryRepository) CreateSnapshot(context.Context, CreateSnapshotInput) (BackupOperation, error) {
+	return BackupOperation{}, status.Error(codes.Unimplemented, "snapshot through the provisioner")
 }
 
 func (*inventoryRepository) RestoreSnapshot(context.Context, RestoreSnapshotInput) (BackupOperation, error) {
@@ -200,14 +212,19 @@ func TestBackupRepositoryInventoryAndUsageRoundTrip(t *testing.T) {
 			{SnapshotID: "snapshot/11", CreatedUnix: 2_250_086_400, SizeBytes: 4 << 30, Label: SnapshotScheduled, Verified: true},
 		},
 	}
-	client := dialBackup(t, repo)
+	client := pluginTestClient[BackupProvider](t, &BackupPlugin{Impl: repo}, &BackupPlugin{})
 	ctx := t.Context()
 	info, err := client.Describe(ctx)
 	if err != nil || !reflect.DeepEqual(info, repo.info) {
 		t.Fatalf("repository capabilities = %+v, err %v", info, err)
 	}
-	if _, err := client.RestoreSnapshot(ctx, RestoreSnapshotInput{}); status.Code(err) != codes.Unimplemented {
-		t.Fatalf("destination-only restore returned %v", err)
+	create := CreateSnapshotInput{TenantID: "company-b", ServiceID: "service-2", Config: repo.config, Target: repo.target}
+	if op, err := client.CreateSnapshot(ctx, create); status.Code(err) != codes.Unimplemented || op != (BackupOperation{}) {
+		t.Fatalf("destination-only snapshot returned %+v, err %v", op, err)
+	}
+	restore := RestoreSnapshotInput{TenantID: create.TenantID, ServiceID: create.ServiceID, Config: repo.config, Target: repo.target, SnapshotID: repo.snapshots[0].SnapshotID}
+	if op, err := client.RestoreSnapshot(ctx, restore); status.Code(err) != codes.Unimplemented || op != (BackupOperation{}) {
+		t.Fatalf("destination-only restore returned %+v, err %v", op, err)
 	}
 	listed, err := client.ListSnapshots(ctx, "company-b", repo.config, repo.target)
 	if err != nil || !reflect.DeepEqual(listed, repo.snapshots) {
@@ -222,6 +239,13 @@ func TestBackupRepositoryInventoryAndUsageRoundTrip(t *testing.T) {
 	if err != nil || result != (BackupResult{Status: BackupFailed, FailureReason: "snapshot is protected"}) {
 		t.Fatalf("protected snapshot deletion = %+v, err %v", result, err)
 	}
+	result, err = client.DeleteSnapshot(ctx, "company-b", repo.config, repo.target, "already-pruned")
+	if status.Code(err) != codes.NotFound || result != (BackupResult{}) {
+		t.Fatalf("missing snapshot deletion returned %+v, err %v", result, err)
+	}
+	if usage, err := client.Usage(ctx, "company-b", repo.config, missing); status.Code(err) != codes.NotFound || usage != (BackupUsage{}) {
+		t.Fatalf("missing target usage returned %+v, err %v", usage, err)
+	}
 	scoped, err := client.Usage(ctx, "company-b", repo.config, repo.target)
 	if err != nil || scoped != (BackupUsage{UsedBytes: 5 << 30, SnapshotCount: 2, CapacityBytes: 12 << 30, LogicalBytes: 9 << 30}) {
 		t.Fatalf("target usage = %+v, err %v", scoped, err)
@@ -232,5 +256,94 @@ func TestBackupRepositoryInventoryAndUsageRoundTrip(t *testing.T) {
 	}
 	if result, err := client.SetQuota(ctx, "company-b", repo.config, repo.target, 32<<30, 11); err != nil || result.Status != BackupSucceeded {
 		t.Fatalf("quota = %+v, err %v", result, err)
+	}
+	if result, err := client.SetQuota(ctx, "company-b", repo.config, missing, 32<<30, 11); status.Code(err) != codes.NotFound || result != (BackupResult{}) {
+		t.Fatalf("quota change on a missing target returned %+v, err %v", result, err)
+	}
+}
+
+func TestBackupUsageWithoutWireTarget(t *testing.T) {
+	repo := &inventoryRepository{config: map[string]string{"repository": "archive"}}
+	conn := pluginTestConn(t, func(s *grpc.Server) error { return (&BackupPlugin{Impl: repo}).GRPCServer(nil, s) })
+	// A host asking about repository capacity can omit the target message.
+	wire := proto.NewBackupProviderClient(conn)
+	got, err := wire.GetUsage(t.Context(), &proto.GetUsageRequest{TenantId: "company-b", Config: repo.config})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.GetUsedBytes() != 51<<30 || got.GetSnapshotCount() != 19 ||
+		got.GetCapacityBytes() != 100<<30 || got.GetLogicalBytes() != 80<<30 {
+		t.Fatalf("repository usage with omitted target returned %+v", got)
+	}
+}
+
+func TestBackupEmptyInventoryAndFailedRead(t *testing.T) {
+	repo := &inventoryRepository{target: BackupTarget{TargetRef: "archive", Namespace: "fresh-service"}}
+	client := pluginTestClient[BackupProvider](t, &BackupPlugin{Impl: repo}, &BackupPlugin{})
+	snapshots, err := client.ListSnapshots(t.Context(), "company-b", nil, repo.target)
+	if err != nil || len(snapshots) != 0 {
+		t.Fatalf("unused target returned %+v, err %v", snapshots, err)
+	}
+	repo.snapshots = []Snapshot{{SnapshotID: "last-known-snapshot"}}
+	repo.listErr = status.Error(codes.Unavailable, "repository offline")
+	snapshots, err = client.ListSnapshots(t.Context(), "company-b", nil, repo.target)
+	if status.Code(err) != codes.Unavailable || len(snapshots) != 0 {
+		t.Fatalf("unavailable inventory returned %+v, err %v", snapshots, err)
+	}
+}
+
+type localBackupJobClient struct {
+	proto.ProvisionerClient
+	reply *proto.BackupOperationResponse
+	err   error
+}
+
+func (c localBackupJobClient) GetServiceBackupJob(context.Context, *proto.BackupJobRequest, ...grpc.CallOption) (*proto.BackupOperationResponse, error) {
+	return c.reply, c.err
+}
+
+func TestBackupJobWithoutLocalReply(t *testing.T) {
+	// An in-process relay can return nil, nil. The caller has no evidence
+	// of completion until the provider explicitly reports success.
+	finished := &proto.BackupOperationResponse{Status: BackupSucceeded, SnapshotId: "snapshot-8", ProgressPct: 100}
+	for _, tc := range []struct {
+		name string
+		rpc  localBackupJobClient
+		want BackupOperation
+		code codes.Code
+	}{
+		{"no report", localBackupJobClient{}, BackupOperation{}, codes.OK},
+		{"zero-byte snapshot", localBackupJobClient{reply: finished}, BackupOperation{Status: BackupSucceeded, SnapshotID: "snapshot-8", ProgressPct: 100}, codes.OK},
+		{"relay offline", localBackupJobClient{reply: finished, err: status.Error(codes.Unavailable, "relay offline")}, BackupOperation{}, codes.Unavailable},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := ProvisionerClient(tc.rpc).(BackupCapable)
+			got, err := client.BackupJob(t.Context(), "company-b", nil, "job-8")
+			if got != tc.want || status.Code(err) != tc.code {
+				t.Fatalf("backup poll returned %+v, err %v; want %+v, %v", got, err, tc.want, tc.code)
+			}
+		})
+	}
+}
+
+type fullWireRepository struct {
+	proto.UnimplementedBackupProviderServer
+}
+
+func (fullWireRepository) PrepareTarget(context.Context, *proto.PrepareTargetRequest) (*proto.PrepareTargetResponse, error) {
+	return &proto.PrepareTargetResponse{Status: BackupFailed, FailureReason: "The repository is full."}, nil
+}
+
+func TestBackupPreparationRefusedWithoutWireTarget(t *testing.T) {
+	conn := pluginTestConn(t, func(s *grpc.Server) error {
+		proto.RegisterBackupProviderServer(s, fullWireRepository{})
+		return nil
+	})
+	client := &backupGRPCClient{client: proto.NewBackupProviderClient(conn)}
+	// A repository has no target to return when it declines preparation.
+	got, err := client.PrepareTarget(t.Context(), PrepareTargetInput{TenantID: "company-a", ServiceID: "service-42"})
+	want := PrepareTargetResult{Status: BackupFailed, FailureReason: "The repository is full."}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("declined preparation without a target returned %+v, err %v", got, err)
 	}
 }

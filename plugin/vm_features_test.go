@@ -148,6 +148,10 @@ func TestVMPrivateNetworkMembershipRoundTrip(t *testing.T) {
 	if reason, ok := IsRefused(err); !ok || reason != "Private networking is unavailable on this plan." {
 		t.Fatalf("changing a network on the closed plan returned %v", err)
 	}
+	got, err = client.VMPrivateNetworks(ctx, ref)
+	if reason, ok := IsRefused(err); !ok || reason != "Private networking is unavailable on this plan." || !reflect.DeepEqual(got, VMPrivateNetworks{}) {
+		t.Fatalf("refused network inventory = %+v, err %v", got, err)
+	}
 }
 
 type vmBootProvider struct {
@@ -220,6 +224,16 @@ func TestVMBootMediaSelectionAndOwnershipRoundTrip(t *testing.T) {
 	if err != nil || got.Mode != VMBootDisk || got.ISOID != "" {
 		t.Fatalf("ejecting the image returned boot state %+v, err %v", got, err)
 	}
+	p.err = Refused("The guest must be stopped.")
+	err = boot.VMSetBootMode(ctx, ref, VMBootRescue, "")
+	if reason, ok := IsRefused(err); !ok || reason != "The guest must be stopped." || p.state.Mode != VMBootDisk {
+		t.Fatalf("refused rescue boot left mode %q, err %v", p.state.Mode, err)
+	}
+	p.err = status.Error(codes.Unavailable, "boot settings are offline")
+	got, err = boot.VMBootMode(ctx, ref)
+	if _, refused := IsRefused(err); refused || status.Code(err) != codes.Unavailable || !reflect.DeepEqual(got, VMBootState{}) {
+		t.Fatalf("unavailable boot settings = %+v, err %v", got, err)
+	}
 }
 
 func TestVMBootOnlyProviderRoundTrip(t *testing.T) {
@@ -250,4 +264,8 @@ func TestVMBootOnlyProviderRoundTrip(t *testing.T) {
 	checkUnimplemented("backup inventory", err)
 	_, err = provisioner.(VMPrivateNetworker).VMPrivateNetworks(ctx, ref)
 	checkUnimplemented("network inventory", err)
+	checkUnimplemented("network attachment", provisioner.(VMPrivateNetworker).VMPrivateNetworkAction(ctx, ref, VMPrivateNetworkChange{
+		Action: PrivateNetworkAttach, NetworkID: "net-9",
+	}))
+	checkUnimplemented("backup restore", provisioner.(VMBackupper).VMBackupAction(ctx, ref, VMBackupRestore, "snap-81"))
 }
