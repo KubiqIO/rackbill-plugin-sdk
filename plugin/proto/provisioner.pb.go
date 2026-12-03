@@ -361,6 +361,7 @@ type DescribeProvisionerResponse struct {
 	SupportsProviderBackups bool `protobuf:"varint,28,opt,name=supports_provider_backups,json=supportsProviderBackups,proto3" json:"supports_provider_backups,omitempty"` // GetVMBackups / VMBackupAction
 	SupportsBootModes       bool `protobuf:"varint,29,opt,name=supports_boot_modes,json=supportsBootModes,proto3" json:"supports_boot_modes,omitempty"`                   // GetVMBootMode / SetVMBootMode
 	SupportsIsoImages       bool `protobuf:"varint,30,opt,name=supports_iso_images,json=supportsIsoImages,proto3" json:"supports_iso_images,omitempty"`                   // VMISOAction (implies supports_boot_modes)
+	SupportsLicense         bool `protobuf:"varint,31,opt,name=supports_license,json=supportsLicense,proto3" json:"supports_license,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -601,6 +602,13 @@ func (x *DescribeProvisionerResponse) GetSupportsBootModes() bool {
 func (x *DescribeProvisionerResponse) GetSupportsIsoImages() bool {
 	if x != nil {
 		return x.SupportsIsoImages
+	}
+	return false
+}
+
+func (x *DescribeProvisionerResponse) GetSupportsLicense() bool {
+	if x != nil {
+		return x.SupportsLicense
 	}
 	return false
 }
@@ -3901,6 +3909,678 @@ func (x *PanelUsageGauge) GetUnit() string {
 	return ""
 }
 
+type ServiceLicenseChecksRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ServiceActionRequest  `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
+	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceLicenseChecksRequest) Reset() {
+	*x = ServiceLicenseChecksRequest{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceLicenseChecksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceLicenseChecksRequest) ProtoMessage() {}
+
+func (x *ServiceLicenseChecksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceLicenseChecksRequest.ProtoReflect.Descriptor instead.
+func (*ServiceLicenseChecksRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *ServiceLicenseChecksRequest) GetService() *ServiceActionRequest {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *ServiceLicenseChecksRequest) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ServiceLicenseChecksRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ServiceLicenseUsageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ServiceActionRequest  `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	FromUnix      int64                  `protobuf:"varint,2,opt,name=from_unix,json=fromUnix,proto3" json:"from_unix,omitempty"`
+	ToUnix        int64                  `protobuf:"varint,3,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceLicenseUsageRequest) Reset() {
+	*x = ServiceLicenseUsageRequest{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceLicenseUsageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceLicenseUsageRequest) ProtoMessage() {}
+
+func (x *ServiceLicenseUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceLicenseUsageRequest.ProtoReflect.Descriptor instead.
+func (*ServiceLicenseUsageRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *ServiceLicenseUsageRequest) GetService() *ServiceActionRequest {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *ServiceLicenseUsageRequest) GetFromUnix() int64 {
+	if x != nil {
+		return x.FromUnix
+	}
+	return 0
+}
+
+func (x *ServiceLicenseUsageRequest) GetToUnix() int64 {
+	if x != nil {
+		return x.ToUnix
+	}
+	return 0
+}
+
+type ServiceLicenseUsageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PeakClients   float64                `protobuf:"fixed64,1,opt,name=peak_clients,json=peakClients,proto3" json:"peak_clients,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceLicenseUsageResponse) Reset() {
+	*x = ServiceLicenseUsageResponse{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceLicenseUsageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceLicenseUsageResponse) ProtoMessage() {}
+
+func (x *ServiceLicenseUsageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceLicenseUsageResponse.ProtoReflect.Descriptor instead.
+func (*ServiceLicenseUsageResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *ServiceLicenseUsageResponse) GetPeakClients() float64 {
+	if x != nil {
+		return x.PeakClients
+	}
+	return 0
+}
+
+type LicenseEntitlement struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
+	ExpiresAt     *string                `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3,oneof" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LicenseEntitlement) Reset() {
+	*x = LicenseEntitlement{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LicenseEntitlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LicenseEntitlement) ProtoMessage() {}
+
+func (x *LicenseEntitlement) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LicenseEntitlement.ProtoReflect.Descriptor instead.
+func (*LicenseEntitlement) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *LicenseEntitlement) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *LicenseEntitlement) GetExpiresAt() string {
+	if x != nil && x.ExpiresAt != nil {
+		return *x.ExpiresAt
+	}
+	return ""
+}
+
+type LicenseCheckHealth struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	State                 string                 `protobuf:"bytes,1,opt,name=state,proto3" json:"state,omitempty"`
+	SampledChecks         *int32                 `protobuf:"varint,2,opt,name=sampled_checks,json=sampledChecks,proto3,oneof" json:"sampled_checks,omitempty"`
+	IpRestrictionFailures *int32                 `protobuf:"varint,3,opt,name=ip_restriction_failures,json=ipRestrictionFailures,proto3,oneof" json:"ip_restriction_failures,omitempty"`
+	LastIpRestrictionAt   *string                `protobuf:"bytes,4,opt,name=last_ip_restriction_at,json=lastIpRestrictionAt,proto3,oneof" json:"last_ip_restriction_at,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *LicenseCheckHealth) Reset() {
+	*x = LicenseCheckHealth{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LicenseCheckHealth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LicenseCheckHealth) ProtoMessage() {}
+
+func (x *LicenseCheckHealth) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LicenseCheckHealth.ProtoReflect.Descriptor instead.
+func (*LicenseCheckHealth) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *LicenseCheckHealth) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *LicenseCheckHealth) GetSampledChecks() int32 {
+	if x != nil && x.SampledChecks != nil {
+		return *x.SampledChecks
+	}
+	return 0
+}
+
+func (x *LicenseCheckHealth) GetIpRestrictionFailures() int32 {
+	if x != nil && x.IpRestrictionFailures != nil {
+		return *x.IpRestrictionFailures
+	}
+	return 0
+}
+
+func (x *LicenseCheckHealth) GetLastIpRestrictionAt() string {
+	if x != nil && x.LastIpRestrictionAt != nil {
+		return *x.LastIpRestrictionAt
+	}
+	return ""
+}
+
+type LicenseDetails struct {
+	state                           protoimpl.MessageState         `protogen:"open.v1"`
+	Id                              *string                        `protobuf:"bytes,1,opt,name=id,proto3,oneof" json:"id,omitempty"`
+	Key                             string                         `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	ProductId                       string                         `protobuf:"bytes,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName                     *string                        `protobuf:"bytes,4,opt,name=product_name,json=productName,proto3,oneof" json:"product_name,omitempty"`
+	ProductGroupId                  *string                        `protobuf:"bytes,5,opt,name=product_group_id,json=productGroupId,proto3,oneof" json:"product_group_id,omitempty"`
+	Type                            string                         `protobuf:"bytes,6,opt,name=type,proto3" json:"type,omitempty"`
+	Status                          string                         `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	EffectiveStatus                 string                         `protobuf:"bytes,8,opt,name=effective_status,json=effectiveStatus,proto3" json:"effective_status,omitempty"`
+	ExpiresAt                       *string                        `protobuf:"bytes,9,opt,name=expires_at,json=expiresAt,proto3,oneof" json:"expires_at,omitempty"`
+	CreatedAt                       *string                        `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`
+	UpdatedAt                       *string                        `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
+	Features                        []string                       `protobuf:"bytes,12,rep,name=features,proto3" json:"features,omitempty"`
+	Releases                        []string                       `protobuf:"bytes,13,rep,name=releases,proto3" json:"releases,omitempty"`
+	AllowedIps                      []string                       `protobuf:"bytes,14,rep,name=allowed_ips,json=allowedIps,proto3" json:"allowed_ips,omitempty"`
+	AllowedNetworks                 []string                       `protobuf:"bytes,15,rep,name=allowed_networks,json=allowedNetworks,proto3" json:"allowed_networks,omitempty"`
+	IpRestrictionsDisabled          bool                           `protobuf:"varint,16,opt,name=ip_restrictions_disabled,json=ipRestrictionsDisabled,proto3" json:"ip_restrictions_disabled,omitempty"`
+	EffectiveIpRestrictionsDisabled *bool                          `protobuf:"varint,17,opt,name=effective_ip_restrictions_disabled,json=effectiveIpRestrictionsDisabled,proto3,oneof" json:"effective_ip_restrictions_disabled,omitempty"`
+	AutoAllowedIp                   bool                           `protobuf:"varint,18,opt,name=auto_allowed_ip,json=autoAllowedIp,proto3" json:"auto_allowed_ip,omitempty"`
+	AutoAllowedIpLimit              int32                          `protobuf:"varint,19,opt,name=auto_allowed_ip_limit,json=autoAllowedIpLimit,proto3" json:"auto_allowed_ip_limit,omitempty"`
+	CheckHealth                     *LicenseCheckHealth            `protobuf:"bytes,20,opt,name=check_health,json=checkHealth,proto3" json:"check_health,omitempty"`
+	Entitlements                    map[string]*LicenseEntitlement `protobuf:"bytes,21,rep,name=entitlements,proto3" json:"entitlements,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields                   protoimpl.UnknownFields
+	sizeCache                       protoimpl.SizeCache
+}
+
+func (x *LicenseDetails) Reset() {
+	*x = LicenseDetails{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LicenseDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LicenseDetails) ProtoMessage() {}
+
+func (x *LicenseDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LicenseDetails.ProtoReflect.Descriptor instead.
+func (*LicenseDetails) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *LicenseDetails) GetId() string {
+	if x != nil && x.Id != nil {
+		return *x.Id
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetProductName() string {
+	if x != nil && x.ProductName != nil {
+		return *x.ProductName
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetProductGroupId() string {
+	if x != nil && x.ProductGroupId != nil {
+		return *x.ProductGroupId
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetEffectiveStatus() string {
+	if x != nil {
+		return x.EffectiveStatus
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetExpiresAt() string {
+	if x != nil && x.ExpiresAt != nil {
+		return *x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetCreatedAt() string {
+	if x != nil && x.CreatedAt != nil {
+		return *x.CreatedAt
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetUpdatedAt() string {
+	if x != nil && x.UpdatedAt != nil {
+		return *x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *LicenseDetails) GetFeatures() []string {
+	if x != nil {
+		return x.Features
+	}
+	return nil
+}
+
+func (x *LicenseDetails) GetReleases() []string {
+	if x != nil {
+		return x.Releases
+	}
+	return nil
+}
+
+func (x *LicenseDetails) GetAllowedIps() []string {
+	if x != nil {
+		return x.AllowedIps
+	}
+	return nil
+}
+
+func (x *LicenseDetails) GetAllowedNetworks() []string {
+	if x != nil {
+		return x.AllowedNetworks
+	}
+	return nil
+}
+
+func (x *LicenseDetails) GetIpRestrictionsDisabled() bool {
+	if x != nil {
+		return x.IpRestrictionsDisabled
+	}
+	return false
+}
+
+func (x *LicenseDetails) GetEffectiveIpRestrictionsDisabled() bool {
+	if x != nil && x.EffectiveIpRestrictionsDisabled != nil {
+		return *x.EffectiveIpRestrictionsDisabled
+	}
+	return false
+}
+
+func (x *LicenseDetails) GetAutoAllowedIp() bool {
+	if x != nil {
+		return x.AutoAllowedIp
+	}
+	return false
+}
+
+func (x *LicenseDetails) GetAutoAllowedIpLimit() int32 {
+	if x != nil {
+		return x.AutoAllowedIpLimit
+	}
+	return 0
+}
+
+func (x *LicenseDetails) GetCheckHealth() *LicenseCheckHealth {
+	if x != nil {
+		return x.CheckHealth
+	}
+	return nil
+}
+
+func (x *LicenseDetails) GetEntitlements() map[string]*LicenseEntitlement {
+	if x != nil {
+		return x.Entitlements
+	}
+	return nil
+}
+
+type LicenseCheck struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            *string                `protobuf:"bytes,1,opt,name=id,proto3,oneof" json:"id,omitempty"`
+	CreatedAt     string                 `protobuf:"bytes,2,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IpAddress     string                 `protobuf:"bytes,3,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	ReportedIp    *string                `protobuf:"bytes,4,opt,name=reported_ip,json=reportedIp,proto3,oneof" json:"reported_ip,omitempty"`
+	UserAgent     string                 `protobuf:"bytes,5,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	StatusCode    int32                  `protobuf:"varint,6,opt,name=status_code,json=statusCode,proto3" json:"status_code,omitempty"`
+	Valid         *bool                  `protobuf:"varint,7,opt,name=valid,proto3,oneof" json:"valid,omitempty"`
+	Reason        *string                `protobuf:"bytes,8,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	Version       *string                `protobuf:"bytes,9,opt,name=version,proto3,oneof" json:"version,omitempty"`
+	Feature       *string                `protobuf:"bytes,10,opt,name=feature,proto3,oneof" json:"feature,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LicenseCheck) Reset() {
+	*x = LicenseCheck{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LicenseCheck) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LicenseCheck) ProtoMessage() {}
+
+func (x *LicenseCheck) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LicenseCheck.ProtoReflect.Descriptor instead.
+func (*LicenseCheck) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *LicenseCheck) GetId() string {
+	if x != nil && x.Id != nil {
+		return *x.Id
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetReportedIp() string {
+	if x != nil && x.ReportedIp != nil {
+		return *x.ReportedIp
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetUserAgent() string {
+	if x != nil {
+		return x.UserAgent
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetStatusCode() int32 {
+	if x != nil {
+		return x.StatusCode
+	}
+	return 0
+}
+
+func (x *LicenseCheck) GetValid() bool {
+	if x != nil && x.Valid != nil {
+		return *x.Valid
+	}
+	return false
+}
+
+func (x *LicenseCheck) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetVersion() string {
+	if x != nil && x.Version != nil {
+		return *x.Version
+	}
+	return ""
+}
+
+func (x *LicenseCheck) GetFeature() string {
+	if x != nil && x.Feature != nil {
+		return *x.Feature
+	}
+	return ""
+}
+
+type LicenseCheckPage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Logs          []*LicenseCheck        `protobuf:"bytes,1,rep,name=logs,proto3" json:"logs,omitempty"`
+	Page          int32                  `protobuf:"varint,2,opt,name=page,proto3" json:"page,omitempty"`
+	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	NextPage      *int32                 `protobuf:"varint,4,opt,name=next_page,json=nextPage,proto3,oneof" json:"next_page,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LicenseCheckPage) Reset() {
+	*x = LicenseCheckPage{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LicenseCheckPage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LicenseCheckPage) ProtoMessage() {}
+
+func (x *LicenseCheckPage) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LicenseCheckPage.ProtoReflect.Descriptor instead.
+func (*LicenseCheckPage) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *LicenseCheckPage) GetLogs() []*LicenseCheck {
+	if x != nil {
+		return x.Logs
+	}
+	return nil
+}
+
+func (x *LicenseCheckPage) GetPage() int32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *LicenseCheckPage) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *LicenseCheckPage) GetNextPage() int32 {
+	if x != nil && x.NextPage != nil {
+		return *x.NextPage
+	}
+	return 0
+}
+
 type PanelUsageResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Gauges        []*PanelUsageGauge     `protobuf:"bytes,1,rep,name=gauges,proto3" json:"gauges,omitempty"`
@@ -3910,7 +4590,7 @@ type PanelUsageResponse struct {
 
 func (x *PanelUsageResponse) Reset() {
 	*x = PanelUsageResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[49]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3922,7 +4602,7 @@ func (x *PanelUsageResponse) String() string {
 func (*PanelUsageResponse) ProtoMessage() {}
 
 func (x *PanelUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[49]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3935,7 +4615,7 @@ func (x *PanelUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PanelUsageResponse.ProtoReflect.Descriptor instead.
 func (*PanelUsageResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{49}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *PanelUsageResponse) GetGauges() []*PanelUsageGauge {
@@ -3967,7 +4647,7 @@ type VMConsoleResponse struct {
 
 func (x *VMConsoleResponse) Reset() {
 	*x = VMConsoleResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[50]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3979,7 +4659,7 @@ func (x *VMConsoleResponse) String() string {
 func (*VMConsoleResponse) ProtoMessage() {}
 
 func (x *VMConsoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[50]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3992,7 +4672,7 @@ func (x *VMConsoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VMConsoleResponse.ProtoReflect.Descriptor instead.
 func (*VMConsoleResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{50}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *VMConsoleResponse) GetType() string {
@@ -4057,7 +4737,7 @@ type GameRef struct {
 
 func (x *GameRef) Reset() {
 	*x = GameRef{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[51]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4069,7 +4749,7 @@ func (x *GameRef) String() string {
 func (*GameRef) ProtoMessage() {}
 
 func (x *GameRef) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[51]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4082,7 +4762,7 @@ func (x *GameRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameRef.ProtoReflect.Descriptor instead.
 func (*GameRef) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{51}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GameRef) GetTenantId() string {
@@ -4122,7 +4802,7 @@ type GameServerRequest struct {
 
 func (x *GameServerRequest) Reset() {
 	*x = GameServerRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[52]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4134,7 +4814,7 @@ func (x *GameServerRequest) String() string {
 func (*GameServerRequest) ProtoMessage() {}
 
 func (x *GameServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[52]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4147,7 +4827,7 @@ func (x *GameServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerRequest.ProtoReflect.Descriptor instead.
 func (*GameServerRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{52}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GameServerRequest) GetRef() *GameRef {
@@ -4165,7 +4845,7 @@ type GameAck struct {
 
 func (x *GameAck) Reset() {
 	*x = GameAck{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[53]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4177,7 +4857,7 @@ func (x *GameAck) String() string {
 func (*GameAck) ProtoMessage() {}
 
 func (x *GameAck) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[53]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4190,7 +4870,7 @@ func (x *GameAck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameAck.ProtoReflect.Descriptor instead.
 func (*GameAck) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{53}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{61}
 }
 
 type GameLimits struct {
@@ -4208,7 +4888,7 @@ type GameLimits struct {
 
 func (x *GameLimits) Reset() {
 	*x = GameLimits{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[54]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4220,7 +4900,7 @@ func (x *GameLimits) String() string {
 func (*GameLimits) ProtoMessage() {}
 
 func (x *GameLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[54]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4233,7 +4913,7 @@ func (x *GameLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameLimits.ProtoReflect.Descriptor instead.
 func (*GameLimits) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{54}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GameLimits) GetMemoryBytes() int64 {
@@ -4296,7 +4976,7 @@ type GameFeatureLimits struct {
 
 func (x *GameFeatureLimits) Reset() {
 	*x = GameFeatureLimits{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[55]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4308,7 +4988,7 @@ func (x *GameFeatureLimits) String() string {
 func (*GameFeatureLimits) ProtoMessage() {}
 
 func (x *GameFeatureLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[55]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4321,7 +5001,7 @@ func (x *GameFeatureLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFeatureLimits.ProtoReflect.Descriptor instead.
 func (*GameFeatureLimits) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{55}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GameFeatureLimits) GetDatabases() int32 {
@@ -4374,7 +5054,7 @@ type GameServerResponse struct {
 
 func (x *GameServerResponse) Reset() {
 	*x = GameServerResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[56]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4386,7 +5066,7 @@ func (x *GameServerResponse) String() string {
 func (*GameServerResponse) ProtoMessage() {}
 
 func (x *GameServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[56]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4399,7 +5079,7 @@ func (x *GameServerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerResponse.ProtoReflect.Descriptor instead.
 func (*GameServerResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{56}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GameServerResponse) GetName() string {
@@ -4520,7 +5200,7 @@ type GameConsoleResponse struct {
 
 func (x *GameConsoleResponse) Reset() {
 	*x = GameConsoleResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[57]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4532,7 +5212,7 @@ func (x *GameConsoleResponse) String() string {
 func (*GameConsoleResponse) ProtoMessage() {}
 
 func (x *GameConsoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[57]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4545,7 +5225,7 @@ func (x *GameConsoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameConsoleResponse.ProtoReflect.Descriptor instead.
 func (*GameConsoleResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{57}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *GameConsoleResponse) GetProtocol() string {
@@ -4607,7 +5287,7 @@ type GameCommandRequest struct {
 
 func (x *GameCommandRequest) Reset() {
 	*x = GameCommandRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[58]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4619,7 +5299,7 @@ func (x *GameCommandRequest) String() string {
 func (*GameCommandRequest) ProtoMessage() {}
 
 func (x *GameCommandRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[58]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4632,7 +5312,7 @@ func (x *GameCommandRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameCommandRequest.ProtoReflect.Descriptor instead.
 func (*GameCommandRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{58}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GameCommandRequest) GetRef() *GameRef {
@@ -4666,7 +5346,7 @@ type GameFile struct {
 
 func (x *GameFile) Reset() {
 	*x = GameFile{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[59]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4678,7 +5358,7 @@ func (x *GameFile) String() string {
 func (*GameFile) ProtoMessage() {}
 
 func (x *GameFile) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[59]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4691,7 +5371,7 @@ func (x *GameFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFile.ProtoReflect.Descriptor instead.
 func (*GameFile) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{59}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GameFile) GetName() string {
@@ -4767,7 +5447,7 @@ type GameFilesRequest struct {
 
 func (x *GameFilesRequest) Reset() {
 	*x = GameFilesRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[60]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4779,7 +5459,7 @@ func (x *GameFilesRequest) String() string {
 func (*GameFilesRequest) ProtoMessage() {}
 
 func (x *GameFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[60]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4792,7 +5472,7 @@ func (x *GameFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFilesRequest.ProtoReflect.Descriptor instead.
 func (*GameFilesRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{60}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *GameFilesRequest) GetRef() *GameRef {
@@ -4818,7 +5498,7 @@ type GameFilesResponse struct {
 
 func (x *GameFilesResponse) Reset() {
 	*x = GameFilesResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[61]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4830,7 +5510,7 @@ func (x *GameFilesResponse) String() string {
 func (*GameFilesResponse) ProtoMessage() {}
 
 func (x *GameFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[61]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4843,7 +5523,7 @@ func (x *GameFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFilesResponse.ProtoReflect.Descriptor instead.
 func (*GameFilesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{61}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GameFilesResponse) GetFiles() []*GameFile {
@@ -4863,7 +5543,7 @@ type GameFileReadRequest struct {
 
 func (x *GameFileReadRequest) Reset() {
 	*x = GameFileReadRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[62]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4875,7 +5555,7 @@ func (x *GameFileReadRequest) String() string {
 func (*GameFileReadRequest) ProtoMessage() {}
 
 func (x *GameFileReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[62]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4888,7 +5568,7 @@ func (x *GameFileReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFileReadRequest.ProtoReflect.Descriptor instead.
 func (*GameFileReadRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{62}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *GameFileReadRequest) GetRef() *GameRef {
@@ -4914,7 +5594,7 @@ type GameFileReadResponse struct {
 
 func (x *GameFileReadResponse) Reset() {
 	*x = GameFileReadResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[63]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4926,7 +5606,7 @@ func (x *GameFileReadResponse) String() string {
 func (*GameFileReadResponse) ProtoMessage() {}
 
 func (x *GameFileReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[63]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4939,7 +5619,7 @@ func (x *GameFileReadResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFileReadResponse.ProtoReflect.Descriptor instead.
 func (*GameFileReadResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{63}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *GameFileReadResponse) GetContent() []byte {
@@ -4960,7 +5640,7 @@ type GameFileWriteRequest struct {
 
 func (x *GameFileWriteRequest) Reset() {
 	*x = GameFileWriteRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[64]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4972,7 +5652,7 @@ func (x *GameFileWriteRequest) String() string {
 func (*GameFileWriteRequest) ProtoMessage() {}
 
 func (x *GameFileWriteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[64]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4985,7 +5665,7 @@ func (x *GameFileWriteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFileWriteRequest.ProtoReflect.Descriptor instead.
 func (*GameFileWriteRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{64}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GameFileWriteRequest) GetRef() *GameRef {
@@ -5019,7 +5699,7 @@ type GameRename struct {
 
 func (x *GameRename) Reset() {
 	*x = GameRename{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[65]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5031,7 +5711,7 @@ func (x *GameRename) String() string {
 func (*GameRename) ProtoMessage() {}
 
 func (x *GameRename) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[65]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5044,7 +5724,7 @@ func (x *GameRename) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameRename.ProtoReflect.Descriptor instead.
 func (*GameRename) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{65}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GameRename) GetFrom() string {
@@ -5081,7 +5761,7 @@ type GameFileActionRequest struct {
 
 func (x *GameFileActionRequest) Reset() {
 	*x = GameFileActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[66]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5093,7 +5773,7 @@ func (x *GameFileActionRequest) String() string {
 func (*GameFileActionRequest) ProtoMessage() {}
 
 func (x *GameFileActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[66]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5106,7 +5786,7 @@ func (x *GameFileActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFileActionRequest.ProtoReflect.Descriptor instead.
 func (*GameFileActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{66}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *GameFileActionRequest) GetRef() *GameRef {
@@ -5175,7 +5855,7 @@ type GameFileActionResponse struct {
 
 func (x *GameFileActionResponse) Reset() {
 	*x = GameFileActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[67]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5187,7 +5867,7 @@ func (x *GameFileActionResponse) String() string {
 func (*GameFileActionResponse) ProtoMessage() {}
 
 func (x *GameFileActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[67]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5200,7 +5880,7 @@ func (x *GameFileActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameFileActionResponse.ProtoReflect.Descriptor instead.
 func (*GameFileActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{67}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GameFileActionResponse) GetFile() *GameFile {
@@ -5235,7 +5915,7 @@ type GameBackup struct {
 
 func (x *GameBackup) Reset() {
 	*x = GameBackup{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[68]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5247,7 +5927,7 @@ func (x *GameBackup) String() string {
 func (*GameBackup) ProtoMessage() {}
 
 func (x *GameBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[68]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5260,7 +5940,7 @@ func (x *GameBackup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameBackup.ProtoReflect.Descriptor instead.
 func (*GameBackup) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{68}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GameBackup) GetId() string {
@@ -5343,7 +6023,7 @@ type GameBackupsResponse struct {
 
 func (x *GameBackupsResponse) Reset() {
 	*x = GameBackupsResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[69]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5355,7 +6035,7 @@ func (x *GameBackupsResponse) String() string {
 func (*GameBackupsResponse) ProtoMessage() {}
 
 func (x *GameBackupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[69]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5368,7 +6048,7 @@ func (x *GameBackupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameBackupsResponse.ProtoReflect.Descriptor instead.
 func (*GameBackupsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{69}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GameBackupsResponse) GetBackups() []*GameBackup {
@@ -5402,7 +6082,7 @@ type GameBackupActionRequest struct {
 
 func (x *GameBackupActionRequest) Reset() {
 	*x = GameBackupActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[70]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5414,7 +6094,7 @@ func (x *GameBackupActionRequest) String() string {
 func (*GameBackupActionRequest) ProtoMessage() {}
 
 func (x *GameBackupActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[70]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5427,7 +6107,7 @@ func (x *GameBackupActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameBackupActionRequest.ProtoReflect.Descriptor instead.
 func (*GameBackupActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{70}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *GameBackupActionRequest) GetRef() *GameRef {
@@ -5489,7 +6169,7 @@ type GameBackupActionResponse struct {
 
 func (x *GameBackupActionResponse) Reset() {
 	*x = GameBackupActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[71]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5501,7 +6181,7 @@ func (x *GameBackupActionResponse) String() string {
 func (*GameBackupActionResponse) ProtoMessage() {}
 
 func (x *GameBackupActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[71]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5514,7 +6194,7 @@ func (x *GameBackupActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameBackupActionResponse.ProtoReflect.Descriptor instead.
 func (*GameBackupActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{71}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *GameBackupActionResponse) GetBackup() *GameBackup {
@@ -5547,7 +6227,7 @@ type GameDatabase struct {
 
 func (x *GameDatabase) Reset() {
 	*x = GameDatabase{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[72]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5559,7 +6239,7 @@ func (x *GameDatabase) String() string {
 func (*GameDatabase) ProtoMessage() {}
 
 func (x *GameDatabase) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[72]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5572,7 +6252,7 @@ func (x *GameDatabase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameDatabase.ProtoReflect.Descriptor instead.
 func (*GameDatabase) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{72}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *GameDatabase) GetId() string {
@@ -5641,7 +6321,7 @@ type GameDatabasesResponse struct {
 
 func (x *GameDatabasesResponse) Reset() {
 	*x = GameDatabasesResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[73]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5653,7 +6333,7 @@ func (x *GameDatabasesResponse) String() string {
 func (*GameDatabasesResponse) ProtoMessage() {}
 
 func (x *GameDatabasesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[73]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5666,7 +6346,7 @@ func (x *GameDatabasesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameDatabasesResponse.ProtoReflect.Descriptor instead.
 func (*GameDatabasesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{73}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *GameDatabasesResponse) GetDatabases() []*GameDatabase {
@@ -5697,7 +6377,7 @@ type GameDatabaseActionRequest struct {
 
 func (x *GameDatabaseActionRequest) Reset() {
 	*x = GameDatabaseActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[74]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5709,7 +6389,7 @@ func (x *GameDatabaseActionRequest) String() string {
 func (*GameDatabaseActionRequest) ProtoMessage() {}
 
 func (x *GameDatabaseActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[74]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5722,7 +6402,7 @@ func (x *GameDatabaseActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameDatabaseActionRequest.ProtoReflect.Descriptor instead.
 func (*GameDatabaseActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{74}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *GameDatabaseActionRequest) GetRef() *GameRef {
@@ -5769,7 +6449,7 @@ type GameDatabaseActionResponse struct {
 
 func (x *GameDatabaseActionResponse) Reset() {
 	*x = GameDatabaseActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[75]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5781,7 +6461,7 @@ func (x *GameDatabaseActionResponse) String() string {
 func (*GameDatabaseActionResponse) ProtoMessage() {}
 
 func (x *GameDatabaseActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[75]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5794,7 +6474,7 @@ func (x *GameDatabaseActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameDatabaseActionResponse.ProtoReflect.Descriptor instead.
 func (*GameDatabaseActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{75}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *GameDatabaseActionResponse) GetDatabase() *GameDatabase {
@@ -5817,7 +6497,7 @@ type GameCron struct {
 
 func (x *GameCron) Reset() {
 	*x = GameCron{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[76]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5829,7 +6509,7 @@ func (x *GameCron) String() string {
 func (*GameCron) ProtoMessage() {}
 
 func (x *GameCron) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[76]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5842,7 +6522,7 @@ func (x *GameCron) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameCron.ProtoReflect.Descriptor instead.
 func (*GameCron) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{76}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *GameCron) GetMinute() string {
@@ -5895,7 +6575,7 @@ type GameTask struct {
 
 func (x *GameTask) Reset() {
 	*x = GameTask{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[77]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5907,7 +6587,7 @@ func (x *GameTask) String() string {
 func (*GameTask) ProtoMessage() {}
 
 func (x *GameTask) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[77]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5920,7 +6600,7 @@ func (x *GameTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameTask.ProtoReflect.Descriptor instead.
 func (*GameTask) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{77}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *GameTask) GetId() string {
@@ -5990,7 +6670,7 @@ type GameSchedule struct {
 
 func (x *GameSchedule) Reset() {
 	*x = GameSchedule{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[78]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6002,7 +6682,7 @@ func (x *GameSchedule) String() string {
 func (*GameSchedule) ProtoMessage() {}
 
 func (x *GameSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[78]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6015,7 +6695,7 @@ func (x *GameSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameSchedule.ProtoReflect.Descriptor instead.
 func (*GameSchedule) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{78}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *GameSchedule) GetId() string {
@@ -6097,7 +6777,7 @@ type GameSchedulesResponse struct {
 
 func (x *GameSchedulesResponse) Reset() {
 	*x = GameSchedulesResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[79]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6109,7 +6789,7 @@ func (x *GameSchedulesResponse) String() string {
 func (*GameSchedulesResponse) ProtoMessage() {}
 
 func (x *GameSchedulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[79]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6122,7 +6802,7 @@ func (x *GameSchedulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameSchedulesResponse.ProtoReflect.Descriptor instead.
 func (*GameSchedulesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{79}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *GameSchedulesResponse) GetSchedules() []*GameSchedule {
@@ -6148,7 +6828,7 @@ type GameScheduleActionRequest struct {
 
 func (x *GameScheduleActionRequest) Reset() {
 	*x = GameScheduleActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[80]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6160,7 +6840,7 @@ func (x *GameScheduleActionRequest) String() string {
 func (*GameScheduleActionRequest) ProtoMessage() {}
 
 func (x *GameScheduleActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[80]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6173,7 +6853,7 @@ func (x *GameScheduleActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameScheduleActionRequest.ProtoReflect.Descriptor instead.
 func (*GameScheduleActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{80}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *GameScheduleActionRequest) GetRef() *GameRef {
@@ -6234,7 +6914,7 @@ type GameScheduleActionResponse struct {
 
 func (x *GameScheduleActionResponse) Reset() {
 	*x = GameScheduleActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[81]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6246,7 +6926,7 @@ func (x *GameScheduleActionResponse) String() string {
 func (*GameScheduleActionResponse) ProtoMessage() {}
 
 func (x *GameScheduleActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[81]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6259,7 +6939,7 @@ func (x *GameScheduleActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameScheduleActionResponse.ProtoReflect.Descriptor instead.
 func (*GameScheduleActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{81}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GameScheduleActionResponse) GetSchedule() *GameSchedule {
@@ -6286,7 +6966,7 @@ type GameTaskActionRequest struct {
 
 func (x *GameTaskActionRequest) Reset() {
 	*x = GameTaskActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[82]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6298,7 +6978,7 @@ func (x *GameTaskActionRequest) String() string {
 func (*GameTaskActionRequest) ProtoMessage() {}
 
 func (x *GameTaskActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[82]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6311,7 +6991,7 @@ func (x *GameTaskActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameTaskActionRequest.ProtoReflect.Descriptor instead.
 func (*GameTaskActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{82}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *GameTaskActionRequest) GetRef() *GameRef {
@@ -6379,7 +7059,7 @@ type GameTaskActionResponse struct {
 
 func (x *GameTaskActionResponse) Reset() {
 	*x = GameTaskActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[83]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6391,7 +7071,7 @@ func (x *GameTaskActionResponse) String() string {
 func (*GameTaskActionResponse) ProtoMessage() {}
 
 func (x *GameTaskActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[83]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6404,7 +7084,7 @@ func (x *GameTaskActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameTaskActionResponse.ProtoReflect.Descriptor instead.
 func (*GameTaskActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{83}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *GameTaskActionResponse) GetTask() *GameTask {
@@ -6428,7 +7108,7 @@ type GameAllocation struct {
 
 func (x *GameAllocation) Reset() {
 	*x = GameAllocation{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[84]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6440,7 +7120,7 @@ func (x *GameAllocation) String() string {
 func (*GameAllocation) ProtoMessage() {}
 
 func (x *GameAllocation) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[84]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6453,7 +7133,7 @@ func (x *GameAllocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameAllocation.ProtoReflect.Descriptor instead.
 func (*GameAllocation) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{84}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GameAllocation) GetId() string {
@@ -6508,7 +7188,7 @@ type GameAllocationsResponse struct {
 
 func (x *GameAllocationsResponse) Reset() {
 	*x = GameAllocationsResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[85]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6520,7 +7200,7 @@ func (x *GameAllocationsResponse) String() string {
 func (*GameAllocationsResponse) ProtoMessage() {}
 
 func (x *GameAllocationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[85]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6533,7 +7213,7 @@ func (x *GameAllocationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameAllocationsResponse.ProtoReflect.Descriptor instead.
 func (*GameAllocationsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{85}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GameAllocationsResponse) GetAllocations() []*GameAllocation {
@@ -6563,7 +7243,7 @@ type GameAllocationActionRequest struct {
 
 func (x *GameAllocationActionRequest) Reset() {
 	*x = GameAllocationActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[86]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6575,7 +7255,7 @@ func (x *GameAllocationActionRequest) String() string {
 func (*GameAllocationActionRequest) ProtoMessage() {}
 
 func (x *GameAllocationActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[86]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6588,7 +7268,7 @@ func (x *GameAllocationActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameAllocationActionRequest.ProtoReflect.Descriptor instead.
 func (*GameAllocationActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{86}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *GameAllocationActionRequest) GetRef() *GameRef {
@@ -6628,7 +7308,7 @@ type GameAllocationActionResponse struct {
 
 func (x *GameAllocationActionResponse) Reset() {
 	*x = GameAllocationActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[87]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6640,7 +7320,7 @@ func (x *GameAllocationActionResponse) String() string {
 func (*GameAllocationActionResponse) ProtoMessage() {}
 
 func (x *GameAllocationActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[87]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6653,7 +7333,7 @@ func (x *GameAllocationActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameAllocationActionResponse.ProtoReflect.Descriptor instead.
 func (*GameAllocationActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{87}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *GameAllocationActionResponse) GetAllocation() *GameAllocation {
@@ -6678,7 +7358,7 @@ type GameUser struct {
 
 func (x *GameUser) Reset() {
 	*x = GameUser{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[88]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6690,7 +7370,7 @@ func (x *GameUser) String() string {
 func (*GameUser) ProtoMessage() {}
 
 func (x *GameUser) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[88]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6703,7 +7383,7 @@ func (x *GameUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameUser.ProtoReflect.Descriptor instead.
 func (*GameUser) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{88}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *GameUser) GetId() string {
@@ -6765,7 +7445,7 @@ type GamePermission struct {
 
 func (x *GamePermission) Reset() {
 	*x = GamePermission{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[89]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6777,7 +7457,7 @@ func (x *GamePermission) String() string {
 func (*GamePermission) ProtoMessage() {}
 
 func (x *GamePermission) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[89]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6790,7 +7470,7 @@ func (x *GamePermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GamePermission.ProtoReflect.Descriptor instead.
 func (*GamePermission) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{89}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *GamePermission) GetKey() string {
@@ -6818,7 +7498,7 @@ type GamePermissionGroup struct {
 
 func (x *GamePermissionGroup) Reset() {
 	*x = GamePermissionGroup{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[90]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6830,7 +7510,7 @@ func (x *GamePermissionGroup) String() string {
 func (*GamePermissionGroup) ProtoMessage() {}
 
 func (x *GamePermissionGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[90]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6843,7 +7523,7 @@ func (x *GamePermissionGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GamePermissionGroup.ProtoReflect.Descriptor instead.
 func (*GamePermissionGroup) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{90}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *GamePermissionGroup) GetKey() string {
@@ -6877,7 +7557,7 @@ type GameUsersResponse struct {
 
 func (x *GameUsersResponse) Reset() {
 	*x = GameUsersResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[91]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6889,7 +7569,7 @@ func (x *GameUsersResponse) String() string {
 func (*GameUsersResponse) ProtoMessage() {}
 
 func (x *GameUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[91]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6902,7 +7582,7 @@ func (x *GameUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameUsersResponse.ProtoReflect.Descriptor instead.
 func (*GameUsersResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{91}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *GameUsersResponse) GetUsers() []*GameUser {
@@ -6933,7 +7613,7 @@ type GameUserActionRequest struct {
 
 func (x *GameUserActionRequest) Reset() {
 	*x = GameUserActionRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[92]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6945,7 +7625,7 @@ func (x *GameUserActionRequest) String() string {
 func (*GameUserActionRequest) ProtoMessage() {}
 
 func (x *GameUserActionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[92]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6958,7 +7638,7 @@ func (x *GameUserActionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameUserActionRequest.ProtoReflect.Descriptor instead.
 func (*GameUserActionRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{92}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GameUserActionRequest) GetRef() *GameRef {
@@ -7005,7 +7685,7 @@ type GameUserActionResponse struct {
 
 func (x *GameUserActionResponse) Reset() {
 	*x = GameUserActionResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[93]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7017,7 +7697,7 @@ func (x *GameUserActionResponse) String() string {
 func (*GameUserActionResponse) ProtoMessage() {}
 
 func (x *GameUserActionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[93]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7030,7 +7710,7 @@ func (x *GameUserActionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameUserActionResponse.ProtoReflect.Descriptor instead.
 func (*GameUserActionResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{93}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *GameUserActionResponse) GetUser() *GameUser {
@@ -7055,7 +7735,7 @@ type GameVariable struct {
 
 func (x *GameVariable) Reset() {
 	*x = GameVariable{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[94]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7067,7 +7747,7 @@ func (x *GameVariable) String() string {
 func (*GameVariable) ProtoMessage() {}
 
 func (x *GameVariable) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[94]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7080,7 +7760,7 @@ func (x *GameVariable) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameVariable.ProtoReflect.Descriptor instead.
 func (*GameVariable) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{94}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *GameVariable) GetName() string {
@@ -7145,7 +7825,7 @@ type GameStartupResponse struct {
 
 func (x *GameStartupResponse) Reset() {
 	*x = GameStartupResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[95]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7157,7 +7837,7 @@ func (x *GameStartupResponse) String() string {
 func (*GameStartupResponse) ProtoMessage() {}
 
 func (x *GameStartupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[95]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7170,7 +7850,7 @@ func (x *GameStartupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameStartupResponse.ProtoReflect.Descriptor instead.
 func (*GameStartupResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{95}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *GameStartupResponse) GetCommand() string {
@@ -7219,7 +7899,7 @@ type GameVariableSetRequest struct {
 
 func (x *GameVariableSetRequest) Reset() {
 	*x = GameVariableSetRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[96]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7231,7 +7911,7 @@ func (x *GameVariableSetRequest) String() string {
 func (*GameVariableSetRequest) ProtoMessage() {}
 
 func (x *GameVariableSetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[96]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7244,7 +7924,7 @@ func (x *GameVariableSetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameVariableSetRequest.ProtoReflect.Descriptor instead.
 func (*GameVariableSetRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{96}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *GameVariableSetRequest) GetRef() *GameRef {
@@ -7277,7 +7957,7 @@ type GameVariableSetResponse struct {
 
 func (x *GameVariableSetResponse) Reset() {
 	*x = GameVariableSetResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[97]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7289,7 +7969,7 @@ func (x *GameVariableSetResponse) String() string {
 func (*GameVariableSetResponse) ProtoMessage() {}
 
 func (x *GameVariableSetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[97]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7302,7 +7982,7 @@ func (x *GameVariableSetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameVariableSetResponse.ProtoReflect.Descriptor instead.
 func (*GameVariableSetResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{97}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GameVariableSetResponse) GetVariable() *GameVariable {
@@ -7326,7 +8006,7 @@ type GameSettingsRequest struct {
 
 func (x *GameSettingsRequest) Reset() {
 	*x = GameSettingsRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[98]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7338,7 +8018,7 @@ func (x *GameSettingsRequest) String() string {
 func (*GameSettingsRequest) ProtoMessage() {}
 
 func (x *GameSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[98]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7351,7 +8031,7 @@ func (x *GameSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GameSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{98}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GameSettingsRequest) GetRef() *GameRef {
@@ -7405,7 +8085,7 @@ type GameActivity struct {
 
 func (x *GameActivity) Reset() {
 	*x = GameActivity{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[99]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7417,7 +8097,7 @@ func (x *GameActivity) String() string {
 func (*GameActivity) ProtoMessage() {}
 
 func (x *GameActivity) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[99]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7430,7 +8110,7 @@ func (x *GameActivity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameActivity.ProtoReflect.Descriptor instead.
 func (*GameActivity) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{99}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *GameActivity) GetId() string {
@@ -7499,7 +8179,7 @@ type GameActivityRequest struct {
 
 func (x *GameActivityRequest) Reset() {
 	*x = GameActivityRequest{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[100]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7511,7 +8191,7 @@ func (x *GameActivityRequest) String() string {
 func (*GameActivityRequest) ProtoMessage() {}
 
 func (x *GameActivityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[100]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7524,7 +8204,7 @@ func (x *GameActivityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameActivityRequest.ProtoReflect.Descriptor instead.
 func (*GameActivityRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{100}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *GameActivityRequest) GetRef() *GameRef {
@@ -7552,7 +8232,7 @@ type GameActivityResponse struct {
 
 func (x *GameActivityResponse) Reset() {
 	*x = GameActivityResponse{}
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[101]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7564,7 +8244,7 @@ func (x *GameActivityResponse) String() string {
 func (*GameActivityResponse) ProtoMessage() {}
 
 func (x *GameActivityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_provisioner_proto_msgTypes[101]
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7577,7 +8257,7 @@ func (x *GameActivityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameActivityResponse.ProtoReflect.Descriptor instead.
 func (*GameActivityResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{101}
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *GameActivityResponse) GetEntries() []*GameActivity {
@@ -7630,8 +8310,7 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\ahas_max\x18\x11 \x01(\bR\x06hasMax\x12\x10\n" +
 	"\x03max\x18\x12 \x01(\x03R\x03max\x12\x12\n" +
 	"\x04help\x18\x13 \x01(\tR\x04help\x12\x1c\n" +
-	"\tsensitive\x18\x14 \x01(\bR\tsensitive\"\xe0\n" +
-	"\n" +
+	"\tsensitive\x18\x14 \x01(\bR\tsensitive\"\x8b\v\n" +
 	"\x1bDescribeProvisionerResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x18\n" +
@@ -7664,7 +8343,8 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\x19supports_private_networks\x18\x1b \x01(\bR\x17supportsPrivateNetworks\x12:\n" +
 	"\x19supports_provider_backups\x18\x1c \x01(\bR\x17supportsProviderBackups\x12.\n" +
 	"\x13supports_boot_modes\x18\x1d \x01(\bR\x11supportsBootModes\x12.\n" +
-	"\x13supports_iso_images\x18\x1e \x01(\bR\x11supportsIsoImages\"\xd0\x01\n" +
+	"\x13supports_iso_images\x18\x1e \x01(\bR\x11supportsIsoImages\x12)\n" +
+	"\x10supports_license\x18\x1f \x01(\bR\x0fsupportsLicense\"\xd0\x01\n" +
 	"\fBackupTarget\x12\x1d\n" +
 	"\n" +
 	"target_ref\x18\x01 \x01(\tR\ttargetRef\x12\x1c\n" +
@@ -7994,7 +8674,100 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x12\n" +
 	"\x04used\x18\x03 \x01(\x03R\x04used\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\x03R\x05limit\x12\x12\n" +
-	"\x04unit\x18\x05 \x01(\tR\x04unit\"Q\n" +
+	"\x04unit\x18\x05 \x01(\tR\x04unit\"\x8b\x01\n" +
+	"\x1bServiceLicenseChecksRequest\x12B\n" +
+	"\aservice\x18\x01 \x01(\v2(.rackbill.plugin.v1.ServiceActionRequestR\aservice\x12\x12\n" +
+	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\"\x96\x01\n" +
+	"\x1aServiceLicenseUsageRequest\x12B\n" +
+	"\aservice\x18\x01 \x01(\v2(.rackbill.plugin.v1.ServiceActionRequestR\aservice\x12\x1b\n" +
+	"\tfrom_unix\x18\x02 \x01(\x03R\bfromUnix\x12\x17\n" +
+	"\ato_unix\x18\x03 \x01(\x03R\x06toUnix\"@\n" +
+	"\x1bServiceLicenseUsageResponse\x12!\n" +
+	"\fpeak_clients\x18\x01 \x01(\x01R\vpeakClients\"_\n" +
+	"\x12LicenseEntitlement\x12\x16\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\x12\"\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tH\x00R\texpiresAt\x88\x01\x01B\r\n" +
+	"\v_expires_at\"\x97\x02\n" +
+	"\x12LicenseCheckHealth\x12\x14\n" +
+	"\x05state\x18\x01 \x01(\tR\x05state\x12*\n" +
+	"\x0esampled_checks\x18\x02 \x01(\x05H\x00R\rsampledChecks\x88\x01\x01\x12;\n" +
+	"\x17ip_restriction_failures\x18\x03 \x01(\x05H\x01R\x15ipRestrictionFailures\x88\x01\x01\x128\n" +
+	"\x16last_ip_restriction_at\x18\x04 \x01(\tH\x02R\x13lastIpRestrictionAt\x88\x01\x01B\x11\n" +
+	"\x0f_sampled_checksB\x1a\n" +
+	"\x18_ip_restriction_failuresB\x19\n" +
+	"\x17_last_ip_restriction_at\"\xea\b\n" +
+	"\x0eLicenseDetails\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\tH\x00R\x02id\x88\x01\x01\x12\x10\n" +
+	"\x03key\x18\x02 \x01(\tR\x03key\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x03 \x01(\tR\tproductId\x12&\n" +
+	"\fproduct_name\x18\x04 \x01(\tH\x01R\vproductName\x88\x01\x01\x12-\n" +
+	"\x10product_group_id\x18\x05 \x01(\tH\x02R\x0eproductGroupId\x88\x01\x01\x12\x12\n" +
+	"\x04type\x18\x06 \x01(\tR\x04type\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x12)\n" +
+	"\x10effective_status\x18\b \x01(\tR\x0feffectiveStatus\x12\"\n" +
+	"\n" +
+	"expires_at\x18\t \x01(\tH\x03R\texpiresAt\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"created_at\x18\n" +
+	" \x01(\tH\x04R\tcreatedAt\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"updated_at\x18\v \x01(\tH\x05R\tupdatedAt\x88\x01\x01\x12\x1a\n" +
+	"\bfeatures\x18\f \x03(\tR\bfeatures\x12\x1a\n" +
+	"\breleases\x18\r \x03(\tR\breleases\x12\x1f\n" +
+	"\vallowed_ips\x18\x0e \x03(\tR\n" +
+	"allowedIps\x12)\n" +
+	"\x10allowed_networks\x18\x0f \x03(\tR\x0fallowedNetworks\x128\n" +
+	"\x18ip_restrictions_disabled\x18\x10 \x01(\bR\x16ipRestrictionsDisabled\x12P\n" +
+	"\"effective_ip_restrictions_disabled\x18\x11 \x01(\bH\x06R\x1feffectiveIpRestrictionsDisabled\x88\x01\x01\x12&\n" +
+	"\x0fauto_allowed_ip\x18\x12 \x01(\bR\rautoAllowedIp\x121\n" +
+	"\x15auto_allowed_ip_limit\x18\x13 \x01(\x05R\x12autoAllowedIpLimit\x12I\n" +
+	"\fcheck_health\x18\x14 \x01(\v2&.rackbill.plugin.v1.LicenseCheckHealthR\vcheckHealth\x12X\n" +
+	"\fentitlements\x18\x15 \x03(\v24.rackbill.plugin.v1.LicenseDetails.EntitlementsEntryR\fentitlements\x1ag\n" +
+	"\x11EntitlementsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12<\n" +
+	"\x05value\x18\x02 \x01(\v2&.rackbill.plugin.v1.LicenseEntitlementR\x05value:\x028\x01B\x05\n" +
+	"\x03_idB\x0f\n" +
+	"\r_product_nameB\x13\n" +
+	"\x11_product_group_idB\r\n" +
+	"\v_expires_atB\r\n" +
+	"\v_created_atB\r\n" +
+	"\v_updated_atB%\n" +
+	"#_effective_ip_restrictions_disabled\"\x81\x03\n" +
+	"\fLicenseCheck\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\tH\x00R\x02id\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\x02 \x01(\tR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\x03 \x01(\tR\tipAddress\x12$\n" +
+	"\vreported_ip\x18\x04 \x01(\tH\x01R\n" +
+	"reportedIp\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"user_agent\x18\x05 \x01(\tR\tuserAgent\x12\x1f\n" +
+	"\vstatus_code\x18\x06 \x01(\x05R\n" +
+	"statusCode\x12\x19\n" +
+	"\x05valid\x18\a \x01(\bH\x02R\x05valid\x88\x01\x01\x12\x1b\n" +
+	"\x06reason\x18\b \x01(\tH\x03R\x06reason\x88\x01\x01\x12\x1d\n" +
+	"\aversion\x18\t \x01(\tH\x04R\aversion\x88\x01\x01\x12\x1d\n" +
+	"\afeature\x18\n" +
+	" \x01(\tH\x05R\afeature\x88\x01\x01B\x05\n" +
+	"\x03_idB\x0e\n" +
+	"\f_reported_ipB\b\n" +
+	"\x06_validB\t\n" +
+	"\a_reasonB\n" +
+	"\n" +
+	"\b_versionB\n" +
+	"\n" +
+	"\b_feature\"\xa2\x01\n" +
+	"\x10LicenseCheckPage\x124\n" +
+	"\x04logs\x18\x01 \x03(\v2 .rackbill.plugin.v1.LicenseCheckR\x04logs\x12\x12\n" +
+	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12 \n" +
+	"\tnext_page\x18\x04 \x01(\x05H\x00R\bnextPage\x88\x01\x01B\f\n" +
+	"\n" +
+	"_next_page\"Q\n" +
 	"\x12PanelUsageResponse\x12;\n" +
 	"\x06gauges\x18\x01 \x03(\v2#.rackbill.plugin.v1.PanelUsageGaugeR\x06gauges\"\xde\x02\n" +
 	"\x11VMConsoleResponse\x12\x12\n" +
@@ -8314,7 +9087,7 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2 .rackbill.plugin.v1.GameActivityR\aentries\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1f\n" +
 	"\vtotal_pages\x18\x03 \x01(\x05R\n" +
-	"totalPages2\xd5(\n" +
+	"totalPages2\x94,\n" +
 	"\vProvisioner\x12v\n" +
 	"\x13DescribeProvisioner\x12..rackbill.plugin.v1.DescribeProvisionerRequest\x1a/.rackbill.plugin.v1.DescribeProvisionerResponse\x12X\n" +
 	"\tProvision\x12$.rackbill.plugin.v1.ProvisionRequest\x1a%.rackbill.plugin.v1.ProvisionResponse\x12e\n" +
@@ -8348,7 +9121,11 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\x0fGetNodeCapacity\x12'.rackbill.plugin.v1.NodeCapacityRequest\x1a(.rackbill.plugin.v1.NodeCapacityResponse\x12p\n" +
 	"\x11ListConfigOptions\x12,.rackbill.plugin.v1.ListConfigOptionsRequest\x1a-.rackbill.plugin.v1.ListConfigOptionsResponse\x12^\n" +
 	"\rGetPanelLogin\x12%.rackbill.plugin.v1.PanelLoginRequest\x1a&.rackbill.plugin.v1.PanelLoginResponse\x12^\n" +
-	"\rGetPanelUsage\x12%.rackbill.plugin.v1.PanelUsageRequest\x1a&.rackbill.plugin.v1.PanelUsageResponse\x12^\n" +
+	"\rGetPanelUsage\x12%.rackbill.plugin.v1.PanelUsageRequest\x1a&.rackbill.plugin.v1.PanelUsageResponse\x12a\n" +
+	"\x11GetServiceLicense\x12(.rackbill.plugin.v1.ServiceActionRequest\x1a\".rackbill.plugin.v1.LicenseDetails\x12p\n" +
+	"\x17GetServiceLicenseChecks\x12/.rackbill.plugin.v1.ServiceLicenseChecksRequest\x1a$.rackbill.plugin.v1.LicenseCheckPage\x12y\n" +
+	"\x16GetServiceLicenseUsage\x12..rackbill.plugin.v1.ServiceLicenseUsageRequest\x1a/.rackbill.plugin.v1.ServiceLicenseUsageResponse\x12m\n" +
+	"\x16ResetServiceLicenseIPs\x12(.rackbill.plugin.v1.ServiceActionRequest\x1a).rackbill.plugin.v1.ServiceActionResponse\x12^\n" +
 	"\rGetGameServer\x12%.rackbill.plugin.v1.GameServerRequest\x1a&.rackbill.plugin.v1.GameServerResponse\x12`\n" +
 	"\x0eGetGameConsole\x12%.rackbill.plugin.v1.GameServerRequest\x1a'.rackbill.plugin.v1.GameConsoleResponse\x12V\n" +
 	"\x0fSendGameCommand\x12&.rackbill.plugin.v1.GameCommandRequest\x1a\x1b.rackbill.plugin.v1.GameAck\x12\\\n" +
@@ -8384,7 +9161,7 @@ func file_plugin_proto_provisioner_proto_rawDescGZIP() []byte {
 	return file_plugin_proto_provisioner_proto_rawDescData
 }
 
-var file_plugin_proto_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 128)
+var file_plugin_proto_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 137)
 var file_plugin_proto_provisioner_proto_goTypes = []any{
 	(*DescribeProvisionerRequest)(nil),   // 0: rackbill.plugin.v1.DescribeProvisionerRequest
 	(*ConfigField)(nil),                  // 1: rackbill.plugin.v1.ConfigField
@@ -8435,104 +9212,113 @@ var file_plugin_proto_provisioner_proto_goTypes = []any{
 	(*PanelLoginResponse)(nil),           // 46: rackbill.plugin.v1.PanelLoginResponse
 	(*PanelUsageRequest)(nil),            // 47: rackbill.plugin.v1.PanelUsageRequest
 	(*PanelUsageGauge)(nil),              // 48: rackbill.plugin.v1.PanelUsageGauge
-	(*PanelUsageResponse)(nil),           // 49: rackbill.plugin.v1.PanelUsageResponse
-	(*VMConsoleResponse)(nil),            // 50: rackbill.plugin.v1.VMConsoleResponse
-	(*GameRef)(nil),                      // 51: rackbill.plugin.v1.GameRef
-	(*GameServerRequest)(nil),            // 52: rackbill.plugin.v1.GameServerRequest
-	(*GameAck)(nil),                      // 53: rackbill.plugin.v1.GameAck
-	(*GameLimits)(nil),                   // 54: rackbill.plugin.v1.GameLimits
-	(*GameFeatureLimits)(nil),            // 55: rackbill.plugin.v1.GameFeatureLimits
-	(*GameServerResponse)(nil),           // 56: rackbill.plugin.v1.GameServerResponse
-	(*GameConsoleResponse)(nil),          // 57: rackbill.plugin.v1.GameConsoleResponse
-	(*GameCommandRequest)(nil),           // 58: rackbill.plugin.v1.GameCommandRequest
-	(*GameFile)(nil),                     // 59: rackbill.plugin.v1.GameFile
-	(*GameFilesRequest)(nil),             // 60: rackbill.plugin.v1.GameFilesRequest
-	(*GameFilesResponse)(nil),            // 61: rackbill.plugin.v1.GameFilesResponse
-	(*GameFileReadRequest)(nil),          // 62: rackbill.plugin.v1.GameFileReadRequest
-	(*GameFileReadResponse)(nil),         // 63: rackbill.plugin.v1.GameFileReadResponse
-	(*GameFileWriteRequest)(nil),         // 64: rackbill.plugin.v1.GameFileWriteRequest
-	(*GameRename)(nil),                   // 65: rackbill.plugin.v1.GameRename
-	(*GameFileActionRequest)(nil),        // 66: rackbill.plugin.v1.GameFileActionRequest
-	(*GameFileActionResponse)(nil),       // 67: rackbill.plugin.v1.GameFileActionResponse
-	(*GameBackup)(nil),                   // 68: rackbill.plugin.v1.GameBackup
-	(*GameBackupsResponse)(nil),          // 69: rackbill.plugin.v1.GameBackupsResponse
-	(*GameBackupActionRequest)(nil),      // 70: rackbill.plugin.v1.GameBackupActionRequest
-	(*GameBackupActionResponse)(nil),     // 71: rackbill.plugin.v1.GameBackupActionResponse
-	(*GameDatabase)(nil),                 // 72: rackbill.plugin.v1.GameDatabase
-	(*GameDatabasesResponse)(nil),        // 73: rackbill.plugin.v1.GameDatabasesResponse
-	(*GameDatabaseActionRequest)(nil),    // 74: rackbill.plugin.v1.GameDatabaseActionRequest
-	(*GameDatabaseActionResponse)(nil),   // 75: rackbill.plugin.v1.GameDatabaseActionResponse
-	(*GameCron)(nil),                     // 76: rackbill.plugin.v1.GameCron
-	(*GameTask)(nil),                     // 77: rackbill.plugin.v1.GameTask
-	(*GameSchedule)(nil),                 // 78: rackbill.plugin.v1.GameSchedule
-	(*GameSchedulesResponse)(nil),        // 79: rackbill.plugin.v1.GameSchedulesResponse
-	(*GameScheduleActionRequest)(nil),    // 80: rackbill.plugin.v1.GameScheduleActionRequest
-	(*GameScheduleActionResponse)(nil),   // 81: rackbill.plugin.v1.GameScheduleActionResponse
-	(*GameTaskActionRequest)(nil),        // 82: rackbill.plugin.v1.GameTaskActionRequest
-	(*GameTaskActionResponse)(nil),       // 83: rackbill.plugin.v1.GameTaskActionResponse
-	(*GameAllocation)(nil),               // 84: rackbill.plugin.v1.GameAllocation
-	(*GameAllocationsResponse)(nil),      // 85: rackbill.plugin.v1.GameAllocationsResponse
-	(*GameAllocationActionRequest)(nil),  // 86: rackbill.plugin.v1.GameAllocationActionRequest
-	(*GameAllocationActionResponse)(nil), // 87: rackbill.plugin.v1.GameAllocationActionResponse
-	(*GameUser)(nil),                     // 88: rackbill.plugin.v1.GameUser
-	(*GamePermission)(nil),               // 89: rackbill.plugin.v1.GamePermission
-	(*GamePermissionGroup)(nil),          // 90: rackbill.plugin.v1.GamePermissionGroup
-	(*GameUsersResponse)(nil),            // 91: rackbill.plugin.v1.GameUsersResponse
-	(*GameUserActionRequest)(nil),        // 92: rackbill.plugin.v1.GameUserActionRequest
-	(*GameUserActionResponse)(nil),       // 93: rackbill.plugin.v1.GameUserActionResponse
-	(*GameVariable)(nil),                 // 94: rackbill.plugin.v1.GameVariable
-	(*GameStartupResponse)(nil),          // 95: rackbill.plugin.v1.GameStartupResponse
-	(*GameVariableSetRequest)(nil),       // 96: rackbill.plugin.v1.GameVariableSetRequest
-	(*GameVariableSetResponse)(nil),      // 97: rackbill.plugin.v1.GameVariableSetResponse
-	(*GameSettingsRequest)(nil),          // 98: rackbill.plugin.v1.GameSettingsRequest
-	(*GameActivity)(nil),                 // 99: rackbill.plugin.v1.GameActivity
-	(*GameActivityRequest)(nil),          // 100: rackbill.plugin.v1.GameActivityRequest
-	(*GameActivityResponse)(nil),         // 101: rackbill.plugin.v1.GameActivityResponse
-	nil,                                  // 102: rackbill.plugin.v1.BackupTarget.OptionsEntry
-	nil,                                  // 103: rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
-	nil,                                  // 104: rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
-	nil,                                  // 105: rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
-	nil,                                  // 106: rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
-	nil,                                  // 107: rackbill.plugin.v1.BackupJobRequest.ConfigEntry
-	nil,                                  // 108: rackbill.plugin.v1.ProvisionRequest.ConfigEntry
-	nil,                                  // 109: rackbill.plugin.v1.ProvisionResponse.DetailsEntry
-	nil,                                  // 110: rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
-	nil,                                  // 111: rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
-	nil,                                  // 112: rackbill.plugin.v1.VMRequest.ConfigEntry
-	nil,                                  // 113: rackbill.plugin.v1.VMStateResponse.DetailsEntry
-	nil,                                  // 114: rackbill.plugin.v1.VMPowerRequest.ConfigEntry
-	nil,                                  // 115: rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
-	nil,                                  // 116: rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
-	nil,                                  // 117: rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
-	nil,                                  // 118: rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
-	nil,                                  // 119: rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
-	nil,                                  // 120: rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
-	nil,                                  // 121: rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
-	nil,                                  // 122: rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
-	nil,                                  // 123: rackbill.plugin.v1.GameRef.ConfigEntry
-	nil,                                  // 124: rackbill.plugin.v1.GameServerResponse.DetailsEntry
-	nil,                                  // 125: rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
-	nil,                                  // 126: rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
-	nil,                                  // 127: rackbill.plugin.v1.GameActivity.PropertiesEntry
+	(*ServiceLicenseChecksRequest)(nil),  // 49: rackbill.plugin.v1.ServiceLicenseChecksRequest
+	(*ServiceLicenseUsageRequest)(nil),   // 50: rackbill.plugin.v1.ServiceLicenseUsageRequest
+	(*ServiceLicenseUsageResponse)(nil),  // 51: rackbill.plugin.v1.ServiceLicenseUsageResponse
+	(*LicenseEntitlement)(nil),           // 52: rackbill.plugin.v1.LicenseEntitlement
+	(*LicenseCheckHealth)(nil),           // 53: rackbill.plugin.v1.LicenseCheckHealth
+	(*LicenseDetails)(nil),               // 54: rackbill.plugin.v1.LicenseDetails
+	(*LicenseCheck)(nil),                 // 55: rackbill.plugin.v1.LicenseCheck
+	(*LicenseCheckPage)(nil),             // 56: rackbill.plugin.v1.LicenseCheckPage
+	(*PanelUsageResponse)(nil),           // 57: rackbill.plugin.v1.PanelUsageResponse
+	(*VMConsoleResponse)(nil),            // 58: rackbill.plugin.v1.VMConsoleResponse
+	(*GameRef)(nil),                      // 59: rackbill.plugin.v1.GameRef
+	(*GameServerRequest)(nil),            // 60: rackbill.plugin.v1.GameServerRequest
+	(*GameAck)(nil),                      // 61: rackbill.plugin.v1.GameAck
+	(*GameLimits)(nil),                   // 62: rackbill.plugin.v1.GameLimits
+	(*GameFeatureLimits)(nil),            // 63: rackbill.plugin.v1.GameFeatureLimits
+	(*GameServerResponse)(nil),           // 64: rackbill.plugin.v1.GameServerResponse
+	(*GameConsoleResponse)(nil),          // 65: rackbill.plugin.v1.GameConsoleResponse
+	(*GameCommandRequest)(nil),           // 66: rackbill.plugin.v1.GameCommandRequest
+	(*GameFile)(nil),                     // 67: rackbill.plugin.v1.GameFile
+	(*GameFilesRequest)(nil),             // 68: rackbill.plugin.v1.GameFilesRequest
+	(*GameFilesResponse)(nil),            // 69: rackbill.plugin.v1.GameFilesResponse
+	(*GameFileReadRequest)(nil),          // 70: rackbill.plugin.v1.GameFileReadRequest
+	(*GameFileReadResponse)(nil),         // 71: rackbill.plugin.v1.GameFileReadResponse
+	(*GameFileWriteRequest)(nil),         // 72: rackbill.plugin.v1.GameFileWriteRequest
+	(*GameRename)(nil),                   // 73: rackbill.plugin.v1.GameRename
+	(*GameFileActionRequest)(nil),        // 74: rackbill.plugin.v1.GameFileActionRequest
+	(*GameFileActionResponse)(nil),       // 75: rackbill.plugin.v1.GameFileActionResponse
+	(*GameBackup)(nil),                   // 76: rackbill.plugin.v1.GameBackup
+	(*GameBackupsResponse)(nil),          // 77: rackbill.plugin.v1.GameBackupsResponse
+	(*GameBackupActionRequest)(nil),      // 78: rackbill.plugin.v1.GameBackupActionRequest
+	(*GameBackupActionResponse)(nil),     // 79: rackbill.plugin.v1.GameBackupActionResponse
+	(*GameDatabase)(nil),                 // 80: rackbill.plugin.v1.GameDatabase
+	(*GameDatabasesResponse)(nil),        // 81: rackbill.plugin.v1.GameDatabasesResponse
+	(*GameDatabaseActionRequest)(nil),    // 82: rackbill.plugin.v1.GameDatabaseActionRequest
+	(*GameDatabaseActionResponse)(nil),   // 83: rackbill.plugin.v1.GameDatabaseActionResponse
+	(*GameCron)(nil),                     // 84: rackbill.plugin.v1.GameCron
+	(*GameTask)(nil),                     // 85: rackbill.plugin.v1.GameTask
+	(*GameSchedule)(nil),                 // 86: rackbill.plugin.v1.GameSchedule
+	(*GameSchedulesResponse)(nil),        // 87: rackbill.plugin.v1.GameSchedulesResponse
+	(*GameScheduleActionRequest)(nil),    // 88: rackbill.plugin.v1.GameScheduleActionRequest
+	(*GameScheduleActionResponse)(nil),   // 89: rackbill.plugin.v1.GameScheduleActionResponse
+	(*GameTaskActionRequest)(nil),        // 90: rackbill.plugin.v1.GameTaskActionRequest
+	(*GameTaskActionResponse)(nil),       // 91: rackbill.plugin.v1.GameTaskActionResponse
+	(*GameAllocation)(nil),               // 92: rackbill.plugin.v1.GameAllocation
+	(*GameAllocationsResponse)(nil),      // 93: rackbill.plugin.v1.GameAllocationsResponse
+	(*GameAllocationActionRequest)(nil),  // 94: rackbill.plugin.v1.GameAllocationActionRequest
+	(*GameAllocationActionResponse)(nil), // 95: rackbill.plugin.v1.GameAllocationActionResponse
+	(*GameUser)(nil),                     // 96: rackbill.plugin.v1.GameUser
+	(*GamePermission)(nil),               // 97: rackbill.plugin.v1.GamePermission
+	(*GamePermissionGroup)(nil),          // 98: rackbill.plugin.v1.GamePermissionGroup
+	(*GameUsersResponse)(nil),            // 99: rackbill.plugin.v1.GameUsersResponse
+	(*GameUserActionRequest)(nil),        // 100: rackbill.plugin.v1.GameUserActionRequest
+	(*GameUserActionResponse)(nil),       // 101: rackbill.plugin.v1.GameUserActionResponse
+	(*GameVariable)(nil),                 // 102: rackbill.plugin.v1.GameVariable
+	(*GameStartupResponse)(nil),          // 103: rackbill.plugin.v1.GameStartupResponse
+	(*GameVariableSetRequest)(nil),       // 104: rackbill.plugin.v1.GameVariableSetRequest
+	(*GameVariableSetResponse)(nil),      // 105: rackbill.plugin.v1.GameVariableSetResponse
+	(*GameSettingsRequest)(nil),          // 106: rackbill.plugin.v1.GameSettingsRequest
+	(*GameActivity)(nil),                 // 107: rackbill.plugin.v1.GameActivity
+	(*GameActivityRequest)(nil),          // 108: rackbill.plugin.v1.GameActivityRequest
+	(*GameActivityResponse)(nil),         // 109: rackbill.plugin.v1.GameActivityResponse
+	nil,                                  // 110: rackbill.plugin.v1.BackupTarget.OptionsEntry
+	nil,                                  // 111: rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
+	nil,                                  // 112: rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
+	nil,                                  // 113: rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
+	nil,                                  // 114: rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
+	nil,                                  // 115: rackbill.plugin.v1.BackupJobRequest.ConfigEntry
+	nil,                                  // 116: rackbill.plugin.v1.ProvisionRequest.ConfigEntry
+	nil,                                  // 117: rackbill.plugin.v1.ProvisionResponse.DetailsEntry
+	nil,                                  // 118: rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
+	nil,                                  // 119: rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
+	nil,                                  // 120: rackbill.plugin.v1.VMRequest.ConfigEntry
+	nil,                                  // 121: rackbill.plugin.v1.VMStateResponse.DetailsEntry
+	nil,                                  // 122: rackbill.plugin.v1.VMPowerRequest.ConfigEntry
+	nil,                                  // 123: rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
+	nil,                                  // 124: rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
+	nil,                                  // 125: rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
+	nil,                                  // 126: rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
+	nil,                                  // 127: rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
+	nil,                                  // 128: rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
+	nil,                                  // 129: rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
+	nil,                                  // 130: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
+	nil,                                  // 131: rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
+	nil,                                  // 132: rackbill.plugin.v1.GameRef.ConfigEntry
+	nil,                                  // 133: rackbill.plugin.v1.GameServerResponse.DetailsEntry
+	nil,                                  // 134: rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
+	nil,                                  // 135: rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
+	nil,                                  // 136: rackbill.plugin.v1.GameActivity.PropertiesEntry
 }
 var file_plugin_proto_provisioner_proto_depIdxs = []int32{
 	43,  // 0: rackbill.plugin.v1.ConfigField.options:type_name -> rackbill.plugin.v1.ConfigFieldOption
 	1,   // 1: rackbill.plugin.v1.DescribeProvisionerResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
-	102, // 2: rackbill.plugin.v1.BackupTarget.options:type_name -> rackbill.plugin.v1.BackupTarget.OptionsEntry
-	103, // 3: rackbill.plugin.v1.BackupServiceRequest.config:type_name -> rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
+	110, // 2: rackbill.plugin.v1.BackupTarget.options:type_name -> rackbill.plugin.v1.BackupTarget.OptionsEntry
+	111, // 3: rackbill.plugin.v1.BackupServiceRequest.config:type_name -> rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
 	3,   // 4: rackbill.plugin.v1.BackupServiceRequest.target:type_name -> rackbill.plugin.v1.BackupTarget
-	104, // 5: rackbill.plugin.v1.BackupServiceRequest.options:type_name -> rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
-	105, // 6: rackbill.plugin.v1.RestoreServiceRequest.config:type_name -> rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
+	112, // 5: rackbill.plugin.v1.BackupServiceRequest.options:type_name -> rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
+	113, // 6: rackbill.plugin.v1.RestoreServiceRequest.config:type_name -> rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
 	3,   // 7: rackbill.plugin.v1.RestoreServiceRequest.target:type_name -> rackbill.plugin.v1.BackupTarget
-	106, // 8: rackbill.plugin.v1.RestoreServiceRequest.options:type_name -> rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
-	107, // 9: rackbill.plugin.v1.BackupJobRequest.config:type_name -> rackbill.plugin.v1.BackupJobRequest.ConfigEntry
-	108, // 10: rackbill.plugin.v1.ProvisionRequest.config:type_name -> rackbill.plugin.v1.ProvisionRequest.ConfigEntry
+	114, // 8: rackbill.plugin.v1.RestoreServiceRequest.options:type_name -> rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
+	115, // 9: rackbill.plugin.v1.BackupJobRequest.config:type_name -> rackbill.plugin.v1.BackupJobRequest.ConfigEntry
+	116, // 10: rackbill.plugin.v1.ProvisionRequest.config:type_name -> rackbill.plugin.v1.ProvisionRequest.ConfigEntry
 	9,   // 11: rackbill.plugin.v1.ProvisionRequest.ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
 	9,   // 12: rackbill.plugin.v1.ProvisionRequest.account_ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
-	109, // 13: rackbill.plugin.v1.ProvisionResponse.details:type_name -> rackbill.plugin.v1.ProvisionResponse.DetailsEntry
-	110, // 14: rackbill.plugin.v1.ServiceActionRequest.config:type_name -> rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
-	111, // 15: rackbill.plugin.v1.RenewServiceRequest.config:type_name -> rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
-	112, // 16: rackbill.plugin.v1.VMRequest.config:type_name -> rackbill.plugin.v1.VMRequest.ConfigEntry
+	117, // 13: rackbill.plugin.v1.ProvisionResponse.details:type_name -> rackbill.plugin.v1.ProvisionResponse.DetailsEntry
+	118, // 14: rackbill.plugin.v1.ServiceActionRequest.config:type_name -> rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
+	119, // 15: rackbill.plugin.v1.RenewServiceRequest.config:type_name -> rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
+	120, // 16: rackbill.plugin.v1.VMRequest.config:type_name -> rackbill.plugin.v1.VMRequest.ConfigEntry
 	9,   // 17: rackbill.plugin.v1.VMRequest.ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
 	14,  // 18: rackbill.plugin.v1.VMHostnameRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
 	17,  // 19: rackbill.plugin.v1.VMNetworkResponse.addresses:type_name -> rackbill.plugin.v1.VMAddress
@@ -8546,175 +9332,189 @@ var file_plugin_proto_provisioner_proto_depIdxs = []int32{
 	29,  // 27: rackbill.plugin.v1.VMBootModeResponse.isos:type_name -> rackbill.plugin.v1.VMISOImage
 	14,  // 28: rackbill.plugin.v1.VMBootModeRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
 	14,  // 29: rackbill.plugin.v1.VMISOActionRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
-	113, // 30: rackbill.plugin.v1.VMStateResponse.details:type_name -> rackbill.plugin.v1.VMStateResponse.DetailsEntry
-	114, // 31: rackbill.plugin.v1.VMPowerRequest.config:type_name -> rackbill.plugin.v1.VMPowerRequest.ConfigEntry
-	115, // 32: rackbill.plugin.v1.VMMetricsRequest.config:type_name -> rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
+	121, // 30: rackbill.plugin.v1.VMStateResponse.details:type_name -> rackbill.plugin.v1.VMStateResponse.DetailsEntry
+	122, // 31: rackbill.plugin.v1.VMPowerRequest.config:type_name -> rackbill.plugin.v1.VMPowerRequest.ConfigEntry
+	123, // 32: rackbill.plugin.v1.VMMetricsRequest.config:type_name -> rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
 	37,  // 33: rackbill.plugin.v1.VMMetricsResponse.samples:type_name -> rackbill.plugin.v1.VMMetricSample
-	116, // 34: rackbill.plugin.v1.NodeCapacityRequest.config:type_name -> rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
-	117, // 35: rackbill.plugin.v1.NodeCapacityResponse.details:type_name -> rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
+	124, // 34: rackbill.plugin.v1.NodeCapacityRequest.config:type_name -> rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
+	125, // 35: rackbill.plugin.v1.NodeCapacityResponse.details:type_name -> rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
 	41,  // 36: rackbill.plugin.v1.NodeCapacityResponse.usage:type_name -> rackbill.plugin.v1.NodeUsage
-	118, // 37: rackbill.plugin.v1.ListConfigOptionsRequest.config:type_name -> rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
+	126, // 37: rackbill.plugin.v1.ListConfigOptionsRequest.config:type_name -> rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
 	43,  // 38: rackbill.plugin.v1.ListConfigOptionsResponse.options:type_name -> rackbill.plugin.v1.ConfigFieldOption
-	119, // 39: rackbill.plugin.v1.ListConfigOptionsResponse.config_updates:type_name -> rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
-	120, // 40: rackbill.plugin.v1.PanelLoginRequest.config:type_name -> rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
-	121, // 41: rackbill.plugin.v1.PanelUsageRequest.config:type_name -> rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
-	48,  // 42: rackbill.plugin.v1.PanelUsageResponse.gauges:type_name -> rackbill.plugin.v1.PanelUsageGauge
-	122, // 43: rackbill.plugin.v1.VMConsoleResponse.headers:type_name -> rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
-	123, // 44: rackbill.plugin.v1.GameRef.config:type_name -> rackbill.plugin.v1.GameRef.ConfigEntry
-	51,  // 45: rackbill.plugin.v1.GameServerRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	54,  // 46: rackbill.plugin.v1.GameServerResponse.limits:type_name -> rackbill.plugin.v1.GameLimits
-	55,  // 47: rackbill.plugin.v1.GameServerResponse.feature_limits:type_name -> rackbill.plugin.v1.GameFeatureLimits
-	124, // 48: rackbill.plugin.v1.GameServerResponse.details:type_name -> rackbill.plugin.v1.GameServerResponse.DetailsEntry
-	125, // 49: rackbill.plugin.v1.GameConsoleResponse.headers:type_name -> rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
-	51,  // 50: rackbill.plugin.v1.GameCommandRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	51,  // 51: rackbill.plugin.v1.GameFilesRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	59,  // 52: rackbill.plugin.v1.GameFilesResponse.files:type_name -> rackbill.plugin.v1.GameFile
-	51,  // 53: rackbill.plugin.v1.GameFileReadRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	51,  // 54: rackbill.plugin.v1.GameFileWriteRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	51,  // 55: rackbill.plugin.v1.GameFileActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	65,  // 56: rackbill.plugin.v1.GameFileActionRequest.renames:type_name -> rackbill.plugin.v1.GameRename
-	59,  // 57: rackbill.plugin.v1.GameFileActionResponse.file:type_name -> rackbill.plugin.v1.GameFile
-	68,  // 58: rackbill.plugin.v1.GameBackupsResponse.backups:type_name -> rackbill.plugin.v1.GameBackup
-	51,  // 59: rackbill.plugin.v1.GameBackupActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	68,  // 60: rackbill.plugin.v1.GameBackupActionResponse.backup:type_name -> rackbill.plugin.v1.GameBackup
-	72,  // 61: rackbill.plugin.v1.GameDatabasesResponse.databases:type_name -> rackbill.plugin.v1.GameDatabase
-	51,  // 62: rackbill.plugin.v1.GameDatabaseActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	72,  // 63: rackbill.plugin.v1.GameDatabaseActionResponse.database:type_name -> rackbill.plugin.v1.GameDatabase
-	76,  // 64: rackbill.plugin.v1.GameSchedule.cron:type_name -> rackbill.plugin.v1.GameCron
-	77,  // 65: rackbill.plugin.v1.GameSchedule.tasks:type_name -> rackbill.plugin.v1.GameTask
-	78,  // 66: rackbill.plugin.v1.GameSchedulesResponse.schedules:type_name -> rackbill.plugin.v1.GameSchedule
-	51,  // 67: rackbill.plugin.v1.GameScheduleActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	76,  // 68: rackbill.plugin.v1.GameScheduleActionRequest.cron:type_name -> rackbill.plugin.v1.GameCron
-	78,  // 69: rackbill.plugin.v1.GameScheduleActionResponse.schedule:type_name -> rackbill.plugin.v1.GameSchedule
-	51,  // 70: rackbill.plugin.v1.GameTaskActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	77,  // 71: rackbill.plugin.v1.GameTaskActionResponse.task:type_name -> rackbill.plugin.v1.GameTask
-	84,  // 72: rackbill.plugin.v1.GameAllocationsResponse.allocations:type_name -> rackbill.plugin.v1.GameAllocation
-	51,  // 73: rackbill.plugin.v1.GameAllocationActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	84,  // 74: rackbill.plugin.v1.GameAllocationActionResponse.allocation:type_name -> rackbill.plugin.v1.GameAllocation
-	89,  // 75: rackbill.plugin.v1.GamePermissionGroup.permissions:type_name -> rackbill.plugin.v1.GamePermission
-	88,  // 76: rackbill.plugin.v1.GameUsersResponse.users:type_name -> rackbill.plugin.v1.GameUser
-	90,  // 77: rackbill.plugin.v1.GameUsersResponse.catalog:type_name -> rackbill.plugin.v1.GamePermissionGroup
-	51,  // 78: rackbill.plugin.v1.GameUserActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	88,  // 79: rackbill.plugin.v1.GameUserActionResponse.user:type_name -> rackbill.plugin.v1.GameUser
-	94,  // 80: rackbill.plugin.v1.GameStartupResponse.variables:type_name -> rackbill.plugin.v1.GameVariable
-	126, // 81: rackbill.plugin.v1.GameStartupResponse.docker_images:type_name -> rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
-	51,  // 82: rackbill.plugin.v1.GameVariableSetRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	94,  // 83: rackbill.plugin.v1.GameVariableSetResponse.variable:type_name -> rackbill.plugin.v1.GameVariable
-	51,  // 84: rackbill.plugin.v1.GameSettingsRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	127, // 85: rackbill.plugin.v1.GameActivity.properties:type_name -> rackbill.plugin.v1.GameActivity.PropertiesEntry
-	51,  // 86: rackbill.plugin.v1.GameActivityRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	99,  // 87: rackbill.plugin.v1.GameActivityResponse.entries:type_name -> rackbill.plugin.v1.GameActivity
-	0,   // 88: rackbill.plugin.v1.Provisioner.DescribeProvisioner:input_type -> rackbill.plugin.v1.DescribeProvisionerRequest
-	8,   // 89: rackbill.plugin.v1.Provisioner.Provision:input_type -> rackbill.plugin.v1.ProvisionRequest
-	11,  // 90: rackbill.plugin.v1.Provisioner.SuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	11,  // 91: rackbill.plugin.v1.Provisioner.UnsuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	11,  // 92: rackbill.plugin.v1.Provisioner.TerminateService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	13,  // 93: rackbill.plugin.v1.Provisioner.RenewService:input_type -> rackbill.plugin.v1.RenewServiceRequest
-	14,  // 94: rackbill.plugin.v1.Provisioner.GetVMState:input_type -> rackbill.plugin.v1.VMRequest
-	35,  // 95: rackbill.plugin.v1.Provisioner.VMPowerAction:input_type -> rackbill.plugin.v1.VMPowerRequest
-	36,  // 96: rackbill.plugin.v1.Provisioner.GetVMMetrics:input_type -> rackbill.plugin.v1.VMMetricsRequest
-	14,  // 97: rackbill.plugin.v1.Provisioner.GetVMConsole:input_type -> rackbill.plugin.v1.VMRequest
-	14,  // 98: rackbill.plugin.v1.Provisioner.ResetVMPassword:input_type -> rackbill.plugin.v1.VMRequest
-	14,  // 99: rackbill.plugin.v1.Provisioner.ReinstallVM:input_type -> rackbill.plugin.v1.VMRequest
-	16,  // 100: rackbill.plugin.v1.Provisioner.SetVMHostname:input_type -> rackbill.plugin.v1.VMHostnameRequest
-	14,  // 101: rackbill.plugin.v1.Provisioner.GetVMNetwork:input_type -> rackbill.plugin.v1.VMRequest
-	19,  // 102: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:input_type -> rackbill.plugin.v1.VMReverseDNSRequest
-	14,  // 103: rackbill.plugin.v1.Provisioner.GetVMGroups:input_type -> rackbill.plugin.v1.VMRequest
-	22,  // 104: rackbill.plugin.v1.Provisioner.SetVMGroup:input_type -> rackbill.plugin.v1.VMGroupRequest
-	14,  // 105: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:input_type -> rackbill.plugin.v1.VMRequest
-	25,  // 106: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:input_type -> rackbill.plugin.v1.VMPrivateNetworkRequest
-	14,  // 107: rackbill.plugin.v1.Provisioner.GetVMBackups:input_type -> rackbill.plugin.v1.VMRequest
-	28,  // 108: rackbill.plugin.v1.Provisioner.VMBackupAction:input_type -> rackbill.plugin.v1.VMBackupActionRequest
-	14,  // 109: rackbill.plugin.v1.Provisioner.GetVMBootMode:input_type -> rackbill.plugin.v1.VMRequest
-	31,  // 110: rackbill.plugin.v1.Provisioner.SetVMBootMode:input_type -> rackbill.plugin.v1.VMBootModeRequest
-	32,  // 111: rackbill.plugin.v1.Provisioner.VMISOAction:input_type -> rackbill.plugin.v1.VMISOActionRequest
-	5,   // 112: rackbill.plugin.v1.Provisioner.BackupService:input_type -> rackbill.plugin.v1.BackupServiceRequest
-	6,   // 113: rackbill.plugin.v1.Provisioner.RestoreService:input_type -> rackbill.plugin.v1.RestoreServiceRequest
-	7,   // 114: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:input_type -> rackbill.plugin.v1.BackupJobRequest
-	39,  // 115: rackbill.plugin.v1.Provisioner.GetNodeCapacity:input_type -> rackbill.plugin.v1.NodeCapacityRequest
-	42,  // 116: rackbill.plugin.v1.Provisioner.ListConfigOptions:input_type -> rackbill.plugin.v1.ListConfigOptionsRequest
-	45,  // 117: rackbill.plugin.v1.Provisioner.GetPanelLogin:input_type -> rackbill.plugin.v1.PanelLoginRequest
-	47,  // 118: rackbill.plugin.v1.Provisioner.GetPanelUsage:input_type -> rackbill.plugin.v1.PanelUsageRequest
-	52,  // 119: rackbill.plugin.v1.Provisioner.GetGameServer:input_type -> rackbill.plugin.v1.GameServerRequest
-	52,  // 120: rackbill.plugin.v1.Provisioner.GetGameConsole:input_type -> rackbill.plugin.v1.GameServerRequest
-	58,  // 121: rackbill.plugin.v1.Provisioner.SendGameCommand:input_type -> rackbill.plugin.v1.GameCommandRequest
-	60,  // 122: rackbill.plugin.v1.Provisioner.ListGameFiles:input_type -> rackbill.plugin.v1.GameFilesRequest
-	62,  // 123: rackbill.plugin.v1.Provisioner.ReadGameFile:input_type -> rackbill.plugin.v1.GameFileReadRequest
-	64,  // 124: rackbill.plugin.v1.Provisioner.WriteGameFile:input_type -> rackbill.plugin.v1.GameFileWriteRequest
-	66,  // 125: rackbill.plugin.v1.Provisioner.GameFileAction:input_type -> rackbill.plugin.v1.GameFileActionRequest
-	52,  // 126: rackbill.plugin.v1.Provisioner.ListGameBackups:input_type -> rackbill.plugin.v1.GameServerRequest
-	70,  // 127: rackbill.plugin.v1.Provisioner.GameBackupAction:input_type -> rackbill.plugin.v1.GameBackupActionRequest
-	52,  // 128: rackbill.plugin.v1.Provisioner.ListGameDatabases:input_type -> rackbill.plugin.v1.GameServerRequest
-	74,  // 129: rackbill.plugin.v1.Provisioner.GameDatabaseAction:input_type -> rackbill.plugin.v1.GameDatabaseActionRequest
-	52,  // 130: rackbill.plugin.v1.Provisioner.ListGameSchedules:input_type -> rackbill.plugin.v1.GameServerRequest
-	80,  // 131: rackbill.plugin.v1.Provisioner.GameScheduleAction:input_type -> rackbill.plugin.v1.GameScheduleActionRequest
-	82,  // 132: rackbill.plugin.v1.Provisioner.GameTaskAction:input_type -> rackbill.plugin.v1.GameTaskActionRequest
-	52,  // 133: rackbill.plugin.v1.Provisioner.ListGameAllocations:input_type -> rackbill.plugin.v1.GameServerRequest
-	86,  // 134: rackbill.plugin.v1.Provisioner.GameAllocationAction:input_type -> rackbill.plugin.v1.GameAllocationActionRequest
-	52,  // 135: rackbill.plugin.v1.Provisioner.ListGameUsers:input_type -> rackbill.plugin.v1.GameServerRequest
-	92,  // 136: rackbill.plugin.v1.Provisioner.GameUserAction:input_type -> rackbill.plugin.v1.GameUserActionRequest
-	52,  // 137: rackbill.plugin.v1.Provisioner.GetGameStartup:input_type -> rackbill.plugin.v1.GameServerRequest
-	96,  // 138: rackbill.plugin.v1.Provisioner.SetGameVariable:input_type -> rackbill.plugin.v1.GameVariableSetRequest
-	98,  // 139: rackbill.plugin.v1.Provisioner.UpdateGameSettings:input_type -> rackbill.plugin.v1.GameSettingsRequest
-	100, // 140: rackbill.plugin.v1.Provisioner.ListGameActivity:input_type -> rackbill.plugin.v1.GameActivityRequest
-	2,   // 141: rackbill.plugin.v1.Provisioner.DescribeProvisioner:output_type -> rackbill.plugin.v1.DescribeProvisionerResponse
-	10,  // 142: rackbill.plugin.v1.Provisioner.Provision:output_type -> rackbill.plugin.v1.ProvisionResponse
-	12,  // 143: rackbill.plugin.v1.Provisioner.SuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 144: rackbill.plugin.v1.Provisioner.UnsuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 145: rackbill.plugin.v1.Provisioner.TerminateService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 146: rackbill.plugin.v1.Provisioner.RenewService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	34,  // 147: rackbill.plugin.v1.Provisioner.GetVMState:output_type -> rackbill.plugin.v1.VMStateResponse
-	12,  // 148: rackbill.plugin.v1.Provisioner.VMPowerAction:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	38,  // 149: rackbill.plugin.v1.Provisioner.GetVMMetrics:output_type -> rackbill.plugin.v1.VMMetricsResponse
-	50,  // 150: rackbill.plugin.v1.Provisioner.GetVMConsole:output_type -> rackbill.plugin.v1.VMConsoleResponse
-	33,  // 151: rackbill.plugin.v1.Provisioner.ResetVMPassword:output_type -> rackbill.plugin.v1.VMPasswordResponse
-	33,  // 152: rackbill.plugin.v1.Provisioner.ReinstallVM:output_type -> rackbill.plugin.v1.VMPasswordResponse
-	15,  // 153: rackbill.plugin.v1.Provisioner.SetVMHostname:output_type -> rackbill.plugin.v1.VMEmpty
-	18,  // 154: rackbill.plugin.v1.Provisioner.GetVMNetwork:output_type -> rackbill.plugin.v1.VMNetworkResponse
-	15,  // 155: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:output_type -> rackbill.plugin.v1.VMEmpty
-	21,  // 156: rackbill.plugin.v1.Provisioner.GetVMGroups:output_type -> rackbill.plugin.v1.VMGroupsResponse
-	20,  // 157: rackbill.plugin.v1.Provisioner.SetVMGroup:output_type -> rackbill.plugin.v1.VMGroup
-	24,  // 158: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:output_type -> rackbill.plugin.v1.VMPrivateNetworksResponse
-	15,  // 159: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:output_type -> rackbill.plugin.v1.VMEmpty
-	27,  // 160: rackbill.plugin.v1.Provisioner.GetVMBackups:output_type -> rackbill.plugin.v1.VMBackupsResponse
-	15,  // 161: rackbill.plugin.v1.Provisioner.VMBackupAction:output_type -> rackbill.plugin.v1.VMEmpty
-	30,  // 162: rackbill.plugin.v1.Provisioner.GetVMBootMode:output_type -> rackbill.plugin.v1.VMBootModeResponse
-	15,  // 163: rackbill.plugin.v1.Provisioner.SetVMBootMode:output_type -> rackbill.plugin.v1.VMEmpty
-	15,  // 164: rackbill.plugin.v1.Provisioner.VMISOAction:output_type -> rackbill.plugin.v1.VMEmpty
-	4,   // 165: rackbill.plugin.v1.Provisioner.BackupService:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	4,   // 166: rackbill.plugin.v1.Provisioner.RestoreService:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	4,   // 167: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	40,  // 168: rackbill.plugin.v1.Provisioner.GetNodeCapacity:output_type -> rackbill.plugin.v1.NodeCapacityResponse
-	44,  // 169: rackbill.plugin.v1.Provisioner.ListConfigOptions:output_type -> rackbill.plugin.v1.ListConfigOptionsResponse
-	46,  // 170: rackbill.plugin.v1.Provisioner.GetPanelLogin:output_type -> rackbill.plugin.v1.PanelLoginResponse
-	49,  // 171: rackbill.plugin.v1.Provisioner.GetPanelUsage:output_type -> rackbill.plugin.v1.PanelUsageResponse
-	56,  // 172: rackbill.plugin.v1.Provisioner.GetGameServer:output_type -> rackbill.plugin.v1.GameServerResponse
-	57,  // 173: rackbill.plugin.v1.Provisioner.GetGameConsole:output_type -> rackbill.plugin.v1.GameConsoleResponse
-	53,  // 174: rackbill.plugin.v1.Provisioner.SendGameCommand:output_type -> rackbill.plugin.v1.GameAck
-	61,  // 175: rackbill.plugin.v1.Provisioner.ListGameFiles:output_type -> rackbill.plugin.v1.GameFilesResponse
-	63,  // 176: rackbill.plugin.v1.Provisioner.ReadGameFile:output_type -> rackbill.plugin.v1.GameFileReadResponse
-	53,  // 177: rackbill.plugin.v1.Provisioner.WriteGameFile:output_type -> rackbill.plugin.v1.GameAck
-	67,  // 178: rackbill.plugin.v1.Provisioner.GameFileAction:output_type -> rackbill.plugin.v1.GameFileActionResponse
-	69,  // 179: rackbill.plugin.v1.Provisioner.ListGameBackups:output_type -> rackbill.plugin.v1.GameBackupsResponse
-	71,  // 180: rackbill.plugin.v1.Provisioner.GameBackupAction:output_type -> rackbill.plugin.v1.GameBackupActionResponse
-	73,  // 181: rackbill.plugin.v1.Provisioner.ListGameDatabases:output_type -> rackbill.plugin.v1.GameDatabasesResponse
-	75,  // 182: rackbill.plugin.v1.Provisioner.GameDatabaseAction:output_type -> rackbill.plugin.v1.GameDatabaseActionResponse
-	79,  // 183: rackbill.plugin.v1.Provisioner.ListGameSchedules:output_type -> rackbill.plugin.v1.GameSchedulesResponse
-	81,  // 184: rackbill.plugin.v1.Provisioner.GameScheduleAction:output_type -> rackbill.plugin.v1.GameScheduleActionResponse
-	83,  // 185: rackbill.plugin.v1.Provisioner.GameTaskAction:output_type -> rackbill.plugin.v1.GameTaskActionResponse
-	85,  // 186: rackbill.plugin.v1.Provisioner.ListGameAllocations:output_type -> rackbill.plugin.v1.GameAllocationsResponse
-	87,  // 187: rackbill.plugin.v1.Provisioner.GameAllocationAction:output_type -> rackbill.plugin.v1.GameAllocationActionResponse
-	91,  // 188: rackbill.plugin.v1.Provisioner.ListGameUsers:output_type -> rackbill.plugin.v1.GameUsersResponse
-	93,  // 189: rackbill.plugin.v1.Provisioner.GameUserAction:output_type -> rackbill.plugin.v1.GameUserActionResponse
-	95,  // 190: rackbill.plugin.v1.Provisioner.GetGameStartup:output_type -> rackbill.plugin.v1.GameStartupResponse
-	97,  // 191: rackbill.plugin.v1.Provisioner.SetGameVariable:output_type -> rackbill.plugin.v1.GameVariableSetResponse
-	53,  // 192: rackbill.plugin.v1.Provisioner.UpdateGameSettings:output_type -> rackbill.plugin.v1.GameAck
-	101, // 193: rackbill.plugin.v1.Provisioner.ListGameActivity:output_type -> rackbill.plugin.v1.GameActivityResponse
-	141, // [141:194] is the sub-list for method output_type
-	88,  // [88:141] is the sub-list for method input_type
-	88,  // [88:88] is the sub-list for extension type_name
-	88,  // [88:88] is the sub-list for extension extendee
-	0,   // [0:88] is the sub-list for field type_name
+	127, // 39: rackbill.plugin.v1.ListConfigOptionsResponse.config_updates:type_name -> rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
+	128, // 40: rackbill.plugin.v1.PanelLoginRequest.config:type_name -> rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
+	129, // 41: rackbill.plugin.v1.PanelUsageRequest.config:type_name -> rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
+	11,  // 42: rackbill.plugin.v1.ServiceLicenseChecksRequest.service:type_name -> rackbill.plugin.v1.ServiceActionRequest
+	11,  // 43: rackbill.plugin.v1.ServiceLicenseUsageRequest.service:type_name -> rackbill.plugin.v1.ServiceActionRequest
+	53,  // 44: rackbill.plugin.v1.LicenseDetails.check_health:type_name -> rackbill.plugin.v1.LicenseCheckHealth
+	130, // 45: rackbill.plugin.v1.LicenseDetails.entitlements:type_name -> rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
+	55,  // 46: rackbill.plugin.v1.LicenseCheckPage.logs:type_name -> rackbill.plugin.v1.LicenseCheck
+	48,  // 47: rackbill.plugin.v1.PanelUsageResponse.gauges:type_name -> rackbill.plugin.v1.PanelUsageGauge
+	131, // 48: rackbill.plugin.v1.VMConsoleResponse.headers:type_name -> rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
+	132, // 49: rackbill.plugin.v1.GameRef.config:type_name -> rackbill.plugin.v1.GameRef.ConfigEntry
+	59,  // 50: rackbill.plugin.v1.GameServerRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	62,  // 51: rackbill.plugin.v1.GameServerResponse.limits:type_name -> rackbill.plugin.v1.GameLimits
+	63,  // 52: rackbill.plugin.v1.GameServerResponse.feature_limits:type_name -> rackbill.plugin.v1.GameFeatureLimits
+	133, // 53: rackbill.plugin.v1.GameServerResponse.details:type_name -> rackbill.plugin.v1.GameServerResponse.DetailsEntry
+	134, // 54: rackbill.plugin.v1.GameConsoleResponse.headers:type_name -> rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
+	59,  // 55: rackbill.plugin.v1.GameCommandRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	59,  // 56: rackbill.plugin.v1.GameFilesRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	67,  // 57: rackbill.plugin.v1.GameFilesResponse.files:type_name -> rackbill.plugin.v1.GameFile
+	59,  // 58: rackbill.plugin.v1.GameFileReadRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	59,  // 59: rackbill.plugin.v1.GameFileWriteRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	59,  // 60: rackbill.plugin.v1.GameFileActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	73,  // 61: rackbill.plugin.v1.GameFileActionRequest.renames:type_name -> rackbill.plugin.v1.GameRename
+	67,  // 62: rackbill.plugin.v1.GameFileActionResponse.file:type_name -> rackbill.plugin.v1.GameFile
+	76,  // 63: rackbill.plugin.v1.GameBackupsResponse.backups:type_name -> rackbill.plugin.v1.GameBackup
+	59,  // 64: rackbill.plugin.v1.GameBackupActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	76,  // 65: rackbill.plugin.v1.GameBackupActionResponse.backup:type_name -> rackbill.plugin.v1.GameBackup
+	80,  // 66: rackbill.plugin.v1.GameDatabasesResponse.databases:type_name -> rackbill.plugin.v1.GameDatabase
+	59,  // 67: rackbill.plugin.v1.GameDatabaseActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	80,  // 68: rackbill.plugin.v1.GameDatabaseActionResponse.database:type_name -> rackbill.plugin.v1.GameDatabase
+	84,  // 69: rackbill.plugin.v1.GameSchedule.cron:type_name -> rackbill.plugin.v1.GameCron
+	85,  // 70: rackbill.plugin.v1.GameSchedule.tasks:type_name -> rackbill.plugin.v1.GameTask
+	86,  // 71: rackbill.plugin.v1.GameSchedulesResponse.schedules:type_name -> rackbill.plugin.v1.GameSchedule
+	59,  // 72: rackbill.plugin.v1.GameScheduleActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	84,  // 73: rackbill.plugin.v1.GameScheduleActionRequest.cron:type_name -> rackbill.plugin.v1.GameCron
+	86,  // 74: rackbill.plugin.v1.GameScheduleActionResponse.schedule:type_name -> rackbill.plugin.v1.GameSchedule
+	59,  // 75: rackbill.plugin.v1.GameTaskActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	85,  // 76: rackbill.plugin.v1.GameTaskActionResponse.task:type_name -> rackbill.plugin.v1.GameTask
+	92,  // 77: rackbill.plugin.v1.GameAllocationsResponse.allocations:type_name -> rackbill.plugin.v1.GameAllocation
+	59,  // 78: rackbill.plugin.v1.GameAllocationActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	92,  // 79: rackbill.plugin.v1.GameAllocationActionResponse.allocation:type_name -> rackbill.plugin.v1.GameAllocation
+	97,  // 80: rackbill.plugin.v1.GamePermissionGroup.permissions:type_name -> rackbill.plugin.v1.GamePermission
+	96,  // 81: rackbill.plugin.v1.GameUsersResponse.users:type_name -> rackbill.plugin.v1.GameUser
+	98,  // 82: rackbill.plugin.v1.GameUsersResponse.catalog:type_name -> rackbill.plugin.v1.GamePermissionGroup
+	59,  // 83: rackbill.plugin.v1.GameUserActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	96,  // 84: rackbill.plugin.v1.GameUserActionResponse.user:type_name -> rackbill.plugin.v1.GameUser
+	102, // 85: rackbill.plugin.v1.GameStartupResponse.variables:type_name -> rackbill.plugin.v1.GameVariable
+	135, // 86: rackbill.plugin.v1.GameStartupResponse.docker_images:type_name -> rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
+	59,  // 87: rackbill.plugin.v1.GameVariableSetRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	102, // 88: rackbill.plugin.v1.GameVariableSetResponse.variable:type_name -> rackbill.plugin.v1.GameVariable
+	59,  // 89: rackbill.plugin.v1.GameSettingsRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	136, // 90: rackbill.plugin.v1.GameActivity.properties:type_name -> rackbill.plugin.v1.GameActivity.PropertiesEntry
+	59,  // 91: rackbill.plugin.v1.GameActivityRequest.ref:type_name -> rackbill.plugin.v1.GameRef
+	107, // 92: rackbill.plugin.v1.GameActivityResponse.entries:type_name -> rackbill.plugin.v1.GameActivity
+	52,  // 93: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry.value:type_name -> rackbill.plugin.v1.LicenseEntitlement
+	0,   // 94: rackbill.plugin.v1.Provisioner.DescribeProvisioner:input_type -> rackbill.plugin.v1.DescribeProvisionerRequest
+	8,   // 95: rackbill.plugin.v1.Provisioner.Provision:input_type -> rackbill.plugin.v1.ProvisionRequest
+	11,  // 96: rackbill.plugin.v1.Provisioner.SuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	11,  // 97: rackbill.plugin.v1.Provisioner.UnsuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	11,  // 98: rackbill.plugin.v1.Provisioner.TerminateService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	13,  // 99: rackbill.plugin.v1.Provisioner.RenewService:input_type -> rackbill.plugin.v1.RenewServiceRequest
+	14,  // 100: rackbill.plugin.v1.Provisioner.GetVMState:input_type -> rackbill.plugin.v1.VMRequest
+	35,  // 101: rackbill.plugin.v1.Provisioner.VMPowerAction:input_type -> rackbill.plugin.v1.VMPowerRequest
+	36,  // 102: rackbill.plugin.v1.Provisioner.GetVMMetrics:input_type -> rackbill.plugin.v1.VMMetricsRequest
+	14,  // 103: rackbill.plugin.v1.Provisioner.GetVMConsole:input_type -> rackbill.plugin.v1.VMRequest
+	14,  // 104: rackbill.plugin.v1.Provisioner.ResetVMPassword:input_type -> rackbill.plugin.v1.VMRequest
+	14,  // 105: rackbill.plugin.v1.Provisioner.ReinstallVM:input_type -> rackbill.plugin.v1.VMRequest
+	16,  // 106: rackbill.plugin.v1.Provisioner.SetVMHostname:input_type -> rackbill.plugin.v1.VMHostnameRequest
+	14,  // 107: rackbill.plugin.v1.Provisioner.GetVMNetwork:input_type -> rackbill.plugin.v1.VMRequest
+	19,  // 108: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:input_type -> rackbill.plugin.v1.VMReverseDNSRequest
+	14,  // 109: rackbill.plugin.v1.Provisioner.GetVMGroups:input_type -> rackbill.plugin.v1.VMRequest
+	22,  // 110: rackbill.plugin.v1.Provisioner.SetVMGroup:input_type -> rackbill.plugin.v1.VMGroupRequest
+	14,  // 111: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:input_type -> rackbill.plugin.v1.VMRequest
+	25,  // 112: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:input_type -> rackbill.plugin.v1.VMPrivateNetworkRequest
+	14,  // 113: rackbill.plugin.v1.Provisioner.GetVMBackups:input_type -> rackbill.plugin.v1.VMRequest
+	28,  // 114: rackbill.plugin.v1.Provisioner.VMBackupAction:input_type -> rackbill.plugin.v1.VMBackupActionRequest
+	14,  // 115: rackbill.plugin.v1.Provisioner.GetVMBootMode:input_type -> rackbill.plugin.v1.VMRequest
+	31,  // 116: rackbill.plugin.v1.Provisioner.SetVMBootMode:input_type -> rackbill.plugin.v1.VMBootModeRequest
+	32,  // 117: rackbill.plugin.v1.Provisioner.VMISOAction:input_type -> rackbill.plugin.v1.VMISOActionRequest
+	5,   // 118: rackbill.plugin.v1.Provisioner.BackupService:input_type -> rackbill.plugin.v1.BackupServiceRequest
+	6,   // 119: rackbill.plugin.v1.Provisioner.RestoreService:input_type -> rackbill.plugin.v1.RestoreServiceRequest
+	7,   // 120: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:input_type -> rackbill.plugin.v1.BackupJobRequest
+	39,  // 121: rackbill.plugin.v1.Provisioner.GetNodeCapacity:input_type -> rackbill.plugin.v1.NodeCapacityRequest
+	42,  // 122: rackbill.plugin.v1.Provisioner.ListConfigOptions:input_type -> rackbill.plugin.v1.ListConfigOptionsRequest
+	45,  // 123: rackbill.plugin.v1.Provisioner.GetPanelLogin:input_type -> rackbill.plugin.v1.PanelLoginRequest
+	47,  // 124: rackbill.plugin.v1.Provisioner.GetPanelUsage:input_type -> rackbill.plugin.v1.PanelUsageRequest
+	11,  // 125: rackbill.plugin.v1.Provisioner.GetServiceLicense:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	49,  // 126: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:input_type -> rackbill.plugin.v1.ServiceLicenseChecksRequest
+	50,  // 127: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:input_type -> rackbill.plugin.v1.ServiceLicenseUsageRequest
+	11,  // 128: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	60,  // 129: rackbill.plugin.v1.Provisioner.GetGameServer:input_type -> rackbill.plugin.v1.GameServerRequest
+	60,  // 130: rackbill.plugin.v1.Provisioner.GetGameConsole:input_type -> rackbill.plugin.v1.GameServerRequest
+	66,  // 131: rackbill.plugin.v1.Provisioner.SendGameCommand:input_type -> rackbill.plugin.v1.GameCommandRequest
+	68,  // 132: rackbill.plugin.v1.Provisioner.ListGameFiles:input_type -> rackbill.plugin.v1.GameFilesRequest
+	70,  // 133: rackbill.plugin.v1.Provisioner.ReadGameFile:input_type -> rackbill.plugin.v1.GameFileReadRequest
+	72,  // 134: rackbill.plugin.v1.Provisioner.WriteGameFile:input_type -> rackbill.plugin.v1.GameFileWriteRequest
+	74,  // 135: rackbill.plugin.v1.Provisioner.GameFileAction:input_type -> rackbill.plugin.v1.GameFileActionRequest
+	60,  // 136: rackbill.plugin.v1.Provisioner.ListGameBackups:input_type -> rackbill.plugin.v1.GameServerRequest
+	78,  // 137: rackbill.plugin.v1.Provisioner.GameBackupAction:input_type -> rackbill.plugin.v1.GameBackupActionRequest
+	60,  // 138: rackbill.plugin.v1.Provisioner.ListGameDatabases:input_type -> rackbill.plugin.v1.GameServerRequest
+	82,  // 139: rackbill.plugin.v1.Provisioner.GameDatabaseAction:input_type -> rackbill.plugin.v1.GameDatabaseActionRequest
+	60,  // 140: rackbill.plugin.v1.Provisioner.ListGameSchedules:input_type -> rackbill.plugin.v1.GameServerRequest
+	88,  // 141: rackbill.plugin.v1.Provisioner.GameScheduleAction:input_type -> rackbill.plugin.v1.GameScheduleActionRequest
+	90,  // 142: rackbill.plugin.v1.Provisioner.GameTaskAction:input_type -> rackbill.plugin.v1.GameTaskActionRequest
+	60,  // 143: rackbill.plugin.v1.Provisioner.ListGameAllocations:input_type -> rackbill.plugin.v1.GameServerRequest
+	94,  // 144: rackbill.plugin.v1.Provisioner.GameAllocationAction:input_type -> rackbill.plugin.v1.GameAllocationActionRequest
+	60,  // 145: rackbill.plugin.v1.Provisioner.ListGameUsers:input_type -> rackbill.plugin.v1.GameServerRequest
+	100, // 146: rackbill.plugin.v1.Provisioner.GameUserAction:input_type -> rackbill.plugin.v1.GameUserActionRequest
+	60,  // 147: rackbill.plugin.v1.Provisioner.GetGameStartup:input_type -> rackbill.plugin.v1.GameServerRequest
+	104, // 148: rackbill.plugin.v1.Provisioner.SetGameVariable:input_type -> rackbill.plugin.v1.GameVariableSetRequest
+	106, // 149: rackbill.plugin.v1.Provisioner.UpdateGameSettings:input_type -> rackbill.plugin.v1.GameSettingsRequest
+	108, // 150: rackbill.plugin.v1.Provisioner.ListGameActivity:input_type -> rackbill.plugin.v1.GameActivityRequest
+	2,   // 151: rackbill.plugin.v1.Provisioner.DescribeProvisioner:output_type -> rackbill.plugin.v1.DescribeProvisionerResponse
+	10,  // 152: rackbill.plugin.v1.Provisioner.Provision:output_type -> rackbill.plugin.v1.ProvisionResponse
+	12,  // 153: rackbill.plugin.v1.Provisioner.SuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 154: rackbill.plugin.v1.Provisioner.UnsuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 155: rackbill.plugin.v1.Provisioner.TerminateService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 156: rackbill.plugin.v1.Provisioner.RenewService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	34,  // 157: rackbill.plugin.v1.Provisioner.GetVMState:output_type -> rackbill.plugin.v1.VMStateResponse
+	12,  // 158: rackbill.plugin.v1.Provisioner.VMPowerAction:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	38,  // 159: rackbill.plugin.v1.Provisioner.GetVMMetrics:output_type -> rackbill.plugin.v1.VMMetricsResponse
+	58,  // 160: rackbill.plugin.v1.Provisioner.GetVMConsole:output_type -> rackbill.plugin.v1.VMConsoleResponse
+	33,  // 161: rackbill.plugin.v1.Provisioner.ResetVMPassword:output_type -> rackbill.plugin.v1.VMPasswordResponse
+	33,  // 162: rackbill.plugin.v1.Provisioner.ReinstallVM:output_type -> rackbill.plugin.v1.VMPasswordResponse
+	15,  // 163: rackbill.plugin.v1.Provisioner.SetVMHostname:output_type -> rackbill.plugin.v1.VMEmpty
+	18,  // 164: rackbill.plugin.v1.Provisioner.GetVMNetwork:output_type -> rackbill.plugin.v1.VMNetworkResponse
+	15,  // 165: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:output_type -> rackbill.plugin.v1.VMEmpty
+	21,  // 166: rackbill.plugin.v1.Provisioner.GetVMGroups:output_type -> rackbill.plugin.v1.VMGroupsResponse
+	20,  // 167: rackbill.plugin.v1.Provisioner.SetVMGroup:output_type -> rackbill.plugin.v1.VMGroup
+	24,  // 168: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:output_type -> rackbill.plugin.v1.VMPrivateNetworksResponse
+	15,  // 169: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:output_type -> rackbill.plugin.v1.VMEmpty
+	27,  // 170: rackbill.plugin.v1.Provisioner.GetVMBackups:output_type -> rackbill.plugin.v1.VMBackupsResponse
+	15,  // 171: rackbill.plugin.v1.Provisioner.VMBackupAction:output_type -> rackbill.plugin.v1.VMEmpty
+	30,  // 172: rackbill.plugin.v1.Provisioner.GetVMBootMode:output_type -> rackbill.plugin.v1.VMBootModeResponse
+	15,  // 173: rackbill.plugin.v1.Provisioner.SetVMBootMode:output_type -> rackbill.plugin.v1.VMEmpty
+	15,  // 174: rackbill.plugin.v1.Provisioner.VMISOAction:output_type -> rackbill.plugin.v1.VMEmpty
+	4,   // 175: rackbill.plugin.v1.Provisioner.BackupService:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	4,   // 176: rackbill.plugin.v1.Provisioner.RestoreService:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	4,   // 177: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	40,  // 178: rackbill.plugin.v1.Provisioner.GetNodeCapacity:output_type -> rackbill.plugin.v1.NodeCapacityResponse
+	44,  // 179: rackbill.plugin.v1.Provisioner.ListConfigOptions:output_type -> rackbill.plugin.v1.ListConfigOptionsResponse
+	46,  // 180: rackbill.plugin.v1.Provisioner.GetPanelLogin:output_type -> rackbill.plugin.v1.PanelLoginResponse
+	57,  // 181: rackbill.plugin.v1.Provisioner.GetPanelUsage:output_type -> rackbill.plugin.v1.PanelUsageResponse
+	54,  // 182: rackbill.plugin.v1.Provisioner.GetServiceLicense:output_type -> rackbill.plugin.v1.LicenseDetails
+	56,  // 183: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:output_type -> rackbill.plugin.v1.LicenseCheckPage
+	51,  // 184: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:output_type -> rackbill.plugin.v1.ServiceLicenseUsageResponse
+	12,  // 185: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	64,  // 186: rackbill.plugin.v1.Provisioner.GetGameServer:output_type -> rackbill.plugin.v1.GameServerResponse
+	65,  // 187: rackbill.plugin.v1.Provisioner.GetGameConsole:output_type -> rackbill.plugin.v1.GameConsoleResponse
+	61,  // 188: rackbill.plugin.v1.Provisioner.SendGameCommand:output_type -> rackbill.plugin.v1.GameAck
+	69,  // 189: rackbill.plugin.v1.Provisioner.ListGameFiles:output_type -> rackbill.plugin.v1.GameFilesResponse
+	71,  // 190: rackbill.plugin.v1.Provisioner.ReadGameFile:output_type -> rackbill.plugin.v1.GameFileReadResponse
+	61,  // 191: rackbill.plugin.v1.Provisioner.WriteGameFile:output_type -> rackbill.plugin.v1.GameAck
+	75,  // 192: rackbill.plugin.v1.Provisioner.GameFileAction:output_type -> rackbill.plugin.v1.GameFileActionResponse
+	77,  // 193: rackbill.plugin.v1.Provisioner.ListGameBackups:output_type -> rackbill.plugin.v1.GameBackupsResponse
+	79,  // 194: rackbill.plugin.v1.Provisioner.GameBackupAction:output_type -> rackbill.plugin.v1.GameBackupActionResponse
+	81,  // 195: rackbill.plugin.v1.Provisioner.ListGameDatabases:output_type -> rackbill.plugin.v1.GameDatabasesResponse
+	83,  // 196: rackbill.plugin.v1.Provisioner.GameDatabaseAction:output_type -> rackbill.plugin.v1.GameDatabaseActionResponse
+	87,  // 197: rackbill.plugin.v1.Provisioner.ListGameSchedules:output_type -> rackbill.plugin.v1.GameSchedulesResponse
+	89,  // 198: rackbill.plugin.v1.Provisioner.GameScheduleAction:output_type -> rackbill.plugin.v1.GameScheduleActionResponse
+	91,  // 199: rackbill.plugin.v1.Provisioner.GameTaskAction:output_type -> rackbill.plugin.v1.GameTaskActionResponse
+	93,  // 200: rackbill.plugin.v1.Provisioner.ListGameAllocations:output_type -> rackbill.plugin.v1.GameAllocationsResponse
+	95,  // 201: rackbill.plugin.v1.Provisioner.GameAllocationAction:output_type -> rackbill.plugin.v1.GameAllocationActionResponse
+	99,  // 202: rackbill.plugin.v1.Provisioner.ListGameUsers:output_type -> rackbill.plugin.v1.GameUsersResponse
+	101, // 203: rackbill.plugin.v1.Provisioner.GameUserAction:output_type -> rackbill.plugin.v1.GameUserActionResponse
+	103, // 204: rackbill.plugin.v1.Provisioner.GetGameStartup:output_type -> rackbill.plugin.v1.GameStartupResponse
+	105, // 205: rackbill.plugin.v1.Provisioner.SetGameVariable:output_type -> rackbill.plugin.v1.GameVariableSetResponse
+	61,  // 206: rackbill.plugin.v1.Provisioner.UpdateGameSettings:output_type -> rackbill.plugin.v1.GameAck
+	109, // 207: rackbill.plugin.v1.Provisioner.ListGameActivity:output_type -> rackbill.plugin.v1.GameActivityResponse
+	151, // [151:208] is the sub-list for method output_type
+	94,  // [94:151] is the sub-list for method input_type
+	94,  // [94:94] is the sub-list for extension type_name
+	94,  // [94:94] is the sub-list for extension extendee
+	0,   // [0:94] is the sub-list for field type_name
 }
 
 func init() { file_plugin_proto_provisioner_proto_init() }
@@ -8722,13 +9522,18 @@ func file_plugin_proto_provisioner_proto_init() {
 	if File_plugin_proto_provisioner_proto != nil {
 		return
 	}
+	file_plugin_proto_provisioner_proto_msgTypes[52].OneofWrappers = []any{}
+	file_plugin_proto_provisioner_proto_msgTypes[53].OneofWrappers = []any{}
+	file_plugin_proto_provisioner_proto_msgTypes[54].OneofWrappers = []any{}
+	file_plugin_proto_provisioner_proto_msgTypes[55].OneofWrappers = []any{}
+	file_plugin_proto_provisioner_proto_msgTypes[56].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugin_proto_provisioner_proto_rawDesc), len(file_plugin_proto_provisioner_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   128,
+			NumMessages:   137,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

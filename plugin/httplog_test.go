@@ -212,6 +212,27 @@ func TestLoggingTransportWithholdsConsoleReplies(t *testing.T) {
 	}
 }
 
+func TestLoggingTransportKeepsLicenseRequestsPrivate(t *testing.T) {
+	buf := captureLog(t, LogDebug)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "/licenses/private-license-key")
+		io.WriteString(w, "private-customer-ip")
+	}))
+	defer srv.Close()
+	resp, err := HTTPClient(time.Second).Get(srv.URL + "/api/v1/licenses/private-license-key/logs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil || string(body) != "private-customer-ip" {
+		t.Fatalf("body %q, error %v", body, err)
+	}
+	if log := buf.String(); strings.Contains(log, "private-") || !strings.Contains(log, "license provider HTTP request") {
+		t.Fatalf("unexpected license request log %q", log)
+	}
+}
+
 func TestLoggingTransportWithholdsPaymentBodies(t *testing.T) {
 	const request = `{"payment_source":{"paypal":{"vault_id":"private-vault-request"}},"payment_method":"pm_privateMethod"}`
 	const response = `{"payment_source":{"paypal":{"attributes":{"vault":{"id":"private-vault-response","status":"VAULTED"}}}},"customer":"cus_privateCustomer","latest_charge":{"payment_method_details":{"ideal":{"generated_sepa_debit":"pm_privateGenerated","generated_sepa_debit_mandate":"mandate_privateGenerated"}}}}`

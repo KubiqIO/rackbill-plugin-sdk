@@ -27,9 +27,7 @@ import (
 // older agent could still run and present a plugin using the change — re-pin
 // the fingerprint if so, bump ContractVersion (and add a Contracts row)
 // first if not. The failure message prints the new value.
-// Content providers require a host that recognizes the content kind and
-// offers its static packs through the portal content draft workflow.
-const pinnedContractSurface = "45126a1c43990c20a11de9b74dea3d506ed68092c1b0542dc0e86d0dd7ac1ede"
+const pinnedContractSurface = "2e564b512e47fe07b61262e9edde1ae6d9c45c66019ff8214f8406e838d633c9"
 
 const protoPackage = "rackbill.plugin.v1"
 
@@ -148,6 +146,9 @@ func walkMessages(msgs protoreflect.MessageDescriptors, lines *[]string) {
 			}
 			if f.IsMap() {
 				typ = "map<" + f.MapKey().Kind().String() + "," + f.MapValue().Kind().String() + ">"
+			}
+			if f.HasOptionalKeyword() {
+				typ += " explicit-presence"
 			}
 			*lines = append(*lines, fmt.Sprintf("field %s.%s=%d %s %s", md.FullName(), f.Name(), f.Number(), f.Cardinality(), typ))
 		}

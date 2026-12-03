@@ -109,6 +109,12 @@ service Provisioner {
   rpc GetPanelLogin(PanelLoginRequest) returns (PanelLoginResponse);
   rpc GetPanelUsage(PanelUsageRequest) returns (PanelUsageResponse);
 
+  // Customer-facing information and controls for the license bound to one service.
+  rpc GetServiceLicense(ServiceActionRequest) returns (LicenseDetails);
+  rpc GetServiceLicenseChecks(ServiceLicenseChecksRequest) returns (LicenseCheckPage);
+  rpc GetServiceLicenseUsage(ServiceLicenseUsageRequest) returns (ServiceLicenseUsageResponse);
+  rpc ResetServiceLicenseIPs(ServiceActionRequest) returns (ServiceActionResponse);
+
   // Game server capability (additive, gated by supports_game_server, which
   // implies supports_vm — state and power ride the VM RPCs). The remote
   // system is a game panel whose end-user surface the portal reproduces: an
@@ -275,6 +281,7 @@ message DescribeProvisionerResponse {
   bool supports_provider_backups = 28; // GetVMBackups / VMBackupAction
   bool supports_boot_modes = 29;       // GetVMBootMode / SetVMBootMode
   bool supports_iso_images = 30;       // VMISOAction (implies supports_boot_modes)
+  bool supports_license = 31;
 }
 
 // --- backup capability -------------------------------------------------------
@@ -721,6 +728,78 @@ message PanelUsageGauge {
   int64 used = 3;
   int64 limit = 4;                  // 0 = unlimited or unknown
   string unit = 5;                  // "bytes" (the only unit in use today)
+}
+
+message ServiceLicenseChecksRequest {
+  ServiceActionRequest service = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ServiceLicenseUsageRequest {
+  ServiceActionRequest service = 1;
+  int64 from_unix = 2;
+  int64 to_unix = 3;
+}
+
+message ServiceLicenseUsageResponse {
+  double peak_clients = 1;
+}
+
+message LicenseEntitlement {
+  bool active = 1;
+  optional string expires_at = 2;
+}
+
+message LicenseCheckHealth {
+  string state = 1;
+  optional int32 sampled_checks = 2;
+  optional int32 ip_restriction_failures = 3;
+  optional string last_ip_restriction_at = 4;
+}
+
+message LicenseDetails {
+  optional string id = 1;
+  string key = 2;
+  string product_id = 3;
+  optional string product_name = 4;
+  optional string product_group_id = 5;
+  string type = 6;
+  string status = 7;
+  string effective_status = 8;
+  optional string expires_at = 9;
+  optional string created_at = 10;
+  optional string updated_at = 11;
+  repeated string features = 12;
+  repeated string releases = 13;
+  repeated string allowed_ips = 14;
+  repeated string allowed_networks = 15;
+  bool ip_restrictions_disabled = 16;
+  optional bool effective_ip_restrictions_disabled = 17;
+  bool auto_allowed_ip = 18;
+  int32 auto_allowed_ip_limit = 19;
+  LicenseCheckHealth check_health = 20;
+  map<string, LicenseEntitlement> entitlements = 21;
+}
+
+message LicenseCheck {
+  optional string id = 1;
+  string created_at = 2;
+  string ip_address = 3;
+  optional string reported_ip = 4;
+  string user_agent = 5;
+  int32 status_code = 6;
+  optional bool valid = 7;
+  optional string reason = 8;
+  optional string version = 9;
+  optional string feature = 10;
+}
+
+message LicenseCheckPage {
+  repeated LicenseCheck logs = 1;
+  int32 page = 2;
+  int32 limit = 3;
+  optional int32 next_page = 4;
 }
 
 message PanelUsageResponse {

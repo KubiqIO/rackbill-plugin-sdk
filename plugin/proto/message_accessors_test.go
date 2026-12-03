@@ -75,7 +75,14 @@ func checkMessageAccessors(t *testing.T, mt protoreflect.MessageType) {
 			continue
 		}
 		getter, ok := goType.MethodByName("Get" + goField.Name)
-		if !ok || getter.Type.NumIn() != 1 || getter.Type.NumOut() != 1 || getter.Type.Out(0) != goField.Type {
+		// Optional scalar fields store presence in a pointer. Their getters
+		// return the scalar, just like the getters for implicit-presence fields.
+		valueType := goField.Type
+		optionalScalar := field.HasOptionalKeyword() && valueType.Kind() == reflect.Pointer && field.Kind() != protoreflect.MessageKind
+		if optionalScalar {
+			valueType = valueType.Elem()
+		}
+		if !ok || getter.Type.NumIn() != 1 || getter.Type.NumOut() != 1 || getter.Type.Out(0) != valueType {
 			t.Errorf("missing or incompatible Get%s for %s", goField.Name, field.FullName())
 			continue
 		}
@@ -86,6 +93,11 @@ func checkMessageAccessors(t *testing.T, mt protoreflect.MessageType) {
 
 		// Isolating one field also catches crossed boolean capability flags.
 		payloads := []*dynamicpb.Message{accessorPayload(t, field)}
+		if optionalScalar {
+			present := dynamicpb.NewMessage(mt.Descriptor())
+			present.Set(field, field.Default())
+			payloads = append(payloads, present)
+		}
 		if field.Kind() == protoreflect.MessageKind && !field.IsList() && !field.IsMap() {
 			present := dynamicpb.NewMessage(mt.Descriptor())
 			present.Mutable(field) // A present, empty child differs from an absent child.
@@ -104,7 +116,15 @@ func checkMessageAccessors(t *testing.T, mt protoreflect.MessageType) {
 			// message, so protobuf compares nested data, order and presence
 			// directly against the independent descriptor-built payload.
 			got := mt.New().Interface()
-			reflect.ValueOf(got).Elem().FieldByIndex(goField.Index).Set(get(reflect.ValueOf(in)))
+			target := reflect.ValueOf(got).Elem().FieldByIndex(goField.Index)
+			if optionalScalar {
+				if !in.ProtoReflect().Has(field) {
+					t.Errorf("%s lost field presence", field.FullName())
+				}
+				target.Set(reflect.New(valueType))
+				target = target.Elem()
+			}
+			target.Set(get(reflect.ValueOf(in)))
 			if !proto.Equal(got, want) {
 				t.Errorf("%s returned %v, want %v", getter.Name, got, want)
 			}

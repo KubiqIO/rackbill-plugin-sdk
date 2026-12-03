@@ -61,9 +61,29 @@ func LoggingTransport(base http.RoundTripper) http.RoundTripper {
 
 type loggingTransport struct{ base http.RoundTripper }
 
+func keyvaLicensePath(u *url.URL) bool {
+	if u == nil {
+		return false
+	}
+	_, suffix, found := strings.Cut(u.Path, "/api/v1/licenses")
+	return found && (suffix == "" || strings.HasPrefix(suffix, "/"))
+}
+
 func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if !Log.Enabled(req.Context(), slog.LevelDebug) {
 		return t.base.RoundTrip(req)
+	}
+	// Keyva puts the customer credential in the path and returns license
+	// keys, client IPs and user agents under ordinary JSON field names.
+	// Even a transport error or redirect may echo the full request URL.
+	if keyvaLicensePath(req.URL) {
+		resp, err := t.base.RoundTrip(req)
+		if err != nil {
+			Log.Debug("license provider HTTP request failed", "method", req.Method)
+		} else {
+			Log.Debug("license provider HTTP request", "method", req.Method, "status", resp.StatusCode)
+		}
+		return resp, err
 	}
 	x := &exchange{method: req.Method, url: redactURL(req.URL), reqHeader: req.Header.Clone(), start: time.Now()}
 	x.paymentBodies = paymentPath(req.URL)

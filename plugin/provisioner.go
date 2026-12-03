@@ -333,6 +333,8 @@ type ProvisionerInfo struct {
 	// mechanism or the reverse.
 	SupportsPanelLogin bool `json:"supports_panel_login"`
 	SupportsPanelUsage bool `json:"supports_panel_usage"`
+	// SupportsLicense enables live customer license details, checks, usage and individual IP resets.
+	SupportsLicense bool `json:"supports_license"`
 	// Renewal capability: the remote object carries its own paid-through date
 	// (a licence expiry, a seat term) that must move when the customer pays
 	// for another period. Gates RenewService; provisioners without it are
@@ -800,7 +802,8 @@ func (s *provisionerGRPCServer) DescribeProvisioner(ctx context.Context, _ *prot
 		SupportsBackup: info.SupportsBackup, SupportsRestoreBackup: info.SupportsRestoreBackup,
 		SupportsCapacity: info.SupportsCapacity, RequiresDomain: info.RequiresDomain,
 		SupportsPanelLogin: info.SupportsPanelLogin, SupportsPanelUsage: info.SupportsPanelUsage,
-		SupportsRenew: info.SupportsRenew, SupportsGameServer: info.SupportsGameServer,
+		SupportsLicense: info.SupportsLicense,
+		SupportsRenew:   info.SupportsRenew, SupportsGameServer: info.SupportsGameServer,
 		NodeDescription: info.NodeDescription, SupportsPasswordReset: info.SupportsPasswordReset,
 		SupportsReinstall: info.SupportsReinstall, ReinstallKey: info.ReinstallKey,
 		MetricsWindowSeconds: int32(info.MetricsWindowSeconds),
@@ -1237,7 +1240,8 @@ func (c *provisionerGRPCClient) Describe(ctx context.Context) (ProvisionerInfo, 
 		SupportsBackup: resp.SupportsBackup, SupportsRestoreBackup: resp.SupportsRestoreBackup,
 		SupportsCapacity: resp.SupportsCapacity, RequiresDomain: resp.RequiresDomain,
 		SupportsPanelLogin: resp.SupportsPanelLogin, SupportsPanelUsage: resp.SupportsPanelUsage,
-		SupportsRenew: resp.SupportsRenew, SupportsGameServer: resp.SupportsGameServer,
+		SupportsLicense: resp.SupportsLicense,
+		SupportsRenew:   resp.SupportsRenew, SupportsGameServer: resp.SupportsGameServer,
 		NodeDescription: resp.NodeDescription, SupportsPasswordReset: resp.SupportsPasswordReset,
 		SupportsReinstall: resp.SupportsReinstall, ReinstallKey: resp.ReinstallKey,
 		MetricsWindowSeconds: int(resp.MetricsWindowSeconds),

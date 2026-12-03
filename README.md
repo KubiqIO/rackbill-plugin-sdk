@@ -201,6 +201,26 @@ implementations must advertise the flag and prefer `rate_units` when nonzero,
 falling back to legacy integer `rate_bps` for old agents. Whole basis-point
 rates retain the legacy field for compatibility.
 
+## Customer software licenses
+
+A software license provisioner can set `SupportsLicense` in `Describe` and
+implement `sdk.LicenseManager` (contract 17). The agent supplies a
+`ServiceActionInput` containing the tenant, service, stored external reference
+and resolved provider configuration on each call.
+
+- `ServiceLicense` returns the customer-visible license, including stored and
+  effective status, dates, product, entitlements, IP policy and check health.
+- `ServiceLicenseChecks` returns a page of recent checks with the next page
+  number when more history is available. Preserve a missing verdict as nil.
+- `ServiceLicenseUsage` returns peak clients for the supplied half-open UTC
+  window. The service panel lets the reader select a calendar month.
+- `ResetLicenseIPs` clears the individual allowed addresses. Return
+  `ProvisionSucceeded` after the provider confirms the reset.
+
+The agent checks account permissions and service scope before dispatch. Keep
+provider credentials and staff metadata inside the plugin. Use authenticated
+reads that avoid registering an IP or generating a validation event.
+
 ## Serving several kinds from one binary
 
 Integrations come in sets — a provisioner and the usage source that meters
