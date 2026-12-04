@@ -27,7 +27,7 @@ import (
 // older agent could still run and present a plugin using the change — re-pin
 // the fingerprint if so, bump ContractVersion (and add a Contracts row)
 // first if not. The failure message prints the new value.
-const pinnedContractSurface = "2e564b512e47fe07b61262e9edde1ae6d9c45c66019ff8214f8406e838d633c9"
+const pinnedContractSurface = "652c958d0fe8e15629e03bfa434e2295a2fa64970b82e4840727688ad298b3bf"
 
 const protoPackage = "rackbill.plugin.v1"
 

@@ -356,14 +356,15 @@ type DescribeProvisionerResponse struct {
 	SupportsGroups     bool   `protobuf:"varint,25,opt,name=supports_groups,json=supportsGroups,proto3" json:"supports_groups,omitempty"`               // GetVMGroups / SetVMGroup (implies supports_vm)
 	// Provision and ReinstallVM read ssh_keys: the agent offers the customer's
 	// saved keys at checkout and on reinstall.
-	SupportsSshKeys         bool `protobuf:"varint,26,opt,name=supports_ssh_keys,json=supportsSshKeys,proto3" json:"supports_ssh_keys,omitempty"`
-	SupportsPrivateNetworks bool `protobuf:"varint,27,opt,name=supports_private_networks,json=supportsPrivateNetworks,proto3" json:"supports_private_networks,omitempty"` // GetVMPrivateNetworks / VMPrivateNetworkAction
-	SupportsProviderBackups bool `protobuf:"varint,28,opt,name=supports_provider_backups,json=supportsProviderBackups,proto3" json:"supports_provider_backups,omitempty"` // GetVMBackups / VMBackupAction
-	SupportsBootModes       bool `protobuf:"varint,29,opt,name=supports_boot_modes,json=supportsBootModes,proto3" json:"supports_boot_modes,omitempty"`                   // GetVMBootMode / SetVMBootMode
-	SupportsIsoImages       bool `protobuf:"varint,30,opt,name=supports_iso_images,json=supportsIsoImages,proto3" json:"supports_iso_images,omitempty"`                   // VMISOAction (implies supports_boot_modes)
-	SupportsLicense         bool `protobuf:"varint,31,opt,name=supports_license,json=supportsLicense,proto3" json:"supports_license,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	SupportsSshKeys           bool `protobuf:"varint,26,opt,name=supports_ssh_keys,json=supportsSshKeys,proto3" json:"supports_ssh_keys,omitempty"`
+	SupportsPrivateNetworks   bool `protobuf:"varint,27,opt,name=supports_private_networks,json=supportsPrivateNetworks,proto3" json:"supports_private_networks,omitempty"` // GetVMPrivateNetworks / VMPrivateNetworkAction
+	SupportsProviderBackups   bool `protobuf:"varint,28,opt,name=supports_provider_backups,json=supportsProviderBackups,proto3" json:"supports_provider_backups,omitempty"` // GetVMBackups / VMBackupAction
+	SupportsBootModes         bool `protobuf:"varint,29,opt,name=supports_boot_modes,json=supportsBootModes,proto3" json:"supports_boot_modes,omitempty"`                   // GetVMBootMode / SetVMBootMode
+	SupportsIsoImages         bool `protobuf:"varint,30,opt,name=supports_iso_images,json=supportsIsoImages,proto3" json:"supports_iso_images,omitempty"`                   // VMISOAction (implies supports_boot_modes)
+	SupportsLicense           bool `protobuf:"varint,31,opt,name=supports_license,json=supportsLicense,proto3" json:"supports_license,omitempty"`
+	SupportsLicenseAllowlists bool `protobuf:"varint,32,opt,name=supports_license_allowlists,json=supportsLicenseAllowlists,proto3" json:"supports_license_allowlists,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *DescribeProvisionerResponse) Reset() {
@@ -609,6 +610,13 @@ func (x *DescribeProvisionerResponse) GetSupportsIsoImages() bool {
 func (x *DescribeProvisionerResponse) GetSupportsLicense() bool {
 	if x != nil {
 		return x.SupportsLicense
+	}
+	return false
+}
+
+func (x *DescribeProvisionerResponse) GetSupportsLicenseAllowlists() bool {
+	if x != nil {
+		return x.SupportsLicenseAllowlists
 	}
 	return false
 }
@@ -8281,6 +8289,74 @@ func (x *GameActivityResponse) GetTotalPages() int32 {
 	return 0
 }
 
+type ServiceLicenseAllowlistRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *ServiceActionRequest  `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	List          string                 `protobuf:"bytes,2,opt,name=list,proto3" json:"list,omitempty"`
+	Previous      *string                `protobuf:"bytes,3,opt,name=previous,proto3,oneof" json:"previous,omitempty"`
+	Value         *string                `protobuf:"bytes,4,opt,name=value,proto3,oneof" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceLicenseAllowlistRequest) Reset() {
+	*x = ServiceLicenseAllowlistRequest{}
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[110]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceLicenseAllowlistRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceLicenseAllowlistRequest) ProtoMessage() {}
+
+func (x *ServiceLicenseAllowlistRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_provisioner_proto_msgTypes[110]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceLicenseAllowlistRequest.ProtoReflect.Descriptor instead.
+func (*ServiceLicenseAllowlistRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_provisioner_proto_rawDescGZIP(), []int{110}
+}
+
+func (x *ServiceLicenseAllowlistRequest) GetService() *ServiceActionRequest {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *ServiceLicenseAllowlistRequest) GetList() string {
+	if x != nil {
+		return x.List
+	}
+	return ""
+}
+
+func (x *ServiceLicenseAllowlistRequest) GetPrevious() string {
+	if x != nil && x.Previous != nil {
+		return *x.Previous
+	}
+	return ""
+}
+
+func (x *ServiceLicenseAllowlistRequest) GetValue() string {
+	if x != nil && x.Value != nil {
+		return *x.Value
+	}
+	return ""
+}
+
 var File_plugin_proto_provisioner_proto protoreflect.FileDescriptor
 
 const file_plugin_proto_provisioner_proto_rawDesc = "" +
@@ -8310,7 +8386,7 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\ahas_max\x18\x11 \x01(\bR\x06hasMax\x12\x10\n" +
 	"\x03max\x18\x12 \x01(\x03R\x03max\x12\x12\n" +
 	"\x04help\x18\x13 \x01(\tR\x04help\x12\x1c\n" +
-	"\tsensitive\x18\x14 \x01(\bR\tsensitive\"\x8b\v\n" +
+	"\tsensitive\x18\x14 \x01(\bR\tsensitive\"\xcb\v\n" +
 	"\x1bDescribeProvisionerResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x18\n" +
@@ -8344,7 +8420,8 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\x19supports_provider_backups\x18\x1c \x01(\bR\x17supportsProviderBackups\x12.\n" +
 	"\x13supports_boot_modes\x18\x1d \x01(\bR\x11supportsBootModes\x12.\n" +
 	"\x13supports_iso_images\x18\x1e \x01(\bR\x11supportsIsoImages\x12)\n" +
-	"\x10supports_license\x18\x1f \x01(\bR\x0fsupportsLicense\"\xd0\x01\n" +
+	"\x10supports_license\x18\x1f \x01(\bR\x0fsupportsLicense\x12>\n" +
+	"\x1bsupports_license_allowlists\x18  \x01(\bR\x19supportsLicenseAllowlists\"\xd0\x01\n" +
 	"\fBackupTarget\x12\x1d\n" +
 	"\n" +
 	"target_ref\x18\x01 \x01(\tR\ttargetRef\x12\x1c\n" +
@@ -9087,7 +9164,14 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\aentries\x18\x01 \x03(\v2 .rackbill.plugin.v1.GameActivityR\aentries\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1f\n" +
 	"\vtotal_pages\x18\x03 \x01(\x05R\n" +
-	"totalPages2\x94,\n" +
+	"totalPages\"\xcb\x01\n" +
+	"\x1eServiceLicenseAllowlistRequest\x12B\n" +
+	"\aservice\x18\x01 \x01(\v2(.rackbill.plugin.v1.ServiceActionRequestR\aservice\x12\x12\n" +
+	"\x04list\x18\x02 \x01(\tR\x04list\x12\x1f\n" +
+	"\bprevious\x18\x03 \x01(\tH\x00R\bprevious\x88\x01\x01\x12\x19\n" +
+	"\x05value\x18\x04 \x01(\tH\x01R\x05value\x88\x01\x01B\v\n" +
+	"\t_previousB\b\n" +
+	"\x06_value2\x92-\n" +
 	"\vProvisioner\x12v\n" +
 	"\x13DescribeProvisioner\x12..rackbill.plugin.v1.DescribeProvisionerRequest\x1a/.rackbill.plugin.v1.DescribeProvisionerResponse\x12X\n" +
 	"\tProvision\x12$.rackbill.plugin.v1.ProvisionRequest\x1a%.rackbill.plugin.v1.ProvisionResponse\x12e\n" +
@@ -9147,7 +9231,8 @@ const file_plugin_proto_provisioner_proto_rawDesc = "" +
 	"\x0eGetGameStartup\x12%.rackbill.plugin.v1.GameServerRequest\x1a'.rackbill.plugin.v1.GameStartupResponse\x12j\n" +
 	"\x0fSetGameVariable\x12*.rackbill.plugin.v1.GameVariableSetRequest\x1a+.rackbill.plugin.v1.GameVariableSetResponse\x12Z\n" +
 	"\x12UpdateGameSettings\x12'.rackbill.plugin.v1.GameSettingsRequest\x1a\x1b.rackbill.plugin.v1.GameAck\x12e\n" +
-	"\x10ListGameActivity\x12'.rackbill.plugin.v1.GameActivityRequest\x1a(.rackbill.plugin.v1.GameActivityResponseB%Z#rackbill.com/sdk/plugin/proto;protob\x06proto3"
+	"\x10ListGameActivity\x12'.rackbill.plugin.v1.GameActivityRequest\x1a(.rackbill.plugin.v1.GameActivityResponse\x12|\n" +
+	"\x1bEditServiceLicenseAllowlist\x122.rackbill.plugin.v1.ServiceLicenseAllowlistRequest\x1a).rackbill.plugin.v1.ServiceActionResponseB%Z#rackbill.com/sdk/plugin/proto;protob\x06proto3"
 
 var (
 	file_plugin_proto_provisioner_proto_rawDescOnce sync.Once
@@ -9161,164 +9246,165 @@ func file_plugin_proto_provisioner_proto_rawDescGZIP() []byte {
 	return file_plugin_proto_provisioner_proto_rawDescData
 }
 
-var file_plugin_proto_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 137)
+var file_plugin_proto_provisioner_proto_msgTypes = make([]protoimpl.MessageInfo, 138)
 var file_plugin_proto_provisioner_proto_goTypes = []any{
-	(*DescribeProvisionerRequest)(nil),   // 0: rackbill.plugin.v1.DescribeProvisionerRequest
-	(*ConfigField)(nil),                  // 1: rackbill.plugin.v1.ConfigField
-	(*DescribeProvisionerResponse)(nil),  // 2: rackbill.plugin.v1.DescribeProvisionerResponse
-	(*BackupTarget)(nil),                 // 3: rackbill.plugin.v1.BackupTarget
-	(*BackupOperationResponse)(nil),      // 4: rackbill.plugin.v1.BackupOperationResponse
-	(*BackupServiceRequest)(nil),         // 5: rackbill.plugin.v1.BackupServiceRequest
-	(*RestoreServiceRequest)(nil),        // 6: rackbill.plugin.v1.RestoreServiceRequest
-	(*BackupJobRequest)(nil),             // 7: rackbill.plugin.v1.BackupJobRequest
-	(*ProvisionRequest)(nil),             // 8: rackbill.plugin.v1.ProvisionRequest
-	(*SSHKey)(nil),                       // 9: rackbill.plugin.v1.SSHKey
-	(*ProvisionResponse)(nil),            // 10: rackbill.plugin.v1.ProvisionResponse
-	(*ServiceActionRequest)(nil),         // 11: rackbill.plugin.v1.ServiceActionRequest
-	(*ServiceActionResponse)(nil),        // 12: rackbill.plugin.v1.ServiceActionResponse
-	(*RenewServiceRequest)(nil),          // 13: rackbill.plugin.v1.RenewServiceRequest
-	(*VMRequest)(nil),                    // 14: rackbill.plugin.v1.VMRequest
-	(*VMEmpty)(nil),                      // 15: rackbill.plugin.v1.VMEmpty
-	(*VMHostnameRequest)(nil),            // 16: rackbill.plugin.v1.VMHostnameRequest
-	(*VMAddress)(nil),                    // 17: rackbill.plugin.v1.VMAddress
-	(*VMNetworkResponse)(nil),            // 18: rackbill.plugin.v1.VMNetworkResponse
-	(*VMReverseDNSRequest)(nil),          // 19: rackbill.plugin.v1.VMReverseDNSRequest
-	(*VMGroup)(nil),                      // 20: rackbill.plugin.v1.VMGroup
-	(*VMGroupsResponse)(nil),             // 21: rackbill.plugin.v1.VMGroupsResponse
-	(*VMGroupRequest)(nil),               // 22: rackbill.plugin.v1.VMGroupRequest
-	(*VMPrivateNetwork)(nil),             // 23: rackbill.plugin.v1.VMPrivateNetwork
-	(*VMPrivateNetworksResponse)(nil),    // 24: rackbill.plugin.v1.VMPrivateNetworksResponse
-	(*VMPrivateNetworkRequest)(nil),      // 25: rackbill.plugin.v1.VMPrivateNetworkRequest
-	(*VMBackup)(nil),                     // 26: rackbill.plugin.v1.VMBackup
-	(*VMBackupsResponse)(nil),            // 27: rackbill.plugin.v1.VMBackupsResponse
-	(*VMBackupActionRequest)(nil),        // 28: rackbill.plugin.v1.VMBackupActionRequest
-	(*VMISOImage)(nil),                   // 29: rackbill.plugin.v1.VMISOImage
-	(*VMBootModeResponse)(nil),           // 30: rackbill.plugin.v1.VMBootModeResponse
-	(*VMBootModeRequest)(nil),            // 31: rackbill.plugin.v1.VMBootModeRequest
-	(*VMISOActionRequest)(nil),           // 32: rackbill.plugin.v1.VMISOActionRequest
-	(*VMPasswordResponse)(nil),           // 33: rackbill.plugin.v1.VMPasswordResponse
-	(*VMStateResponse)(nil),              // 34: rackbill.plugin.v1.VMStateResponse
-	(*VMPowerRequest)(nil),               // 35: rackbill.plugin.v1.VMPowerRequest
-	(*VMMetricsRequest)(nil),             // 36: rackbill.plugin.v1.VMMetricsRequest
-	(*VMMetricSample)(nil),               // 37: rackbill.plugin.v1.VMMetricSample
-	(*VMMetricsResponse)(nil),            // 38: rackbill.plugin.v1.VMMetricsResponse
-	(*NodeCapacityRequest)(nil),          // 39: rackbill.plugin.v1.NodeCapacityRequest
-	(*NodeCapacityResponse)(nil),         // 40: rackbill.plugin.v1.NodeCapacityResponse
-	(*NodeUsage)(nil),                    // 41: rackbill.plugin.v1.NodeUsage
-	(*ListConfigOptionsRequest)(nil),     // 42: rackbill.plugin.v1.ListConfigOptionsRequest
-	(*ConfigFieldOption)(nil),            // 43: rackbill.plugin.v1.ConfigFieldOption
-	(*ListConfigOptionsResponse)(nil),    // 44: rackbill.plugin.v1.ListConfigOptionsResponse
-	(*PanelLoginRequest)(nil),            // 45: rackbill.plugin.v1.PanelLoginRequest
-	(*PanelLoginResponse)(nil),           // 46: rackbill.plugin.v1.PanelLoginResponse
-	(*PanelUsageRequest)(nil),            // 47: rackbill.plugin.v1.PanelUsageRequest
-	(*PanelUsageGauge)(nil),              // 48: rackbill.plugin.v1.PanelUsageGauge
-	(*ServiceLicenseChecksRequest)(nil),  // 49: rackbill.plugin.v1.ServiceLicenseChecksRequest
-	(*ServiceLicenseUsageRequest)(nil),   // 50: rackbill.plugin.v1.ServiceLicenseUsageRequest
-	(*ServiceLicenseUsageResponse)(nil),  // 51: rackbill.plugin.v1.ServiceLicenseUsageResponse
-	(*LicenseEntitlement)(nil),           // 52: rackbill.plugin.v1.LicenseEntitlement
-	(*LicenseCheckHealth)(nil),           // 53: rackbill.plugin.v1.LicenseCheckHealth
-	(*LicenseDetails)(nil),               // 54: rackbill.plugin.v1.LicenseDetails
-	(*LicenseCheck)(nil),                 // 55: rackbill.plugin.v1.LicenseCheck
-	(*LicenseCheckPage)(nil),             // 56: rackbill.plugin.v1.LicenseCheckPage
-	(*PanelUsageResponse)(nil),           // 57: rackbill.plugin.v1.PanelUsageResponse
-	(*VMConsoleResponse)(nil),            // 58: rackbill.plugin.v1.VMConsoleResponse
-	(*GameRef)(nil),                      // 59: rackbill.plugin.v1.GameRef
-	(*GameServerRequest)(nil),            // 60: rackbill.plugin.v1.GameServerRequest
-	(*GameAck)(nil),                      // 61: rackbill.plugin.v1.GameAck
-	(*GameLimits)(nil),                   // 62: rackbill.plugin.v1.GameLimits
-	(*GameFeatureLimits)(nil),            // 63: rackbill.plugin.v1.GameFeatureLimits
-	(*GameServerResponse)(nil),           // 64: rackbill.plugin.v1.GameServerResponse
-	(*GameConsoleResponse)(nil),          // 65: rackbill.plugin.v1.GameConsoleResponse
-	(*GameCommandRequest)(nil),           // 66: rackbill.plugin.v1.GameCommandRequest
-	(*GameFile)(nil),                     // 67: rackbill.plugin.v1.GameFile
-	(*GameFilesRequest)(nil),             // 68: rackbill.plugin.v1.GameFilesRequest
-	(*GameFilesResponse)(nil),            // 69: rackbill.plugin.v1.GameFilesResponse
-	(*GameFileReadRequest)(nil),          // 70: rackbill.plugin.v1.GameFileReadRequest
-	(*GameFileReadResponse)(nil),         // 71: rackbill.plugin.v1.GameFileReadResponse
-	(*GameFileWriteRequest)(nil),         // 72: rackbill.plugin.v1.GameFileWriteRequest
-	(*GameRename)(nil),                   // 73: rackbill.plugin.v1.GameRename
-	(*GameFileActionRequest)(nil),        // 74: rackbill.plugin.v1.GameFileActionRequest
-	(*GameFileActionResponse)(nil),       // 75: rackbill.plugin.v1.GameFileActionResponse
-	(*GameBackup)(nil),                   // 76: rackbill.plugin.v1.GameBackup
-	(*GameBackupsResponse)(nil),          // 77: rackbill.plugin.v1.GameBackupsResponse
-	(*GameBackupActionRequest)(nil),      // 78: rackbill.plugin.v1.GameBackupActionRequest
-	(*GameBackupActionResponse)(nil),     // 79: rackbill.plugin.v1.GameBackupActionResponse
-	(*GameDatabase)(nil),                 // 80: rackbill.plugin.v1.GameDatabase
-	(*GameDatabasesResponse)(nil),        // 81: rackbill.plugin.v1.GameDatabasesResponse
-	(*GameDatabaseActionRequest)(nil),    // 82: rackbill.plugin.v1.GameDatabaseActionRequest
-	(*GameDatabaseActionResponse)(nil),   // 83: rackbill.plugin.v1.GameDatabaseActionResponse
-	(*GameCron)(nil),                     // 84: rackbill.plugin.v1.GameCron
-	(*GameTask)(nil),                     // 85: rackbill.plugin.v1.GameTask
-	(*GameSchedule)(nil),                 // 86: rackbill.plugin.v1.GameSchedule
-	(*GameSchedulesResponse)(nil),        // 87: rackbill.plugin.v1.GameSchedulesResponse
-	(*GameScheduleActionRequest)(nil),    // 88: rackbill.plugin.v1.GameScheduleActionRequest
-	(*GameScheduleActionResponse)(nil),   // 89: rackbill.plugin.v1.GameScheduleActionResponse
-	(*GameTaskActionRequest)(nil),        // 90: rackbill.plugin.v1.GameTaskActionRequest
-	(*GameTaskActionResponse)(nil),       // 91: rackbill.plugin.v1.GameTaskActionResponse
-	(*GameAllocation)(nil),               // 92: rackbill.plugin.v1.GameAllocation
-	(*GameAllocationsResponse)(nil),      // 93: rackbill.plugin.v1.GameAllocationsResponse
-	(*GameAllocationActionRequest)(nil),  // 94: rackbill.plugin.v1.GameAllocationActionRequest
-	(*GameAllocationActionResponse)(nil), // 95: rackbill.plugin.v1.GameAllocationActionResponse
-	(*GameUser)(nil),                     // 96: rackbill.plugin.v1.GameUser
-	(*GamePermission)(nil),               // 97: rackbill.plugin.v1.GamePermission
-	(*GamePermissionGroup)(nil),          // 98: rackbill.plugin.v1.GamePermissionGroup
-	(*GameUsersResponse)(nil),            // 99: rackbill.plugin.v1.GameUsersResponse
-	(*GameUserActionRequest)(nil),        // 100: rackbill.plugin.v1.GameUserActionRequest
-	(*GameUserActionResponse)(nil),       // 101: rackbill.plugin.v1.GameUserActionResponse
-	(*GameVariable)(nil),                 // 102: rackbill.plugin.v1.GameVariable
-	(*GameStartupResponse)(nil),          // 103: rackbill.plugin.v1.GameStartupResponse
-	(*GameVariableSetRequest)(nil),       // 104: rackbill.plugin.v1.GameVariableSetRequest
-	(*GameVariableSetResponse)(nil),      // 105: rackbill.plugin.v1.GameVariableSetResponse
-	(*GameSettingsRequest)(nil),          // 106: rackbill.plugin.v1.GameSettingsRequest
-	(*GameActivity)(nil),                 // 107: rackbill.plugin.v1.GameActivity
-	(*GameActivityRequest)(nil),          // 108: rackbill.plugin.v1.GameActivityRequest
-	(*GameActivityResponse)(nil),         // 109: rackbill.plugin.v1.GameActivityResponse
-	nil,                                  // 110: rackbill.plugin.v1.BackupTarget.OptionsEntry
-	nil,                                  // 111: rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
-	nil,                                  // 112: rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
-	nil,                                  // 113: rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
-	nil,                                  // 114: rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
-	nil,                                  // 115: rackbill.plugin.v1.BackupJobRequest.ConfigEntry
-	nil,                                  // 116: rackbill.plugin.v1.ProvisionRequest.ConfigEntry
-	nil,                                  // 117: rackbill.plugin.v1.ProvisionResponse.DetailsEntry
-	nil,                                  // 118: rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
-	nil,                                  // 119: rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
-	nil,                                  // 120: rackbill.plugin.v1.VMRequest.ConfigEntry
-	nil,                                  // 121: rackbill.plugin.v1.VMStateResponse.DetailsEntry
-	nil,                                  // 122: rackbill.plugin.v1.VMPowerRequest.ConfigEntry
-	nil,                                  // 123: rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
-	nil,                                  // 124: rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
-	nil,                                  // 125: rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
-	nil,                                  // 126: rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
-	nil,                                  // 127: rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
-	nil,                                  // 128: rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
-	nil,                                  // 129: rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
-	nil,                                  // 130: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
-	nil,                                  // 131: rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
-	nil,                                  // 132: rackbill.plugin.v1.GameRef.ConfigEntry
-	nil,                                  // 133: rackbill.plugin.v1.GameServerResponse.DetailsEntry
-	nil,                                  // 134: rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
-	nil,                                  // 135: rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
-	nil,                                  // 136: rackbill.plugin.v1.GameActivity.PropertiesEntry
+	(*DescribeProvisionerRequest)(nil),     // 0: rackbill.plugin.v1.DescribeProvisionerRequest
+	(*ConfigField)(nil),                    // 1: rackbill.plugin.v1.ConfigField
+	(*DescribeProvisionerResponse)(nil),    // 2: rackbill.plugin.v1.DescribeProvisionerResponse
+	(*BackupTarget)(nil),                   // 3: rackbill.plugin.v1.BackupTarget
+	(*BackupOperationResponse)(nil),        // 4: rackbill.plugin.v1.BackupOperationResponse
+	(*BackupServiceRequest)(nil),           // 5: rackbill.plugin.v1.BackupServiceRequest
+	(*RestoreServiceRequest)(nil),          // 6: rackbill.plugin.v1.RestoreServiceRequest
+	(*BackupJobRequest)(nil),               // 7: rackbill.plugin.v1.BackupJobRequest
+	(*ProvisionRequest)(nil),               // 8: rackbill.plugin.v1.ProvisionRequest
+	(*SSHKey)(nil),                         // 9: rackbill.plugin.v1.SSHKey
+	(*ProvisionResponse)(nil),              // 10: rackbill.plugin.v1.ProvisionResponse
+	(*ServiceActionRequest)(nil),           // 11: rackbill.plugin.v1.ServiceActionRequest
+	(*ServiceActionResponse)(nil),          // 12: rackbill.plugin.v1.ServiceActionResponse
+	(*RenewServiceRequest)(nil),            // 13: rackbill.plugin.v1.RenewServiceRequest
+	(*VMRequest)(nil),                      // 14: rackbill.plugin.v1.VMRequest
+	(*VMEmpty)(nil),                        // 15: rackbill.plugin.v1.VMEmpty
+	(*VMHostnameRequest)(nil),              // 16: rackbill.plugin.v1.VMHostnameRequest
+	(*VMAddress)(nil),                      // 17: rackbill.plugin.v1.VMAddress
+	(*VMNetworkResponse)(nil),              // 18: rackbill.plugin.v1.VMNetworkResponse
+	(*VMReverseDNSRequest)(nil),            // 19: rackbill.plugin.v1.VMReverseDNSRequest
+	(*VMGroup)(nil),                        // 20: rackbill.plugin.v1.VMGroup
+	(*VMGroupsResponse)(nil),               // 21: rackbill.plugin.v1.VMGroupsResponse
+	(*VMGroupRequest)(nil),                 // 22: rackbill.plugin.v1.VMGroupRequest
+	(*VMPrivateNetwork)(nil),               // 23: rackbill.plugin.v1.VMPrivateNetwork
+	(*VMPrivateNetworksResponse)(nil),      // 24: rackbill.plugin.v1.VMPrivateNetworksResponse
+	(*VMPrivateNetworkRequest)(nil),        // 25: rackbill.plugin.v1.VMPrivateNetworkRequest
+	(*VMBackup)(nil),                       // 26: rackbill.plugin.v1.VMBackup
+	(*VMBackupsResponse)(nil),              // 27: rackbill.plugin.v1.VMBackupsResponse
+	(*VMBackupActionRequest)(nil),          // 28: rackbill.plugin.v1.VMBackupActionRequest
+	(*VMISOImage)(nil),                     // 29: rackbill.plugin.v1.VMISOImage
+	(*VMBootModeResponse)(nil),             // 30: rackbill.plugin.v1.VMBootModeResponse
+	(*VMBootModeRequest)(nil),              // 31: rackbill.plugin.v1.VMBootModeRequest
+	(*VMISOActionRequest)(nil),             // 32: rackbill.plugin.v1.VMISOActionRequest
+	(*VMPasswordResponse)(nil),             // 33: rackbill.plugin.v1.VMPasswordResponse
+	(*VMStateResponse)(nil),                // 34: rackbill.plugin.v1.VMStateResponse
+	(*VMPowerRequest)(nil),                 // 35: rackbill.plugin.v1.VMPowerRequest
+	(*VMMetricsRequest)(nil),               // 36: rackbill.plugin.v1.VMMetricsRequest
+	(*VMMetricSample)(nil),                 // 37: rackbill.plugin.v1.VMMetricSample
+	(*VMMetricsResponse)(nil),              // 38: rackbill.plugin.v1.VMMetricsResponse
+	(*NodeCapacityRequest)(nil),            // 39: rackbill.plugin.v1.NodeCapacityRequest
+	(*NodeCapacityResponse)(nil),           // 40: rackbill.plugin.v1.NodeCapacityResponse
+	(*NodeUsage)(nil),                      // 41: rackbill.plugin.v1.NodeUsage
+	(*ListConfigOptionsRequest)(nil),       // 42: rackbill.plugin.v1.ListConfigOptionsRequest
+	(*ConfigFieldOption)(nil),              // 43: rackbill.plugin.v1.ConfigFieldOption
+	(*ListConfigOptionsResponse)(nil),      // 44: rackbill.plugin.v1.ListConfigOptionsResponse
+	(*PanelLoginRequest)(nil),              // 45: rackbill.plugin.v1.PanelLoginRequest
+	(*PanelLoginResponse)(nil),             // 46: rackbill.plugin.v1.PanelLoginResponse
+	(*PanelUsageRequest)(nil),              // 47: rackbill.plugin.v1.PanelUsageRequest
+	(*PanelUsageGauge)(nil),                // 48: rackbill.plugin.v1.PanelUsageGauge
+	(*ServiceLicenseChecksRequest)(nil),    // 49: rackbill.plugin.v1.ServiceLicenseChecksRequest
+	(*ServiceLicenseUsageRequest)(nil),     // 50: rackbill.plugin.v1.ServiceLicenseUsageRequest
+	(*ServiceLicenseUsageResponse)(nil),    // 51: rackbill.plugin.v1.ServiceLicenseUsageResponse
+	(*LicenseEntitlement)(nil),             // 52: rackbill.plugin.v1.LicenseEntitlement
+	(*LicenseCheckHealth)(nil),             // 53: rackbill.plugin.v1.LicenseCheckHealth
+	(*LicenseDetails)(nil),                 // 54: rackbill.plugin.v1.LicenseDetails
+	(*LicenseCheck)(nil),                   // 55: rackbill.plugin.v1.LicenseCheck
+	(*LicenseCheckPage)(nil),               // 56: rackbill.plugin.v1.LicenseCheckPage
+	(*PanelUsageResponse)(nil),             // 57: rackbill.plugin.v1.PanelUsageResponse
+	(*VMConsoleResponse)(nil),              // 58: rackbill.plugin.v1.VMConsoleResponse
+	(*GameRef)(nil),                        // 59: rackbill.plugin.v1.GameRef
+	(*GameServerRequest)(nil),              // 60: rackbill.plugin.v1.GameServerRequest
+	(*GameAck)(nil),                        // 61: rackbill.plugin.v1.GameAck
+	(*GameLimits)(nil),                     // 62: rackbill.plugin.v1.GameLimits
+	(*GameFeatureLimits)(nil),              // 63: rackbill.plugin.v1.GameFeatureLimits
+	(*GameServerResponse)(nil),             // 64: rackbill.plugin.v1.GameServerResponse
+	(*GameConsoleResponse)(nil),            // 65: rackbill.plugin.v1.GameConsoleResponse
+	(*GameCommandRequest)(nil),             // 66: rackbill.plugin.v1.GameCommandRequest
+	(*GameFile)(nil),                       // 67: rackbill.plugin.v1.GameFile
+	(*GameFilesRequest)(nil),               // 68: rackbill.plugin.v1.GameFilesRequest
+	(*GameFilesResponse)(nil),              // 69: rackbill.plugin.v1.GameFilesResponse
+	(*GameFileReadRequest)(nil),            // 70: rackbill.plugin.v1.GameFileReadRequest
+	(*GameFileReadResponse)(nil),           // 71: rackbill.plugin.v1.GameFileReadResponse
+	(*GameFileWriteRequest)(nil),           // 72: rackbill.plugin.v1.GameFileWriteRequest
+	(*GameRename)(nil),                     // 73: rackbill.plugin.v1.GameRename
+	(*GameFileActionRequest)(nil),          // 74: rackbill.plugin.v1.GameFileActionRequest
+	(*GameFileActionResponse)(nil),         // 75: rackbill.plugin.v1.GameFileActionResponse
+	(*GameBackup)(nil),                     // 76: rackbill.plugin.v1.GameBackup
+	(*GameBackupsResponse)(nil),            // 77: rackbill.plugin.v1.GameBackupsResponse
+	(*GameBackupActionRequest)(nil),        // 78: rackbill.plugin.v1.GameBackupActionRequest
+	(*GameBackupActionResponse)(nil),       // 79: rackbill.plugin.v1.GameBackupActionResponse
+	(*GameDatabase)(nil),                   // 80: rackbill.plugin.v1.GameDatabase
+	(*GameDatabasesResponse)(nil),          // 81: rackbill.plugin.v1.GameDatabasesResponse
+	(*GameDatabaseActionRequest)(nil),      // 82: rackbill.plugin.v1.GameDatabaseActionRequest
+	(*GameDatabaseActionResponse)(nil),     // 83: rackbill.plugin.v1.GameDatabaseActionResponse
+	(*GameCron)(nil),                       // 84: rackbill.plugin.v1.GameCron
+	(*GameTask)(nil),                       // 85: rackbill.plugin.v1.GameTask
+	(*GameSchedule)(nil),                   // 86: rackbill.plugin.v1.GameSchedule
+	(*GameSchedulesResponse)(nil),          // 87: rackbill.plugin.v1.GameSchedulesResponse
+	(*GameScheduleActionRequest)(nil),      // 88: rackbill.plugin.v1.GameScheduleActionRequest
+	(*GameScheduleActionResponse)(nil),     // 89: rackbill.plugin.v1.GameScheduleActionResponse
+	(*GameTaskActionRequest)(nil),          // 90: rackbill.plugin.v1.GameTaskActionRequest
+	(*GameTaskActionResponse)(nil),         // 91: rackbill.plugin.v1.GameTaskActionResponse
+	(*GameAllocation)(nil),                 // 92: rackbill.plugin.v1.GameAllocation
+	(*GameAllocationsResponse)(nil),        // 93: rackbill.plugin.v1.GameAllocationsResponse
+	(*GameAllocationActionRequest)(nil),    // 94: rackbill.plugin.v1.GameAllocationActionRequest
+	(*GameAllocationActionResponse)(nil),   // 95: rackbill.plugin.v1.GameAllocationActionResponse
+	(*GameUser)(nil),                       // 96: rackbill.plugin.v1.GameUser
+	(*GamePermission)(nil),                 // 97: rackbill.plugin.v1.GamePermission
+	(*GamePermissionGroup)(nil),            // 98: rackbill.plugin.v1.GamePermissionGroup
+	(*GameUsersResponse)(nil),              // 99: rackbill.plugin.v1.GameUsersResponse
+	(*GameUserActionRequest)(nil),          // 100: rackbill.plugin.v1.GameUserActionRequest
+	(*GameUserActionResponse)(nil),         // 101: rackbill.plugin.v1.GameUserActionResponse
+	(*GameVariable)(nil),                   // 102: rackbill.plugin.v1.GameVariable
+	(*GameStartupResponse)(nil),            // 103: rackbill.plugin.v1.GameStartupResponse
+	(*GameVariableSetRequest)(nil),         // 104: rackbill.plugin.v1.GameVariableSetRequest
+	(*GameVariableSetResponse)(nil),        // 105: rackbill.plugin.v1.GameVariableSetResponse
+	(*GameSettingsRequest)(nil),            // 106: rackbill.plugin.v1.GameSettingsRequest
+	(*GameActivity)(nil),                   // 107: rackbill.plugin.v1.GameActivity
+	(*GameActivityRequest)(nil),            // 108: rackbill.plugin.v1.GameActivityRequest
+	(*GameActivityResponse)(nil),           // 109: rackbill.plugin.v1.GameActivityResponse
+	(*ServiceLicenseAllowlistRequest)(nil), // 110: rackbill.plugin.v1.ServiceLicenseAllowlistRequest
+	nil,                                    // 111: rackbill.plugin.v1.BackupTarget.OptionsEntry
+	nil,                                    // 112: rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
+	nil,                                    // 113: rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
+	nil,                                    // 114: rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
+	nil,                                    // 115: rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
+	nil,                                    // 116: rackbill.plugin.v1.BackupJobRequest.ConfigEntry
+	nil,                                    // 117: rackbill.plugin.v1.ProvisionRequest.ConfigEntry
+	nil,                                    // 118: rackbill.plugin.v1.ProvisionResponse.DetailsEntry
+	nil,                                    // 119: rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
+	nil,                                    // 120: rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
+	nil,                                    // 121: rackbill.plugin.v1.VMRequest.ConfigEntry
+	nil,                                    // 122: rackbill.plugin.v1.VMStateResponse.DetailsEntry
+	nil,                                    // 123: rackbill.plugin.v1.VMPowerRequest.ConfigEntry
+	nil,                                    // 124: rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
+	nil,                                    // 125: rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
+	nil,                                    // 126: rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
+	nil,                                    // 127: rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
+	nil,                                    // 128: rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
+	nil,                                    // 129: rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
+	nil,                                    // 130: rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
+	nil,                                    // 131: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
+	nil,                                    // 132: rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
+	nil,                                    // 133: rackbill.plugin.v1.GameRef.ConfigEntry
+	nil,                                    // 134: rackbill.plugin.v1.GameServerResponse.DetailsEntry
+	nil,                                    // 135: rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
+	nil,                                    // 136: rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
+	nil,                                    // 137: rackbill.plugin.v1.GameActivity.PropertiesEntry
 }
 var file_plugin_proto_provisioner_proto_depIdxs = []int32{
 	43,  // 0: rackbill.plugin.v1.ConfigField.options:type_name -> rackbill.plugin.v1.ConfigFieldOption
 	1,   // 1: rackbill.plugin.v1.DescribeProvisionerResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
-	110, // 2: rackbill.plugin.v1.BackupTarget.options:type_name -> rackbill.plugin.v1.BackupTarget.OptionsEntry
-	111, // 3: rackbill.plugin.v1.BackupServiceRequest.config:type_name -> rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
+	111, // 2: rackbill.plugin.v1.BackupTarget.options:type_name -> rackbill.plugin.v1.BackupTarget.OptionsEntry
+	112, // 3: rackbill.plugin.v1.BackupServiceRequest.config:type_name -> rackbill.plugin.v1.BackupServiceRequest.ConfigEntry
 	3,   // 4: rackbill.plugin.v1.BackupServiceRequest.target:type_name -> rackbill.plugin.v1.BackupTarget
-	112, // 5: rackbill.plugin.v1.BackupServiceRequest.options:type_name -> rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
-	113, // 6: rackbill.plugin.v1.RestoreServiceRequest.config:type_name -> rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
+	113, // 5: rackbill.plugin.v1.BackupServiceRequest.options:type_name -> rackbill.plugin.v1.BackupServiceRequest.OptionsEntry
+	114, // 6: rackbill.plugin.v1.RestoreServiceRequest.config:type_name -> rackbill.plugin.v1.RestoreServiceRequest.ConfigEntry
 	3,   // 7: rackbill.plugin.v1.RestoreServiceRequest.target:type_name -> rackbill.plugin.v1.BackupTarget
-	114, // 8: rackbill.plugin.v1.RestoreServiceRequest.options:type_name -> rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
-	115, // 9: rackbill.plugin.v1.BackupJobRequest.config:type_name -> rackbill.plugin.v1.BackupJobRequest.ConfigEntry
-	116, // 10: rackbill.plugin.v1.ProvisionRequest.config:type_name -> rackbill.plugin.v1.ProvisionRequest.ConfigEntry
+	115, // 8: rackbill.plugin.v1.RestoreServiceRequest.options:type_name -> rackbill.plugin.v1.RestoreServiceRequest.OptionsEntry
+	116, // 9: rackbill.plugin.v1.BackupJobRequest.config:type_name -> rackbill.plugin.v1.BackupJobRequest.ConfigEntry
+	117, // 10: rackbill.plugin.v1.ProvisionRequest.config:type_name -> rackbill.plugin.v1.ProvisionRequest.ConfigEntry
 	9,   // 11: rackbill.plugin.v1.ProvisionRequest.ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
 	9,   // 12: rackbill.plugin.v1.ProvisionRequest.account_ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
-	117, // 13: rackbill.plugin.v1.ProvisionResponse.details:type_name -> rackbill.plugin.v1.ProvisionResponse.DetailsEntry
-	118, // 14: rackbill.plugin.v1.ServiceActionRequest.config:type_name -> rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
-	119, // 15: rackbill.plugin.v1.RenewServiceRequest.config:type_name -> rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
-	120, // 16: rackbill.plugin.v1.VMRequest.config:type_name -> rackbill.plugin.v1.VMRequest.ConfigEntry
+	118, // 13: rackbill.plugin.v1.ProvisionResponse.details:type_name -> rackbill.plugin.v1.ProvisionResponse.DetailsEntry
+	119, // 14: rackbill.plugin.v1.ServiceActionRequest.config:type_name -> rackbill.plugin.v1.ServiceActionRequest.ConfigEntry
+	120, // 15: rackbill.plugin.v1.RenewServiceRequest.config:type_name -> rackbill.plugin.v1.RenewServiceRequest.ConfigEntry
+	121, // 16: rackbill.plugin.v1.VMRequest.config:type_name -> rackbill.plugin.v1.VMRequest.ConfigEntry
 	9,   // 17: rackbill.plugin.v1.VMRequest.ssh_keys:type_name -> rackbill.plugin.v1.SSHKey
 	14,  // 18: rackbill.plugin.v1.VMHostnameRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
 	17,  // 19: rackbill.plugin.v1.VMNetworkResponse.addresses:type_name -> rackbill.plugin.v1.VMAddress
@@ -9332,31 +9418,31 @@ var file_plugin_proto_provisioner_proto_depIdxs = []int32{
 	29,  // 27: rackbill.plugin.v1.VMBootModeResponse.isos:type_name -> rackbill.plugin.v1.VMISOImage
 	14,  // 28: rackbill.plugin.v1.VMBootModeRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
 	14,  // 29: rackbill.plugin.v1.VMISOActionRequest.vm:type_name -> rackbill.plugin.v1.VMRequest
-	121, // 30: rackbill.plugin.v1.VMStateResponse.details:type_name -> rackbill.plugin.v1.VMStateResponse.DetailsEntry
-	122, // 31: rackbill.plugin.v1.VMPowerRequest.config:type_name -> rackbill.plugin.v1.VMPowerRequest.ConfigEntry
-	123, // 32: rackbill.plugin.v1.VMMetricsRequest.config:type_name -> rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
+	122, // 30: rackbill.plugin.v1.VMStateResponse.details:type_name -> rackbill.plugin.v1.VMStateResponse.DetailsEntry
+	123, // 31: rackbill.plugin.v1.VMPowerRequest.config:type_name -> rackbill.plugin.v1.VMPowerRequest.ConfigEntry
+	124, // 32: rackbill.plugin.v1.VMMetricsRequest.config:type_name -> rackbill.plugin.v1.VMMetricsRequest.ConfigEntry
 	37,  // 33: rackbill.plugin.v1.VMMetricsResponse.samples:type_name -> rackbill.plugin.v1.VMMetricSample
-	124, // 34: rackbill.plugin.v1.NodeCapacityRequest.config:type_name -> rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
-	125, // 35: rackbill.plugin.v1.NodeCapacityResponse.details:type_name -> rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
+	125, // 34: rackbill.plugin.v1.NodeCapacityRequest.config:type_name -> rackbill.plugin.v1.NodeCapacityRequest.ConfigEntry
+	126, // 35: rackbill.plugin.v1.NodeCapacityResponse.details:type_name -> rackbill.plugin.v1.NodeCapacityResponse.DetailsEntry
 	41,  // 36: rackbill.plugin.v1.NodeCapacityResponse.usage:type_name -> rackbill.plugin.v1.NodeUsage
-	126, // 37: rackbill.plugin.v1.ListConfigOptionsRequest.config:type_name -> rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
+	127, // 37: rackbill.plugin.v1.ListConfigOptionsRequest.config:type_name -> rackbill.plugin.v1.ListConfigOptionsRequest.ConfigEntry
 	43,  // 38: rackbill.plugin.v1.ListConfigOptionsResponse.options:type_name -> rackbill.plugin.v1.ConfigFieldOption
-	127, // 39: rackbill.plugin.v1.ListConfigOptionsResponse.config_updates:type_name -> rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
-	128, // 40: rackbill.plugin.v1.PanelLoginRequest.config:type_name -> rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
-	129, // 41: rackbill.plugin.v1.PanelUsageRequest.config:type_name -> rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
+	128, // 39: rackbill.plugin.v1.ListConfigOptionsResponse.config_updates:type_name -> rackbill.plugin.v1.ListConfigOptionsResponse.ConfigUpdatesEntry
+	129, // 40: rackbill.plugin.v1.PanelLoginRequest.config:type_name -> rackbill.plugin.v1.PanelLoginRequest.ConfigEntry
+	130, // 41: rackbill.plugin.v1.PanelUsageRequest.config:type_name -> rackbill.plugin.v1.PanelUsageRequest.ConfigEntry
 	11,  // 42: rackbill.plugin.v1.ServiceLicenseChecksRequest.service:type_name -> rackbill.plugin.v1.ServiceActionRequest
 	11,  // 43: rackbill.plugin.v1.ServiceLicenseUsageRequest.service:type_name -> rackbill.plugin.v1.ServiceActionRequest
 	53,  // 44: rackbill.plugin.v1.LicenseDetails.check_health:type_name -> rackbill.plugin.v1.LicenseCheckHealth
-	130, // 45: rackbill.plugin.v1.LicenseDetails.entitlements:type_name -> rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
+	131, // 45: rackbill.plugin.v1.LicenseDetails.entitlements:type_name -> rackbill.plugin.v1.LicenseDetails.EntitlementsEntry
 	55,  // 46: rackbill.plugin.v1.LicenseCheckPage.logs:type_name -> rackbill.plugin.v1.LicenseCheck
 	48,  // 47: rackbill.plugin.v1.PanelUsageResponse.gauges:type_name -> rackbill.plugin.v1.PanelUsageGauge
-	131, // 48: rackbill.plugin.v1.VMConsoleResponse.headers:type_name -> rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
-	132, // 49: rackbill.plugin.v1.GameRef.config:type_name -> rackbill.plugin.v1.GameRef.ConfigEntry
+	132, // 48: rackbill.plugin.v1.VMConsoleResponse.headers:type_name -> rackbill.plugin.v1.VMConsoleResponse.HeadersEntry
+	133, // 49: rackbill.plugin.v1.GameRef.config:type_name -> rackbill.plugin.v1.GameRef.ConfigEntry
 	59,  // 50: rackbill.plugin.v1.GameServerRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	62,  // 51: rackbill.plugin.v1.GameServerResponse.limits:type_name -> rackbill.plugin.v1.GameLimits
 	63,  // 52: rackbill.plugin.v1.GameServerResponse.feature_limits:type_name -> rackbill.plugin.v1.GameFeatureLimits
-	133, // 53: rackbill.plugin.v1.GameServerResponse.details:type_name -> rackbill.plugin.v1.GameServerResponse.DetailsEntry
-	134, // 54: rackbill.plugin.v1.GameConsoleResponse.headers:type_name -> rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
+	134, // 53: rackbill.plugin.v1.GameServerResponse.details:type_name -> rackbill.plugin.v1.GameServerResponse.DetailsEntry
+	135, // 54: rackbill.plugin.v1.GameConsoleResponse.headers:type_name -> rackbill.plugin.v1.GameConsoleResponse.HeadersEntry
 	59,  // 55: rackbill.plugin.v1.GameCommandRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	59,  // 56: rackbill.plugin.v1.GameFilesRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	67,  // 57: rackbill.plugin.v1.GameFilesResponse.files:type_name -> rackbill.plugin.v1.GameFile
@@ -9388,133 +9474,136 @@ var file_plugin_proto_provisioner_proto_depIdxs = []int32{
 	59,  // 83: rackbill.plugin.v1.GameUserActionRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	96,  // 84: rackbill.plugin.v1.GameUserActionResponse.user:type_name -> rackbill.plugin.v1.GameUser
 	102, // 85: rackbill.plugin.v1.GameStartupResponse.variables:type_name -> rackbill.plugin.v1.GameVariable
-	135, // 86: rackbill.plugin.v1.GameStartupResponse.docker_images:type_name -> rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
+	136, // 86: rackbill.plugin.v1.GameStartupResponse.docker_images:type_name -> rackbill.plugin.v1.GameStartupResponse.DockerImagesEntry
 	59,  // 87: rackbill.plugin.v1.GameVariableSetRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	102, // 88: rackbill.plugin.v1.GameVariableSetResponse.variable:type_name -> rackbill.plugin.v1.GameVariable
 	59,  // 89: rackbill.plugin.v1.GameSettingsRequest.ref:type_name -> rackbill.plugin.v1.GameRef
-	136, // 90: rackbill.plugin.v1.GameActivity.properties:type_name -> rackbill.plugin.v1.GameActivity.PropertiesEntry
+	137, // 90: rackbill.plugin.v1.GameActivity.properties:type_name -> rackbill.plugin.v1.GameActivity.PropertiesEntry
 	59,  // 91: rackbill.plugin.v1.GameActivityRequest.ref:type_name -> rackbill.plugin.v1.GameRef
 	107, // 92: rackbill.plugin.v1.GameActivityResponse.entries:type_name -> rackbill.plugin.v1.GameActivity
-	52,  // 93: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry.value:type_name -> rackbill.plugin.v1.LicenseEntitlement
-	0,   // 94: rackbill.plugin.v1.Provisioner.DescribeProvisioner:input_type -> rackbill.plugin.v1.DescribeProvisionerRequest
-	8,   // 95: rackbill.plugin.v1.Provisioner.Provision:input_type -> rackbill.plugin.v1.ProvisionRequest
-	11,  // 96: rackbill.plugin.v1.Provisioner.SuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	11,  // 97: rackbill.plugin.v1.Provisioner.UnsuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	11,  // 98: rackbill.plugin.v1.Provisioner.TerminateService:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	13,  // 99: rackbill.plugin.v1.Provisioner.RenewService:input_type -> rackbill.plugin.v1.RenewServiceRequest
-	14,  // 100: rackbill.plugin.v1.Provisioner.GetVMState:input_type -> rackbill.plugin.v1.VMRequest
-	35,  // 101: rackbill.plugin.v1.Provisioner.VMPowerAction:input_type -> rackbill.plugin.v1.VMPowerRequest
-	36,  // 102: rackbill.plugin.v1.Provisioner.GetVMMetrics:input_type -> rackbill.plugin.v1.VMMetricsRequest
-	14,  // 103: rackbill.plugin.v1.Provisioner.GetVMConsole:input_type -> rackbill.plugin.v1.VMRequest
-	14,  // 104: rackbill.plugin.v1.Provisioner.ResetVMPassword:input_type -> rackbill.plugin.v1.VMRequest
-	14,  // 105: rackbill.plugin.v1.Provisioner.ReinstallVM:input_type -> rackbill.plugin.v1.VMRequest
-	16,  // 106: rackbill.plugin.v1.Provisioner.SetVMHostname:input_type -> rackbill.plugin.v1.VMHostnameRequest
-	14,  // 107: rackbill.plugin.v1.Provisioner.GetVMNetwork:input_type -> rackbill.plugin.v1.VMRequest
-	19,  // 108: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:input_type -> rackbill.plugin.v1.VMReverseDNSRequest
-	14,  // 109: rackbill.plugin.v1.Provisioner.GetVMGroups:input_type -> rackbill.plugin.v1.VMRequest
-	22,  // 110: rackbill.plugin.v1.Provisioner.SetVMGroup:input_type -> rackbill.plugin.v1.VMGroupRequest
-	14,  // 111: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:input_type -> rackbill.plugin.v1.VMRequest
-	25,  // 112: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:input_type -> rackbill.plugin.v1.VMPrivateNetworkRequest
-	14,  // 113: rackbill.plugin.v1.Provisioner.GetVMBackups:input_type -> rackbill.plugin.v1.VMRequest
-	28,  // 114: rackbill.plugin.v1.Provisioner.VMBackupAction:input_type -> rackbill.plugin.v1.VMBackupActionRequest
-	14,  // 115: rackbill.plugin.v1.Provisioner.GetVMBootMode:input_type -> rackbill.plugin.v1.VMRequest
-	31,  // 116: rackbill.plugin.v1.Provisioner.SetVMBootMode:input_type -> rackbill.plugin.v1.VMBootModeRequest
-	32,  // 117: rackbill.plugin.v1.Provisioner.VMISOAction:input_type -> rackbill.plugin.v1.VMISOActionRequest
-	5,   // 118: rackbill.plugin.v1.Provisioner.BackupService:input_type -> rackbill.plugin.v1.BackupServiceRequest
-	6,   // 119: rackbill.plugin.v1.Provisioner.RestoreService:input_type -> rackbill.plugin.v1.RestoreServiceRequest
-	7,   // 120: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:input_type -> rackbill.plugin.v1.BackupJobRequest
-	39,  // 121: rackbill.plugin.v1.Provisioner.GetNodeCapacity:input_type -> rackbill.plugin.v1.NodeCapacityRequest
-	42,  // 122: rackbill.plugin.v1.Provisioner.ListConfigOptions:input_type -> rackbill.plugin.v1.ListConfigOptionsRequest
-	45,  // 123: rackbill.plugin.v1.Provisioner.GetPanelLogin:input_type -> rackbill.plugin.v1.PanelLoginRequest
-	47,  // 124: rackbill.plugin.v1.Provisioner.GetPanelUsage:input_type -> rackbill.plugin.v1.PanelUsageRequest
-	11,  // 125: rackbill.plugin.v1.Provisioner.GetServiceLicense:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	49,  // 126: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:input_type -> rackbill.plugin.v1.ServiceLicenseChecksRequest
-	50,  // 127: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:input_type -> rackbill.plugin.v1.ServiceLicenseUsageRequest
-	11,  // 128: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:input_type -> rackbill.plugin.v1.ServiceActionRequest
-	60,  // 129: rackbill.plugin.v1.Provisioner.GetGameServer:input_type -> rackbill.plugin.v1.GameServerRequest
-	60,  // 130: rackbill.plugin.v1.Provisioner.GetGameConsole:input_type -> rackbill.plugin.v1.GameServerRequest
-	66,  // 131: rackbill.plugin.v1.Provisioner.SendGameCommand:input_type -> rackbill.plugin.v1.GameCommandRequest
-	68,  // 132: rackbill.plugin.v1.Provisioner.ListGameFiles:input_type -> rackbill.plugin.v1.GameFilesRequest
-	70,  // 133: rackbill.plugin.v1.Provisioner.ReadGameFile:input_type -> rackbill.plugin.v1.GameFileReadRequest
-	72,  // 134: rackbill.plugin.v1.Provisioner.WriteGameFile:input_type -> rackbill.plugin.v1.GameFileWriteRequest
-	74,  // 135: rackbill.plugin.v1.Provisioner.GameFileAction:input_type -> rackbill.plugin.v1.GameFileActionRequest
-	60,  // 136: rackbill.plugin.v1.Provisioner.ListGameBackups:input_type -> rackbill.plugin.v1.GameServerRequest
-	78,  // 137: rackbill.plugin.v1.Provisioner.GameBackupAction:input_type -> rackbill.plugin.v1.GameBackupActionRequest
-	60,  // 138: rackbill.plugin.v1.Provisioner.ListGameDatabases:input_type -> rackbill.plugin.v1.GameServerRequest
-	82,  // 139: rackbill.plugin.v1.Provisioner.GameDatabaseAction:input_type -> rackbill.plugin.v1.GameDatabaseActionRequest
-	60,  // 140: rackbill.plugin.v1.Provisioner.ListGameSchedules:input_type -> rackbill.plugin.v1.GameServerRequest
-	88,  // 141: rackbill.plugin.v1.Provisioner.GameScheduleAction:input_type -> rackbill.plugin.v1.GameScheduleActionRequest
-	90,  // 142: rackbill.plugin.v1.Provisioner.GameTaskAction:input_type -> rackbill.plugin.v1.GameTaskActionRequest
-	60,  // 143: rackbill.plugin.v1.Provisioner.ListGameAllocations:input_type -> rackbill.plugin.v1.GameServerRequest
-	94,  // 144: rackbill.plugin.v1.Provisioner.GameAllocationAction:input_type -> rackbill.plugin.v1.GameAllocationActionRequest
-	60,  // 145: rackbill.plugin.v1.Provisioner.ListGameUsers:input_type -> rackbill.plugin.v1.GameServerRequest
-	100, // 146: rackbill.plugin.v1.Provisioner.GameUserAction:input_type -> rackbill.plugin.v1.GameUserActionRequest
-	60,  // 147: rackbill.plugin.v1.Provisioner.GetGameStartup:input_type -> rackbill.plugin.v1.GameServerRequest
-	104, // 148: rackbill.plugin.v1.Provisioner.SetGameVariable:input_type -> rackbill.plugin.v1.GameVariableSetRequest
-	106, // 149: rackbill.plugin.v1.Provisioner.UpdateGameSettings:input_type -> rackbill.plugin.v1.GameSettingsRequest
-	108, // 150: rackbill.plugin.v1.Provisioner.ListGameActivity:input_type -> rackbill.plugin.v1.GameActivityRequest
-	2,   // 151: rackbill.plugin.v1.Provisioner.DescribeProvisioner:output_type -> rackbill.plugin.v1.DescribeProvisionerResponse
-	10,  // 152: rackbill.plugin.v1.Provisioner.Provision:output_type -> rackbill.plugin.v1.ProvisionResponse
-	12,  // 153: rackbill.plugin.v1.Provisioner.SuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 154: rackbill.plugin.v1.Provisioner.UnsuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 155: rackbill.plugin.v1.Provisioner.TerminateService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	12,  // 156: rackbill.plugin.v1.Provisioner.RenewService:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	34,  // 157: rackbill.plugin.v1.Provisioner.GetVMState:output_type -> rackbill.plugin.v1.VMStateResponse
-	12,  // 158: rackbill.plugin.v1.Provisioner.VMPowerAction:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	38,  // 159: rackbill.plugin.v1.Provisioner.GetVMMetrics:output_type -> rackbill.plugin.v1.VMMetricsResponse
-	58,  // 160: rackbill.plugin.v1.Provisioner.GetVMConsole:output_type -> rackbill.plugin.v1.VMConsoleResponse
-	33,  // 161: rackbill.plugin.v1.Provisioner.ResetVMPassword:output_type -> rackbill.plugin.v1.VMPasswordResponse
-	33,  // 162: rackbill.plugin.v1.Provisioner.ReinstallVM:output_type -> rackbill.plugin.v1.VMPasswordResponse
-	15,  // 163: rackbill.plugin.v1.Provisioner.SetVMHostname:output_type -> rackbill.plugin.v1.VMEmpty
-	18,  // 164: rackbill.plugin.v1.Provisioner.GetVMNetwork:output_type -> rackbill.plugin.v1.VMNetworkResponse
-	15,  // 165: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:output_type -> rackbill.plugin.v1.VMEmpty
-	21,  // 166: rackbill.plugin.v1.Provisioner.GetVMGroups:output_type -> rackbill.plugin.v1.VMGroupsResponse
-	20,  // 167: rackbill.plugin.v1.Provisioner.SetVMGroup:output_type -> rackbill.plugin.v1.VMGroup
-	24,  // 168: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:output_type -> rackbill.plugin.v1.VMPrivateNetworksResponse
-	15,  // 169: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:output_type -> rackbill.plugin.v1.VMEmpty
-	27,  // 170: rackbill.plugin.v1.Provisioner.GetVMBackups:output_type -> rackbill.plugin.v1.VMBackupsResponse
-	15,  // 171: rackbill.plugin.v1.Provisioner.VMBackupAction:output_type -> rackbill.plugin.v1.VMEmpty
-	30,  // 172: rackbill.plugin.v1.Provisioner.GetVMBootMode:output_type -> rackbill.plugin.v1.VMBootModeResponse
-	15,  // 173: rackbill.plugin.v1.Provisioner.SetVMBootMode:output_type -> rackbill.plugin.v1.VMEmpty
-	15,  // 174: rackbill.plugin.v1.Provisioner.VMISOAction:output_type -> rackbill.plugin.v1.VMEmpty
-	4,   // 175: rackbill.plugin.v1.Provisioner.BackupService:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	4,   // 176: rackbill.plugin.v1.Provisioner.RestoreService:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	4,   // 177: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:output_type -> rackbill.plugin.v1.BackupOperationResponse
-	40,  // 178: rackbill.plugin.v1.Provisioner.GetNodeCapacity:output_type -> rackbill.plugin.v1.NodeCapacityResponse
-	44,  // 179: rackbill.plugin.v1.Provisioner.ListConfigOptions:output_type -> rackbill.plugin.v1.ListConfigOptionsResponse
-	46,  // 180: rackbill.plugin.v1.Provisioner.GetPanelLogin:output_type -> rackbill.plugin.v1.PanelLoginResponse
-	57,  // 181: rackbill.plugin.v1.Provisioner.GetPanelUsage:output_type -> rackbill.plugin.v1.PanelUsageResponse
-	54,  // 182: rackbill.plugin.v1.Provisioner.GetServiceLicense:output_type -> rackbill.plugin.v1.LicenseDetails
-	56,  // 183: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:output_type -> rackbill.plugin.v1.LicenseCheckPage
-	51,  // 184: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:output_type -> rackbill.plugin.v1.ServiceLicenseUsageResponse
-	12,  // 185: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:output_type -> rackbill.plugin.v1.ServiceActionResponse
-	64,  // 186: rackbill.plugin.v1.Provisioner.GetGameServer:output_type -> rackbill.plugin.v1.GameServerResponse
-	65,  // 187: rackbill.plugin.v1.Provisioner.GetGameConsole:output_type -> rackbill.plugin.v1.GameConsoleResponse
-	61,  // 188: rackbill.plugin.v1.Provisioner.SendGameCommand:output_type -> rackbill.plugin.v1.GameAck
-	69,  // 189: rackbill.plugin.v1.Provisioner.ListGameFiles:output_type -> rackbill.plugin.v1.GameFilesResponse
-	71,  // 190: rackbill.plugin.v1.Provisioner.ReadGameFile:output_type -> rackbill.plugin.v1.GameFileReadResponse
-	61,  // 191: rackbill.plugin.v1.Provisioner.WriteGameFile:output_type -> rackbill.plugin.v1.GameAck
-	75,  // 192: rackbill.plugin.v1.Provisioner.GameFileAction:output_type -> rackbill.plugin.v1.GameFileActionResponse
-	77,  // 193: rackbill.plugin.v1.Provisioner.ListGameBackups:output_type -> rackbill.plugin.v1.GameBackupsResponse
-	79,  // 194: rackbill.plugin.v1.Provisioner.GameBackupAction:output_type -> rackbill.plugin.v1.GameBackupActionResponse
-	81,  // 195: rackbill.plugin.v1.Provisioner.ListGameDatabases:output_type -> rackbill.plugin.v1.GameDatabasesResponse
-	83,  // 196: rackbill.plugin.v1.Provisioner.GameDatabaseAction:output_type -> rackbill.plugin.v1.GameDatabaseActionResponse
-	87,  // 197: rackbill.plugin.v1.Provisioner.ListGameSchedules:output_type -> rackbill.plugin.v1.GameSchedulesResponse
-	89,  // 198: rackbill.plugin.v1.Provisioner.GameScheduleAction:output_type -> rackbill.plugin.v1.GameScheduleActionResponse
-	91,  // 199: rackbill.plugin.v1.Provisioner.GameTaskAction:output_type -> rackbill.plugin.v1.GameTaskActionResponse
-	93,  // 200: rackbill.plugin.v1.Provisioner.ListGameAllocations:output_type -> rackbill.plugin.v1.GameAllocationsResponse
-	95,  // 201: rackbill.plugin.v1.Provisioner.GameAllocationAction:output_type -> rackbill.plugin.v1.GameAllocationActionResponse
-	99,  // 202: rackbill.plugin.v1.Provisioner.ListGameUsers:output_type -> rackbill.plugin.v1.GameUsersResponse
-	101, // 203: rackbill.plugin.v1.Provisioner.GameUserAction:output_type -> rackbill.plugin.v1.GameUserActionResponse
-	103, // 204: rackbill.plugin.v1.Provisioner.GetGameStartup:output_type -> rackbill.plugin.v1.GameStartupResponse
-	105, // 205: rackbill.plugin.v1.Provisioner.SetGameVariable:output_type -> rackbill.plugin.v1.GameVariableSetResponse
-	61,  // 206: rackbill.plugin.v1.Provisioner.UpdateGameSettings:output_type -> rackbill.plugin.v1.GameAck
-	109, // 207: rackbill.plugin.v1.Provisioner.ListGameActivity:output_type -> rackbill.plugin.v1.GameActivityResponse
-	151, // [151:208] is the sub-list for method output_type
-	94,  // [94:151] is the sub-list for method input_type
-	94,  // [94:94] is the sub-list for extension type_name
-	94,  // [94:94] is the sub-list for extension extendee
-	0,   // [0:94] is the sub-list for field type_name
+	11,  // 93: rackbill.plugin.v1.ServiceLicenseAllowlistRequest.service:type_name -> rackbill.plugin.v1.ServiceActionRequest
+	52,  // 94: rackbill.plugin.v1.LicenseDetails.EntitlementsEntry.value:type_name -> rackbill.plugin.v1.LicenseEntitlement
+	0,   // 95: rackbill.plugin.v1.Provisioner.DescribeProvisioner:input_type -> rackbill.plugin.v1.DescribeProvisionerRequest
+	8,   // 96: rackbill.plugin.v1.Provisioner.Provision:input_type -> rackbill.plugin.v1.ProvisionRequest
+	11,  // 97: rackbill.plugin.v1.Provisioner.SuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	11,  // 98: rackbill.plugin.v1.Provisioner.UnsuspendService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	11,  // 99: rackbill.plugin.v1.Provisioner.TerminateService:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	13,  // 100: rackbill.plugin.v1.Provisioner.RenewService:input_type -> rackbill.plugin.v1.RenewServiceRequest
+	14,  // 101: rackbill.plugin.v1.Provisioner.GetVMState:input_type -> rackbill.plugin.v1.VMRequest
+	35,  // 102: rackbill.plugin.v1.Provisioner.VMPowerAction:input_type -> rackbill.plugin.v1.VMPowerRequest
+	36,  // 103: rackbill.plugin.v1.Provisioner.GetVMMetrics:input_type -> rackbill.plugin.v1.VMMetricsRequest
+	14,  // 104: rackbill.plugin.v1.Provisioner.GetVMConsole:input_type -> rackbill.plugin.v1.VMRequest
+	14,  // 105: rackbill.plugin.v1.Provisioner.ResetVMPassword:input_type -> rackbill.plugin.v1.VMRequest
+	14,  // 106: rackbill.plugin.v1.Provisioner.ReinstallVM:input_type -> rackbill.plugin.v1.VMRequest
+	16,  // 107: rackbill.plugin.v1.Provisioner.SetVMHostname:input_type -> rackbill.plugin.v1.VMHostnameRequest
+	14,  // 108: rackbill.plugin.v1.Provisioner.GetVMNetwork:input_type -> rackbill.plugin.v1.VMRequest
+	19,  // 109: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:input_type -> rackbill.plugin.v1.VMReverseDNSRequest
+	14,  // 110: rackbill.plugin.v1.Provisioner.GetVMGroups:input_type -> rackbill.plugin.v1.VMRequest
+	22,  // 111: rackbill.plugin.v1.Provisioner.SetVMGroup:input_type -> rackbill.plugin.v1.VMGroupRequest
+	14,  // 112: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:input_type -> rackbill.plugin.v1.VMRequest
+	25,  // 113: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:input_type -> rackbill.plugin.v1.VMPrivateNetworkRequest
+	14,  // 114: rackbill.plugin.v1.Provisioner.GetVMBackups:input_type -> rackbill.plugin.v1.VMRequest
+	28,  // 115: rackbill.plugin.v1.Provisioner.VMBackupAction:input_type -> rackbill.plugin.v1.VMBackupActionRequest
+	14,  // 116: rackbill.plugin.v1.Provisioner.GetVMBootMode:input_type -> rackbill.plugin.v1.VMRequest
+	31,  // 117: rackbill.plugin.v1.Provisioner.SetVMBootMode:input_type -> rackbill.plugin.v1.VMBootModeRequest
+	32,  // 118: rackbill.plugin.v1.Provisioner.VMISOAction:input_type -> rackbill.plugin.v1.VMISOActionRequest
+	5,   // 119: rackbill.plugin.v1.Provisioner.BackupService:input_type -> rackbill.plugin.v1.BackupServiceRequest
+	6,   // 120: rackbill.plugin.v1.Provisioner.RestoreService:input_type -> rackbill.plugin.v1.RestoreServiceRequest
+	7,   // 121: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:input_type -> rackbill.plugin.v1.BackupJobRequest
+	39,  // 122: rackbill.plugin.v1.Provisioner.GetNodeCapacity:input_type -> rackbill.plugin.v1.NodeCapacityRequest
+	42,  // 123: rackbill.plugin.v1.Provisioner.ListConfigOptions:input_type -> rackbill.plugin.v1.ListConfigOptionsRequest
+	45,  // 124: rackbill.plugin.v1.Provisioner.GetPanelLogin:input_type -> rackbill.plugin.v1.PanelLoginRequest
+	47,  // 125: rackbill.plugin.v1.Provisioner.GetPanelUsage:input_type -> rackbill.plugin.v1.PanelUsageRequest
+	11,  // 126: rackbill.plugin.v1.Provisioner.GetServiceLicense:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	49,  // 127: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:input_type -> rackbill.plugin.v1.ServiceLicenseChecksRequest
+	50,  // 128: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:input_type -> rackbill.plugin.v1.ServiceLicenseUsageRequest
+	11,  // 129: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:input_type -> rackbill.plugin.v1.ServiceActionRequest
+	60,  // 130: rackbill.plugin.v1.Provisioner.GetGameServer:input_type -> rackbill.plugin.v1.GameServerRequest
+	60,  // 131: rackbill.plugin.v1.Provisioner.GetGameConsole:input_type -> rackbill.plugin.v1.GameServerRequest
+	66,  // 132: rackbill.plugin.v1.Provisioner.SendGameCommand:input_type -> rackbill.plugin.v1.GameCommandRequest
+	68,  // 133: rackbill.plugin.v1.Provisioner.ListGameFiles:input_type -> rackbill.plugin.v1.GameFilesRequest
+	70,  // 134: rackbill.plugin.v1.Provisioner.ReadGameFile:input_type -> rackbill.plugin.v1.GameFileReadRequest
+	72,  // 135: rackbill.plugin.v1.Provisioner.WriteGameFile:input_type -> rackbill.plugin.v1.GameFileWriteRequest
+	74,  // 136: rackbill.plugin.v1.Provisioner.GameFileAction:input_type -> rackbill.plugin.v1.GameFileActionRequest
+	60,  // 137: rackbill.plugin.v1.Provisioner.ListGameBackups:input_type -> rackbill.plugin.v1.GameServerRequest
+	78,  // 138: rackbill.plugin.v1.Provisioner.GameBackupAction:input_type -> rackbill.plugin.v1.GameBackupActionRequest
+	60,  // 139: rackbill.plugin.v1.Provisioner.ListGameDatabases:input_type -> rackbill.plugin.v1.GameServerRequest
+	82,  // 140: rackbill.plugin.v1.Provisioner.GameDatabaseAction:input_type -> rackbill.plugin.v1.GameDatabaseActionRequest
+	60,  // 141: rackbill.plugin.v1.Provisioner.ListGameSchedules:input_type -> rackbill.plugin.v1.GameServerRequest
+	88,  // 142: rackbill.plugin.v1.Provisioner.GameScheduleAction:input_type -> rackbill.plugin.v1.GameScheduleActionRequest
+	90,  // 143: rackbill.plugin.v1.Provisioner.GameTaskAction:input_type -> rackbill.plugin.v1.GameTaskActionRequest
+	60,  // 144: rackbill.plugin.v1.Provisioner.ListGameAllocations:input_type -> rackbill.plugin.v1.GameServerRequest
+	94,  // 145: rackbill.plugin.v1.Provisioner.GameAllocationAction:input_type -> rackbill.plugin.v1.GameAllocationActionRequest
+	60,  // 146: rackbill.plugin.v1.Provisioner.ListGameUsers:input_type -> rackbill.plugin.v1.GameServerRequest
+	100, // 147: rackbill.plugin.v1.Provisioner.GameUserAction:input_type -> rackbill.plugin.v1.GameUserActionRequest
+	60,  // 148: rackbill.plugin.v1.Provisioner.GetGameStartup:input_type -> rackbill.plugin.v1.GameServerRequest
+	104, // 149: rackbill.plugin.v1.Provisioner.SetGameVariable:input_type -> rackbill.plugin.v1.GameVariableSetRequest
+	106, // 150: rackbill.plugin.v1.Provisioner.UpdateGameSettings:input_type -> rackbill.plugin.v1.GameSettingsRequest
+	108, // 151: rackbill.plugin.v1.Provisioner.ListGameActivity:input_type -> rackbill.plugin.v1.GameActivityRequest
+	110, // 152: rackbill.plugin.v1.Provisioner.EditServiceLicenseAllowlist:input_type -> rackbill.plugin.v1.ServiceLicenseAllowlistRequest
+	2,   // 153: rackbill.plugin.v1.Provisioner.DescribeProvisioner:output_type -> rackbill.plugin.v1.DescribeProvisionerResponse
+	10,  // 154: rackbill.plugin.v1.Provisioner.Provision:output_type -> rackbill.plugin.v1.ProvisionResponse
+	12,  // 155: rackbill.plugin.v1.Provisioner.SuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 156: rackbill.plugin.v1.Provisioner.UnsuspendService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 157: rackbill.plugin.v1.Provisioner.TerminateService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	12,  // 158: rackbill.plugin.v1.Provisioner.RenewService:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	34,  // 159: rackbill.plugin.v1.Provisioner.GetVMState:output_type -> rackbill.plugin.v1.VMStateResponse
+	12,  // 160: rackbill.plugin.v1.Provisioner.VMPowerAction:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	38,  // 161: rackbill.plugin.v1.Provisioner.GetVMMetrics:output_type -> rackbill.plugin.v1.VMMetricsResponse
+	58,  // 162: rackbill.plugin.v1.Provisioner.GetVMConsole:output_type -> rackbill.plugin.v1.VMConsoleResponse
+	33,  // 163: rackbill.plugin.v1.Provisioner.ResetVMPassword:output_type -> rackbill.plugin.v1.VMPasswordResponse
+	33,  // 164: rackbill.plugin.v1.Provisioner.ReinstallVM:output_type -> rackbill.plugin.v1.VMPasswordResponse
+	15,  // 165: rackbill.plugin.v1.Provisioner.SetVMHostname:output_type -> rackbill.plugin.v1.VMEmpty
+	18,  // 166: rackbill.plugin.v1.Provisioner.GetVMNetwork:output_type -> rackbill.plugin.v1.VMNetworkResponse
+	15,  // 167: rackbill.plugin.v1.Provisioner.SetVMReverseDNS:output_type -> rackbill.plugin.v1.VMEmpty
+	21,  // 168: rackbill.plugin.v1.Provisioner.GetVMGroups:output_type -> rackbill.plugin.v1.VMGroupsResponse
+	20,  // 169: rackbill.plugin.v1.Provisioner.SetVMGroup:output_type -> rackbill.plugin.v1.VMGroup
+	24,  // 170: rackbill.plugin.v1.Provisioner.GetVMPrivateNetworks:output_type -> rackbill.plugin.v1.VMPrivateNetworksResponse
+	15,  // 171: rackbill.plugin.v1.Provisioner.VMPrivateNetworkAction:output_type -> rackbill.plugin.v1.VMEmpty
+	27,  // 172: rackbill.plugin.v1.Provisioner.GetVMBackups:output_type -> rackbill.plugin.v1.VMBackupsResponse
+	15,  // 173: rackbill.plugin.v1.Provisioner.VMBackupAction:output_type -> rackbill.plugin.v1.VMEmpty
+	30,  // 174: rackbill.plugin.v1.Provisioner.GetVMBootMode:output_type -> rackbill.plugin.v1.VMBootModeResponse
+	15,  // 175: rackbill.plugin.v1.Provisioner.SetVMBootMode:output_type -> rackbill.plugin.v1.VMEmpty
+	15,  // 176: rackbill.plugin.v1.Provisioner.VMISOAction:output_type -> rackbill.plugin.v1.VMEmpty
+	4,   // 177: rackbill.plugin.v1.Provisioner.BackupService:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	4,   // 178: rackbill.plugin.v1.Provisioner.RestoreService:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	4,   // 179: rackbill.plugin.v1.Provisioner.GetServiceBackupJob:output_type -> rackbill.plugin.v1.BackupOperationResponse
+	40,  // 180: rackbill.plugin.v1.Provisioner.GetNodeCapacity:output_type -> rackbill.plugin.v1.NodeCapacityResponse
+	44,  // 181: rackbill.plugin.v1.Provisioner.ListConfigOptions:output_type -> rackbill.plugin.v1.ListConfigOptionsResponse
+	46,  // 182: rackbill.plugin.v1.Provisioner.GetPanelLogin:output_type -> rackbill.plugin.v1.PanelLoginResponse
+	57,  // 183: rackbill.plugin.v1.Provisioner.GetPanelUsage:output_type -> rackbill.plugin.v1.PanelUsageResponse
+	54,  // 184: rackbill.plugin.v1.Provisioner.GetServiceLicense:output_type -> rackbill.plugin.v1.LicenseDetails
+	56,  // 185: rackbill.plugin.v1.Provisioner.GetServiceLicenseChecks:output_type -> rackbill.plugin.v1.LicenseCheckPage
+	51,  // 186: rackbill.plugin.v1.Provisioner.GetServiceLicenseUsage:output_type -> rackbill.plugin.v1.ServiceLicenseUsageResponse
+	12,  // 187: rackbill.plugin.v1.Provisioner.ResetServiceLicenseIPs:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	64,  // 188: rackbill.plugin.v1.Provisioner.GetGameServer:output_type -> rackbill.plugin.v1.GameServerResponse
+	65,  // 189: rackbill.plugin.v1.Provisioner.GetGameConsole:output_type -> rackbill.plugin.v1.GameConsoleResponse
+	61,  // 190: rackbill.plugin.v1.Provisioner.SendGameCommand:output_type -> rackbill.plugin.v1.GameAck
+	69,  // 191: rackbill.plugin.v1.Provisioner.ListGameFiles:output_type -> rackbill.plugin.v1.GameFilesResponse
+	71,  // 192: rackbill.plugin.v1.Provisioner.ReadGameFile:output_type -> rackbill.plugin.v1.GameFileReadResponse
+	61,  // 193: rackbill.plugin.v1.Provisioner.WriteGameFile:output_type -> rackbill.plugin.v1.GameAck
+	75,  // 194: rackbill.plugin.v1.Provisioner.GameFileAction:output_type -> rackbill.plugin.v1.GameFileActionResponse
+	77,  // 195: rackbill.plugin.v1.Provisioner.ListGameBackups:output_type -> rackbill.plugin.v1.GameBackupsResponse
+	79,  // 196: rackbill.plugin.v1.Provisioner.GameBackupAction:output_type -> rackbill.plugin.v1.GameBackupActionResponse
+	81,  // 197: rackbill.plugin.v1.Provisioner.ListGameDatabases:output_type -> rackbill.plugin.v1.GameDatabasesResponse
+	83,  // 198: rackbill.plugin.v1.Provisioner.GameDatabaseAction:output_type -> rackbill.plugin.v1.GameDatabaseActionResponse
+	87,  // 199: rackbill.plugin.v1.Provisioner.ListGameSchedules:output_type -> rackbill.plugin.v1.GameSchedulesResponse
+	89,  // 200: rackbill.plugin.v1.Provisioner.GameScheduleAction:output_type -> rackbill.plugin.v1.GameScheduleActionResponse
+	91,  // 201: rackbill.plugin.v1.Provisioner.GameTaskAction:output_type -> rackbill.plugin.v1.GameTaskActionResponse
+	93,  // 202: rackbill.plugin.v1.Provisioner.ListGameAllocations:output_type -> rackbill.plugin.v1.GameAllocationsResponse
+	95,  // 203: rackbill.plugin.v1.Provisioner.GameAllocationAction:output_type -> rackbill.plugin.v1.GameAllocationActionResponse
+	99,  // 204: rackbill.plugin.v1.Provisioner.ListGameUsers:output_type -> rackbill.plugin.v1.GameUsersResponse
+	101, // 205: rackbill.plugin.v1.Provisioner.GameUserAction:output_type -> rackbill.plugin.v1.GameUserActionResponse
+	103, // 206: rackbill.plugin.v1.Provisioner.GetGameStartup:output_type -> rackbill.plugin.v1.GameStartupResponse
+	105, // 207: rackbill.plugin.v1.Provisioner.SetGameVariable:output_type -> rackbill.plugin.v1.GameVariableSetResponse
+	61,  // 208: rackbill.plugin.v1.Provisioner.UpdateGameSettings:output_type -> rackbill.plugin.v1.GameAck
+	109, // 209: rackbill.plugin.v1.Provisioner.ListGameActivity:output_type -> rackbill.plugin.v1.GameActivityResponse
+	12,  // 210: rackbill.plugin.v1.Provisioner.EditServiceLicenseAllowlist:output_type -> rackbill.plugin.v1.ServiceActionResponse
+	153, // [153:211] is the sub-list for method output_type
+	95,  // [95:153] is the sub-list for method input_type
+	95,  // [95:95] is the sub-list for extension type_name
+	95,  // [95:95] is the sub-list for extension extendee
+	0,   // [0:95] is the sub-list for field type_name
 }
 
 func init() { file_plugin_proto_provisioner_proto_init() }
@@ -9527,13 +9616,14 @@ func file_plugin_proto_provisioner_proto_init() {
 	file_plugin_proto_provisioner_proto_msgTypes[54].OneofWrappers = []any{}
 	file_plugin_proto_provisioner_proto_msgTypes[55].OneofWrappers = []any{}
 	file_plugin_proto_provisioner_proto_msgTypes[56].OneofWrappers = []any{}
+	file_plugin_proto_provisioner_proto_msgTypes[110].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugin_proto_provisioner_proto_rawDesc), len(file_plugin_proto_provisioner_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   137,
+			NumMessages:   138,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

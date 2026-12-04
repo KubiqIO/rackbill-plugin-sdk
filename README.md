@@ -221,6 +221,12 @@ The agent checks account permissions and service scope before dispatch. Keep
 provider credentials and staff metadata inside the plugin. Use authenticated
 reads that avoid registering an IP or generating a validation event.
 
+Provisioners that also support staff edits can set `SupportsLicenseAllowlists`
+and implement `sdk.LicenseAllowlistEditor` (contract 18). Each call changes one
+entry in `allowed_ips` or `allowed_networks`. `Previous` identifies the stored
+entry to remove or replace. Set only `Value` to add an entry. Apply the change
+to the provider’s current list and return success after confirming the update.
+
 ## Serving several kinds from one binary
 
 Integrations come in sets — a provisioner and the usage source that meters

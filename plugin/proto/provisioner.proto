@@ -147,6 +147,9 @@ service Provisioner {
   rpc SetGameVariable(GameVariableSetRequest) returns (GameVariableSetResponse);
   rpc UpdateGameSettings(GameSettingsRequest) returns (GameAck);
   rpc ListGameActivity(GameActivityRequest) returns (GameActivityResponse);
+
+  // Staff edits to a single allowed IP address or network (supports_license_allowlists).
+  rpc EditServiceLicenseAllowlist(ServiceLicenseAllowlistRequest) returns (ServiceActionResponse);
 }
 
 message DescribeProvisionerRequest {}
@@ -282,6 +285,7 @@ message DescribeProvisionerResponse {
   bool supports_boot_modes = 29;       // GetVMBootMode / SetVMBootMode
   bool supports_iso_images = 30;       // VMISOAction (implies supports_boot_modes)
   bool supports_license = 31;
+  bool supports_license_allowlists = 32;
 }
 
 // --- backup capability -------------------------------------------------------
@@ -1197,4 +1201,11 @@ message GameActivityResponse {
   repeated GameActivity entries = 1;
   int32 page = 2;
   int32 total_pages = 3;
+}
+
+message ServiceLicenseAllowlistRequest {
+  ServiceActionRequest service = 1;
+  string list = 2;
+  optional string previous = 3;
+  optional string value = 4;
 }

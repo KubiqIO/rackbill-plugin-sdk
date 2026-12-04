@@ -19,63 +19,64 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Provisioner_DescribeProvisioner_FullMethodName     = "/rackbill.plugin.v1.Provisioner/DescribeProvisioner"
-	Provisioner_Provision_FullMethodName               = "/rackbill.plugin.v1.Provisioner/Provision"
-	Provisioner_SuspendService_FullMethodName          = "/rackbill.plugin.v1.Provisioner/SuspendService"
-	Provisioner_UnsuspendService_FullMethodName        = "/rackbill.plugin.v1.Provisioner/UnsuspendService"
-	Provisioner_TerminateService_FullMethodName        = "/rackbill.plugin.v1.Provisioner/TerminateService"
-	Provisioner_RenewService_FullMethodName            = "/rackbill.plugin.v1.Provisioner/RenewService"
-	Provisioner_GetVMState_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GetVMState"
-	Provisioner_VMPowerAction_FullMethodName           = "/rackbill.plugin.v1.Provisioner/VMPowerAction"
-	Provisioner_GetVMMetrics_FullMethodName            = "/rackbill.plugin.v1.Provisioner/GetVMMetrics"
-	Provisioner_GetVMConsole_FullMethodName            = "/rackbill.plugin.v1.Provisioner/GetVMConsole"
-	Provisioner_ResetVMPassword_FullMethodName         = "/rackbill.plugin.v1.Provisioner/ResetVMPassword"
-	Provisioner_ReinstallVM_FullMethodName             = "/rackbill.plugin.v1.Provisioner/ReinstallVM"
-	Provisioner_SetVMHostname_FullMethodName           = "/rackbill.plugin.v1.Provisioner/SetVMHostname"
-	Provisioner_GetVMNetwork_FullMethodName            = "/rackbill.plugin.v1.Provisioner/GetVMNetwork"
-	Provisioner_SetVMReverseDNS_FullMethodName         = "/rackbill.plugin.v1.Provisioner/SetVMReverseDNS"
-	Provisioner_GetVMGroups_FullMethodName             = "/rackbill.plugin.v1.Provisioner/GetVMGroups"
-	Provisioner_SetVMGroup_FullMethodName              = "/rackbill.plugin.v1.Provisioner/SetVMGroup"
-	Provisioner_GetVMPrivateNetworks_FullMethodName    = "/rackbill.plugin.v1.Provisioner/GetVMPrivateNetworks"
-	Provisioner_VMPrivateNetworkAction_FullMethodName  = "/rackbill.plugin.v1.Provisioner/VMPrivateNetworkAction"
-	Provisioner_GetVMBackups_FullMethodName            = "/rackbill.plugin.v1.Provisioner/GetVMBackups"
-	Provisioner_VMBackupAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/VMBackupAction"
-	Provisioner_GetVMBootMode_FullMethodName           = "/rackbill.plugin.v1.Provisioner/GetVMBootMode"
-	Provisioner_SetVMBootMode_FullMethodName           = "/rackbill.plugin.v1.Provisioner/SetVMBootMode"
-	Provisioner_VMISOAction_FullMethodName             = "/rackbill.plugin.v1.Provisioner/VMISOAction"
-	Provisioner_BackupService_FullMethodName           = "/rackbill.plugin.v1.Provisioner/BackupService"
-	Provisioner_RestoreService_FullMethodName          = "/rackbill.plugin.v1.Provisioner/RestoreService"
-	Provisioner_GetServiceBackupJob_FullMethodName     = "/rackbill.plugin.v1.Provisioner/GetServiceBackupJob"
-	Provisioner_GetNodeCapacity_FullMethodName         = "/rackbill.plugin.v1.Provisioner/GetNodeCapacity"
-	Provisioner_ListConfigOptions_FullMethodName       = "/rackbill.plugin.v1.Provisioner/ListConfigOptions"
-	Provisioner_GetPanelLogin_FullMethodName           = "/rackbill.plugin.v1.Provisioner/GetPanelLogin"
-	Provisioner_GetPanelUsage_FullMethodName           = "/rackbill.plugin.v1.Provisioner/GetPanelUsage"
-	Provisioner_GetServiceLicense_FullMethodName       = "/rackbill.plugin.v1.Provisioner/GetServiceLicense"
-	Provisioner_GetServiceLicenseChecks_FullMethodName = "/rackbill.plugin.v1.Provisioner/GetServiceLicenseChecks"
-	Provisioner_GetServiceLicenseUsage_FullMethodName  = "/rackbill.plugin.v1.Provisioner/GetServiceLicenseUsage"
-	Provisioner_ResetServiceLicenseIPs_FullMethodName  = "/rackbill.plugin.v1.Provisioner/ResetServiceLicenseIPs"
-	Provisioner_GetGameServer_FullMethodName           = "/rackbill.plugin.v1.Provisioner/GetGameServer"
-	Provisioner_GetGameConsole_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GetGameConsole"
-	Provisioner_SendGameCommand_FullMethodName         = "/rackbill.plugin.v1.Provisioner/SendGameCommand"
-	Provisioner_ListGameFiles_FullMethodName           = "/rackbill.plugin.v1.Provisioner/ListGameFiles"
-	Provisioner_ReadGameFile_FullMethodName            = "/rackbill.plugin.v1.Provisioner/ReadGameFile"
-	Provisioner_WriteGameFile_FullMethodName           = "/rackbill.plugin.v1.Provisioner/WriteGameFile"
-	Provisioner_GameFileAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GameFileAction"
-	Provisioner_ListGameBackups_FullMethodName         = "/rackbill.plugin.v1.Provisioner/ListGameBackups"
-	Provisioner_GameBackupAction_FullMethodName        = "/rackbill.plugin.v1.Provisioner/GameBackupAction"
-	Provisioner_ListGameDatabases_FullMethodName       = "/rackbill.plugin.v1.Provisioner/ListGameDatabases"
-	Provisioner_GameDatabaseAction_FullMethodName      = "/rackbill.plugin.v1.Provisioner/GameDatabaseAction"
-	Provisioner_ListGameSchedules_FullMethodName       = "/rackbill.plugin.v1.Provisioner/ListGameSchedules"
-	Provisioner_GameScheduleAction_FullMethodName      = "/rackbill.plugin.v1.Provisioner/GameScheduleAction"
-	Provisioner_GameTaskAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GameTaskAction"
-	Provisioner_ListGameAllocations_FullMethodName     = "/rackbill.plugin.v1.Provisioner/ListGameAllocations"
-	Provisioner_GameAllocationAction_FullMethodName    = "/rackbill.plugin.v1.Provisioner/GameAllocationAction"
-	Provisioner_ListGameUsers_FullMethodName           = "/rackbill.plugin.v1.Provisioner/ListGameUsers"
-	Provisioner_GameUserAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GameUserAction"
-	Provisioner_GetGameStartup_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GetGameStartup"
-	Provisioner_SetGameVariable_FullMethodName         = "/rackbill.plugin.v1.Provisioner/SetGameVariable"
-	Provisioner_UpdateGameSettings_FullMethodName      = "/rackbill.plugin.v1.Provisioner/UpdateGameSettings"
-	Provisioner_ListGameActivity_FullMethodName        = "/rackbill.plugin.v1.Provisioner/ListGameActivity"
+	Provisioner_DescribeProvisioner_FullMethodName         = "/rackbill.plugin.v1.Provisioner/DescribeProvisioner"
+	Provisioner_Provision_FullMethodName                   = "/rackbill.plugin.v1.Provisioner/Provision"
+	Provisioner_SuspendService_FullMethodName              = "/rackbill.plugin.v1.Provisioner/SuspendService"
+	Provisioner_UnsuspendService_FullMethodName            = "/rackbill.plugin.v1.Provisioner/UnsuspendService"
+	Provisioner_TerminateService_FullMethodName            = "/rackbill.plugin.v1.Provisioner/TerminateService"
+	Provisioner_RenewService_FullMethodName                = "/rackbill.plugin.v1.Provisioner/RenewService"
+	Provisioner_GetVMState_FullMethodName                  = "/rackbill.plugin.v1.Provisioner/GetVMState"
+	Provisioner_VMPowerAction_FullMethodName               = "/rackbill.plugin.v1.Provisioner/VMPowerAction"
+	Provisioner_GetVMMetrics_FullMethodName                = "/rackbill.plugin.v1.Provisioner/GetVMMetrics"
+	Provisioner_GetVMConsole_FullMethodName                = "/rackbill.plugin.v1.Provisioner/GetVMConsole"
+	Provisioner_ResetVMPassword_FullMethodName             = "/rackbill.plugin.v1.Provisioner/ResetVMPassword"
+	Provisioner_ReinstallVM_FullMethodName                 = "/rackbill.plugin.v1.Provisioner/ReinstallVM"
+	Provisioner_SetVMHostname_FullMethodName               = "/rackbill.plugin.v1.Provisioner/SetVMHostname"
+	Provisioner_GetVMNetwork_FullMethodName                = "/rackbill.plugin.v1.Provisioner/GetVMNetwork"
+	Provisioner_SetVMReverseDNS_FullMethodName             = "/rackbill.plugin.v1.Provisioner/SetVMReverseDNS"
+	Provisioner_GetVMGroups_FullMethodName                 = "/rackbill.plugin.v1.Provisioner/GetVMGroups"
+	Provisioner_SetVMGroup_FullMethodName                  = "/rackbill.plugin.v1.Provisioner/SetVMGroup"
+	Provisioner_GetVMPrivateNetworks_FullMethodName        = "/rackbill.plugin.v1.Provisioner/GetVMPrivateNetworks"
+	Provisioner_VMPrivateNetworkAction_FullMethodName      = "/rackbill.plugin.v1.Provisioner/VMPrivateNetworkAction"
+	Provisioner_GetVMBackups_FullMethodName                = "/rackbill.plugin.v1.Provisioner/GetVMBackups"
+	Provisioner_VMBackupAction_FullMethodName              = "/rackbill.plugin.v1.Provisioner/VMBackupAction"
+	Provisioner_GetVMBootMode_FullMethodName               = "/rackbill.plugin.v1.Provisioner/GetVMBootMode"
+	Provisioner_SetVMBootMode_FullMethodName               = "/rackbill.plugin.v1.Provisioner/SetVMBootMode"
+	Provisioner_VMISOAction_FullMethodName                 = "/rackbill.plugin.v1.Provisioner/VMISOAction"
+	Provisioner_BackupService_FullMethodName               = "/rackbill.plugin.v1.Provisioner/BackupService"
+	Provisioner_RestoreService_FullMethodName              = "/rackbill.plugin.v1.Provisioner/RestoreService"
+	Provisioner_GetServiceBackupJob_FullMethodName         = "/rackbill.plugin.v1.Provisioner/GetServiceBackupJob"
+	Provisioner_GetNodeCapacity_FullMethodName             = "/rackbill.plugin.v1.Provisioner/GetNodeCapacity"
+	Provisioner_ListConfigOptions_FullMethodName           = "/rackbill.plugin.v1.Provisioner/ListConfigOptions"
+	Provisioner_GetPanelLogin_FullMethodName               = "/rackbill.plugin.v1.Provisioner/GetPanelLogin"
+	Provisioner_GetPanelUsage_FullMethodName               = "/rackbill.plugin.v1.Provisioner/GetPanelUsage"
+	Provisioner_GetServiceLicense_FullMethodName           = "/rackbill.plugin.v1.Provisioner/GetServiceLicense"
+	Provisioner_GetServiceLicenseChecks_FullMethodName     = "/rackbill.plugin.v1.Provisioner/GetServiceLicenseChecks"
+	Provisioner_GetServiceLicenseUsage_FullMethodName      = "/rackbill.plugin.v1.Provisioner/GetServiceLicenseUsage"
+	Provisioner_ResetServiceLicenseIPs_FullMethodName      = "/rackbill.plugin.v1.Provisioner/ResetServiceLicenseIPs"
+	Provisioner_GetGameServer_FullMethodName               = "/rackbill.plugin.v1.Provisioner/GetGameServer"
+	Provisioner_GetGameConsole_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GetGameConsole"
+	Provisioner_SendGameCommand_FullMethodName             = "/rackbill.plugin.v1.Provisioner/SendGameCommand"
+	Provisioner_ListGameFiles_FullMethodName               = "/rackbill.plugin.v1.Provisioner/ListGameFiles"
+	Provisioner_ReadGameFile_FullMethodName                = "/rackbill.plugin.v1.Provisioner/ReadGameFile"
+	Provisioner_WriteGameFile_FullMethodName               = "/rackbill.plugin.v1.Provisioner/WriteGameFile"
+	Provisioner_GameFileAction_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GameFileAction"
+	Provisioner_ListGameBackups_FullMethodName             = "/rackbill.plugin.v1.Provisioner/ListGameBackups"
+	Provisioner_GameBackupAction_FullMethodName            = "/rackbill.plugin.v1.Provisioner/GameBackupAction"
+	Provisioner_ListGameDatabases_FullMethodName           = "/rackbill.plugin.v1.Provisioner/ListGameDatabases"
+	Provisioner_GameDatabaseAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GameDatabaseAction"
+	Provisioner_ListGameSchedules_FullMethodName           = "/rackbill.plugin.v1.Provisioner/ListGameSchedules"
+	Provisioner_GameScheduleAction_FullMethodName          = "/rackbill.plugin.v1.Provisioner/GameScheduleAction"
+	Provisioner_GameTaskAction_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GameTaskAction"
+	Provisioner_ListGameAllocations_FullMethodName         = "/rackbill.plugin.v1.Provisioner/ListGameAllocations"
+	Provisioner_GameAllocationAction_FullMethodName        = "/rackbill.plugin.v1.Provisioner/GameAllocationAction"
+	Provisioner_ListGameUsers_FullMethodName               = "/rackbill.plugin.v1.Provisioner/ListGameUsers"
+	Provisioner_GameUserAction_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GameUserAction"
+	Provisioner_GetGameStartup_FullMethodName              = "/rackbill.plugin.v1.Provisioner/GetGameStartup"
+	Provisioner_SetGameVariable_FullMethodName             = "/rackbill.plugin.v1.Provisioner/SetGameVariable"
+	Provisioner_UpdateGameSettings_FullMethodName          = "/rackbill.plugin.v1.Provisioner/UpdateGameSettings"
+	Provisioner_ListGameActivity_FullMethodName            = "/rackbill.plugin.v1.Provisioner/ListGameActivity"
+	Provisioner_EditServiceLicenseAllowlist_FullMethodName = "/rackbill.plugin.v1.Provisioner/EditServiceLicenseAllowlist"
 )
 
 // ProvisionerClient is the client API for Provisioner service.
@@ -217,6 +218,8 @@ type ProvisionerClient interface {
 	SetGameVariable(ctx context.Context, in *GameVariableSetRequest, opts ...grpc.CallOption) (*GameVariableSetResponse, error)
 	UpdateGameSettings(ctx context.Context, in *GameSettingsRequest, opts ...grpc.CallOption) (*GameAck, error)
 	ListGameActivity(ctx context.Context, in *GameActivityRequest, opts ...grpc.CallOption) (*GameActivityResponse, error)
+	// Staff edits to a single allowed IP address or network (supports_license_allowlists).
+	EditServiceLicenseAllowlist(ctx context.Context, in *ServiceLicenseAllowlistRequest, opts ...grpc.CallOption) (*ServiceActionResponse, error)
 }
 
 type provisionerClient struct {
@@ -797,6 +800,16 @@ func (c *provisionerClient) ListGameActivity(ctx context.Context, in *GameActivi
 	return out, nil
 }
 
+func (c *provisionerClient) EditServiceLicenseAllowlist(ctx context.Context, in *ServiceLicenseAllowlistRequest, opts ...grpc.CallOption) (*ServiceActionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceActionResponse)
+	err := c.cc.Invoke(ctx, Provisioner_EditServiceLicenseAllowlist_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProvisionerServer is the server API for Provisioner service.
 // All implementations must embed UnimplementedProvisionerServer
 // for forward compatibility.
@@ -936,6 +949,8 @@ type ProvisionerServer interface {
 	SetGameVariable(context.Context, *GameVariableSetRequest) (*GameVariableSetResponse, error)
 	UpdateGameSettings(context.Context, *GameSettingsRequest) (*GameAck, error)
 	ListGameActivity(context.Context, *GameActivityRequest) (*GameActivityResponse, error)
+	// Staff edits to a single allowed IP address or network (supports_license_allowlists).
+	EditServiceLicenseAllowlist(context.Context, *ServiceLicenseAllowlistRequest) (*ServiceActionResponse, error)
 	mustEmbedUnimplementedProvisionerServer()
 }
 
@@ -1116,6 +1131,9 @@ func (UnimplementedProvisionerServer) UpdateGameSettings(context.Context, *GameS
 }
 func (UnimplementedProvisionerServer) ListGameActivity(context.Context, *GameActivityRequest) (*GameActivityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListGameActivity not implemented")
+}
+func (UnimplementedProvisionerServer) EditServiceLicenseAllowlist(context.Context, *ServiceLicenseAllowlistRequest) (*ServiceActionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EditServiceLicenseAllowlist not implemented")
 }
 func (UnimplementedProvisionerServer) mustEmbedUnimplementedProvisionerServer() {}
 func (UnimplementedProvisionerServer) testEmbeddedByValue()                     {}
@@ -2164,6 +2182,24 @@ func _Provisioner_ListGameActivity_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Provisioner_EditServiceLicenseAllowlist_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ServiceLicenseAllowlistRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProvisionerServer).EditServiceLicenseAllowlist(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Provisioner_EditServiceLicenseAllowlist_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProvisionerServer).EditServiceLicenseAllowlist(ctx, req.(*ServiceLicenseAllowlistRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Provisioner_ServiceDesc is the grpc.ServiceDesc for Provisioner service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2398,6 +2434,10 @@ var Provisioner_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListGameActivity",
 			Handler:    _Provisioner_ListGameActivity_Handler,
+		},
+		{
+			MethodName: "EditServiceLicenseAllowlist",
+			Handler:    _Provisioner_EditServiceLicenseAllowlist_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

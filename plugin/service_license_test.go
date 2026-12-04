@@ -15,10 +15,12 @@ type licenseProvider struct {
 	details  LicenseDetails
 	checks   LicenseCheckPage
 	from, to time.Time
+	edit     LicenseAllowlistEdit
+	editErr  error
 }
 
 func (p *licenseProvider) Describe(context.Context) (ProvisionerInfo, error) {
-	return ProvisionerInfo{Name: "license", SupportsLicense: true}, nil
+	return ProvisionerInfo{Name: "license", SupportsLicense: true, SupportsLicenseAllowlists: true}, nil
 }
 func (p *licenseProvider) ServiceLicense(_ context.Context, ref ServiceActionInput) (LicenseDetails, error) {
 	p.action = ref
@@ -38,6 +40,11 @@ func (p *licenseProvider) ResetLicenseIPs(_ context.Context, ref ServiceActionIn
 	return ServiceActionResult{Status: ProvisionSucceeded}, nil
 }
 
+func (p *licenseProvider) EditLicenseAllowlist(_ context.Context, ref ServiceActionInput, edit LicenseAllowlistEdit) (ServiceActionResult, error) {
+	p.action, p.edit = ref, edit
+	return ServiceActionResult{Status: ProvisionSucceeded}, p.editErr
+}
+
 func TestServiceLicenseRPCRoundTrip(t *testing.T) {
 	denied, next, stamp := false, int32(3), "2026-12-01T00:00:00Z"
 	samples, failures := int32(5), int32(0)
@@ -55,7 +62,7 @@ func TestServiceLicenseRPCRoundTrip(t *testing.T) {
 	}, NextPage: &next}}
 	client := ProvisionerClient(dialProvisionerRPC(t, p))
 	info, err := client.Describe(t.Context())
-	if err != nil || !info.SupportsLicense {
+	if err != nil || !info.SupportsLicense || !info.SupportsLicenseAllowlists {
 		t.Fatalf("describe %+v, error %v", info, err)
 	}
 	m := client.(LicenseManager)
@@ -82,6 +89,27 @@ func TestServiceLicenseRPCRoundTrip(t *testing.T) {
 		t.Fatalf("reset %+v, error %v", res, err)
 	}
 	older := ProvisionerClient(dialProvisionerRPC(t, &lifecycleProvisioner{})).(LicenseManager)
+	editor := client.(LicenseAllowlistEditor)
+	old, replacement, empty := "192.0.2.1", "192.0.2.2", ""
+	for _, edit := range []LicenseAllowlistEdit{
+		{List: LicenseAllowlistIPs, Value: &old},
+		{List: LicenseAllowlistIPs, Previous: &old, Value: &replacement},
+		{List: LicenseAllowlistNetworks, Previous: &empty},
+	} {
+		res, err := editor.EditLicenseAllowlist(t.Context(), ref, edit)
+		if err != nil || res.Status != ProvisionSucceeded || !reflect.DeepEqual(p.action, ref) || !reflect.DeepEqual(p.edit, edit) {
+			t.Fatalf("allowlist result %+v, edit %+v, error %v", res, p.edit, err)
+		}
+	}
+	p.editErr = Refused("Already present.")
+	if _, err := editor.EditLicenseAllowlist(t.Context(), ref, p.edit); err == nil {
+		t.Fatal("expected a refusal")
+	} else if reason, ok := IsRefused(err); !ok || reason != "Already present." {
+		t.Fatalf("allowlist refusal %v", err)
+	}
+	if _, err := older.(LicenseAllowlistEditor).EditLicenseAllowlist(t.Context(), ref, p.edit); status.Code(err) != codes.Unimplemented {
+		t.Fatalf("legacy allowlist provider error %v", err)
+	}
 	if _, err := older.ServiceLicense(t.Context(), ref); status.Code(err) != codes.Unimplemented {
 		t.Fatalf("unsupported provider: %v", err)
 	}
