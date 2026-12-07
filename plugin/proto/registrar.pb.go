@@ -21,6 +21,223 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type RegistrarDomainRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	ServiceId     string                 `protobuf:"bytes,2,opt,name=service_id,json=serviceId,proto3" json:"service_id,omitempty"`
+	Domain        string                 `protobuf:"bytes,3,opt,name=domain,proto3" json:"domain,omitempty"`
+	Config        map[string]string      `protobuf:"bytes,4,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegistrarDomainRequest) Reset() {
+	*x = RegistrarDomainRequest{}
+	mi := &file_plugin_proto_registrar_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegistrarDomainRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegistrarDomainRequest) ProtoMessage() {}
+
+func (x *RegistrarDomainRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_registrar_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegistrarDomainRequest.ProtoReflect.Descriptor instead.
+func (*RegistrarDomainRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RegistrarDomainRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *RegistrarDomainRequest) GetServiceId() string {
+	if x != nil {
+		return x.ServiceId
+	}
+	return ""
+}
+
+func (x *RegistrarDomainRequest) GetDomain() string {
+	if x != nil {
+		return x.Domain
+	}
+	return ""
+}
+
+func (x *RegistrarDomainRequest) GetConfig() map[string]string {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+type TransferCodeResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Exactly one of a directly returned code or registrar delivery to its contact.
+	Code          string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	SentToContact bool   `protobuf:"varint,2,opt,name=sent_to_contact,json=sentToContact,proto3" json:"sent_to_contact,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferCodeResponse) Reset() {
+	*x = TransferCodeResponse{}
+	mi := &file_plugin_proto_registrar_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferCodeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferCodeResponse) ProtoMessage() {}
+
+func (x *TransferCodeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_registrar_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferCodeResponse.ProtoReflect.Descriptor instead.
+func (*TransferCodeResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *TransferCodeResponse) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *TransferCodeResponse) GetSentToContact() bool {
+	if x != nil {
+		return x.SentToContact
+	}
+	return false
+}
+
+type SetWhoisPrivacyRequest struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Domain        *RegistrarDomainRequest `protobuf:"bytes,1,opt,name=domain,proto3" json:"domain,omitempty"`
+	Enabled       bool                    `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWhoisPrivacyRequest) Reset() {
+	*x = SetWhoisPrivacyRequest{}
+	mi := &file_plugin_proto_registrar_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWhoisPrivacyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWhoisPrivacyRequest) ProtoMessage() {}
+
+func (x *SetWhoisPrivacyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_registrar_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWhoisPrivacyRequest.ProtoReflect.Descriptor instead.
+func (*SetWhoisPrivacyRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SetWhoisPrivacyRequest) GetDomain() *RegistrarDomainRequest {
+	if x != nil {
+		return x.Domain
+	}
+	return nil
+}
+
+func (x *SetWhoisPrivacyRequest) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+type WhoisPrivacyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WhoisPrivacyResponse) Reset() {
+	*x = WhoisPrivacyResponse{}
+	mi := &file_plugin_proto_registrar_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WhoisPrivacyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WhoisPrivacyResponse) ProtoMessage() {}
+
+func (x *WhoisPrivacyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_registrar_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WhoisPrivacyResponse.ProtoReflect.Descriptor instead.
+func (*WhoisPrivacyResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *WhoisPrivacyResponse) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
 type DescribeRegistrarRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -29,7 +246,7 @@ type DescribeRegistrarRequest struct {
 
 func (x *DescribeRegistrarRequest) Reset() {
 	*x = DescribeRegistrarRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[0]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -41,7 +258,7 @@ func (x *DescribeRegistrarRequest) String() string {
 func (*DescribeRegistrarRequest) ProtoMessage() {}
 
 func (x *DescribeRegistrarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[0]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -54,30 +271,33 @@ func (x *DescribeRegistrarRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DescribeRegistrarRequest.ProtoReflect.Descriptor instead.
 func (*DescribeRegistrarRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{0}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{4}
 }
 
 type DescribeRegistrarResponse struct {
-	state                protoimpl.MessageState `protogen:"open.v1"`
-	Name                 string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // machine name, e.g. "namesilo"
-	DisplayName          string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Version              string                 `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
-	Tlds                 []string               `protobuf:"bytes,4,rep,name=tlds,proto3" json:"tlds,omitempty"` // without dots: "com", "net", ...
-	SupportsTransfers    bool                   `protobuf:"varint,5,opt,name=supports_transfers,json=supportsTransfers,proto3" json:"supports_transfers,omitempty"`
-	SupportsDnssec       bool                   `protobuf:"varint,6,opt,name=supports_dnssec,json=supportsDnssec,proto3" json:"supports_dnssec,omitempty"`
-	SupportsWhoisPrivacy bool                   `protobuf:"varint,7,opt,name=supports_whois_privacy,json=supportsWhoisPrivacy,proto3" json:"supports_whois_privacy,omitempty"`
-	ConfigFields         []*ConfigField         `protobuf:"bytes,8,rep,name=config_fields,json=configFields,proto3" json:"config_fields,omitempty"`                             // product-level settings (tld, ...)
-	Maturity             string                 `protobuf:"bytes,9,opt,name=maturity,proto3" json:"maturity,omitempty"`                                                         // "dev" | "alpha" | "beta" | "stable"; empty = alpha (see gateway.proto)
-	SupportsTldPrices    bool                   `protobuf:"varint,10,opt,name=supports_tld_prices,json=supportsTldPrices,proto3" json:"supports_tld_prices,omitempty"`          // ListTLDPrices works
-	MaxRegistrationYears int32                  `protobuf:"varint,12,opt,name=max_registration_years,json=maxRegistrationYears,proto3" json:"max_registration_years,omitempty"` // initial registration limit; zero means one year
-	SupportsDnsHosting   bool                   `protobuf:"varint,11,opt,name=supports_dns_hosting,json=supportsDnsHosting,proto3" json:"supports_dns_hosting,omitempty"`       // ListZoneRecords, PutZone, DeleteZone work
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Name                  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // machine name, e.g. "namesilo"
+	DisplayName           string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Version               string                 `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
+	Tlds                  []string               `protobuf:"bytes,4,rep,name=tlds,proto3" json:"tlds,omitempty"` // without dots: "com", "net", ...
+	SupportsTransfers     bool                   `protobuf:"varint,5,opt,name=supports_transfers,json=supportsTransfers,proto3" json:"supports_transfers,omitempty"`
+	SupportsDnssec        bool                   `protobuf:"varint,6,opt,name=supports_dnssec,json=supportsDnssec,proto3" json:"supports_dnssec,omitempty"`
+	SupportsWhoisPrivacy  bool                   `protobuf:"varint,7,opt,name=supports_whois_privacy,json=supportsWhoisPrivacy,proto3" json:"supports_whois_privacy,omitempty"`
+	ConfigFields          []*ConfigField         `protobuf:"bytes,8,rep,name=config_fields,json=configFields,proto3" json:"config_fields,omitempty"`                             // product-level settings (tld, ...)
+	Maturity              string                 `protobuf:"bytes,9,opt,name=maturity,proto3" json:"maturity,omitempty"`                                                         // "dev" | "alpha" | "beta" | "stable"; empty = alpha (see gateway.proto)
+	SupportsTldPrices     bool                   `protobuf:"varint,10,opt,name=supports_tld_prices,json=supportsTldPrices,proto3" json:"supports_tld_prices,omitempty"`          // ListTLDPrices works
+	MaxRegistrationYears  int32                  `protobuf:"varint,12,opt,name=max_registration_years,json=maxRegistrationYears,proto3" json:"max_registration_years,omitempty"` // initial registration limit; zero means one year
+	SupportsTransferCode  bool                   `protobuf:"varint,13,opt,name=supports_transfer_code,json=supportsTransferCode,proto3" json:"supports_transfer_code,omitempty"`
+	ManagesWhoisPrivacy   bool                   `protobuf:"varint,14,opt,name=manages_whois_privacy,json=managesWhoisPrivacy,proto3" json:"manages_whois_privacy,omitempty"`
+	SupportsPrivacyChoice bool                   `protobuf:"varint,15,opt,name=supports_privacy_choice,json=supportsPrivacyChoice,proto3" json:"supports_privacy_choice,omitempty"`
+	SupportsDnsHosting    bool                   `protobuf:"varint,11,opt,name=supports_dns_hosting,json=supportsDnsHosting,proto3" json:"supports_dns_hosting,omitempty"` // ListZoneRecords, PutZone, DeleteZone work
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *DescribeRegistrarResponse) Reset() {
 	*x = DescribeRegistrarResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[1]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -89,7 +309,7 @@ func (x *DescribeRegistrarResponse) String() string {
 func (*DescribeRegistrarResponse) ProtoMessage() {}
 
 func (x *DescribeRegistrarResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[1]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -102,7 +322,7 @@ func (x *DescribeRegistrarResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DescribeRegistrarResponse.ProtoReflect.Descriptor instead.
 func (*DescribeRegistrarResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{1}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DescribeRegistrarResponse) GetName() string {
@@ -182,6 +402,27 @@ func (x *DescribeRegistrarResponse) GetMaxRegistrationYears() int32 {
 	return 0
 }
 
+func (x *DescribeRegistrarResponse) GetSupportsTransferCode() bool {
+	if x != nil {
+		return x.SupportsTransferCode
+	}
+	return false
+}
+
+func (x *DescribeRegistrarResponse) GetManagesWhoisPrivacy() bool {
+	if x != nil {
+		return x.ManagesWhoisPrivacy
+	}
+	return false
+}
+
+func (x *DescribeRegistrarResponse) GetSupportsPrivacyChoice() bool {
+	if x != nil {
+		return x.SupportsPrivacyChoice
+	}
+	return false
+}
+
 func (x *DescribeRegistrarResponse) GetSupportsDnsHosting() bool {
 	if x != nil {
 		return x.SupportsDnsHosting
@@ -200,7 +441,7 @@ type CheckAvailabilityRequest struct {
 
 func (x *CheckAvailabilityRequest) Reset() {
 	*x = CheckAvailabilityRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[2]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -212,7 +453,7 @@ func (x *CheckAvailabilityRequest) String() string {
 func (*CheckAvailabilityRequest) ProtoMessage() {}
 
 func (x *CheckAvailabilityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[2]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -225,7 +466,7 @@ func (x *CheckAvailabilityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckAvailabilityRequest.ProtoReflect.Descriptor instead.
 func (*CheckAvailabilityRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{2}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CheckAvailabilityRequest) GetTenantId() string {
@@ -259,7 +500,7 @@ type CheckAvailabilityResponse struct {
 
 func (x *CheckAvailabilityResponse) Reset() {
 	*x = CheckAvailabilityResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[3]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -271,7 +512,7 @@ func (x *CheckAvailabilityResponse) String() string {
 func (*CheckAvailabilityResponse) ProtoMessage() {}
 
 func (x *CheckAvailabilityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[3]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -284,7 +525,7 @@ func (x *CheckAvailabilityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckAvailabilityResponse.ProtoReflect.Descriptor instead.
 func (*CheckAvailabilityResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{3}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CheckAvailabilityResponse) GetAvailable() bool {
@@ -312,13 +553,14 @@ type RegisterDomainRequest struct {
 	Nameservers   []string               `protobuf:"bytes,5,rep,name=nameservers,proto3" json:"nameservers,omitempty"` // empty = registrar defaults
 	Contact       map[string]string      `protobuf:"bytes,6,rep,name=contact,proto3" json:"contact,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Config        map[string]string      `protobuf:"bytes,7,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	WhoisPrivacy  *bool                  `protobuf:"varint,8,opt,name=whois_privacy,json=whoisPrivacy,proto3,oneof" json:"whois_privacy,omitempty"` // omitted uses the configured registrar default
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RegisterDomainRequest) Reset() {
 	*x = RegisterDomainRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[4]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -330,7 +572,7 @@ func (x *RegisterDomainRequest) String() string {
 func (*RegisterDomainRequest) ProtoMessage() {}
 
 func (x *RegisterDomainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[4]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -343,7 +585,7 @@ func (x *RegisterDomainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterDomainRequest.ProtoReflect.Descriptor instead.
 func (*RegisterDomainRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{4}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *RegisterDomainRequest) GetTenantId() string {
@@ -395,6 +637,13 @@ func (x *RegisterDomainRequest) GetConfig() map[string]string {
 	return nil
 }
 
+func (x *RegisterDomainRequest) GetWhoisPrivacy() bool {
+	if x != nil && x.WhoisPrivacy != nil {
+		return *x.WhoisPrivacy
+	}
+	return false
+}
+
 type RenewDomainRequest struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	TenantId           string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -409,7 +658,7 @@ type RenewDomainRequest struct {
 
 func (x *RenewDomainRequest) Reset() {
 	*x = RenewDomainRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[5]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -421,7 +670,7 @@ func (x *RenewDomainRequest) String() string {
 func (*RenewDomainRequest) ProtoMessage() {}
 
 func (x *RenewDomainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[5]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -434,7 +683,7 @@ func (x *RenewDomainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewDomainRequest.ProtoReflect.Descriptor instead.
 func (*RenewDomainRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{5}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RenewDomainRequest) GetTenantId() string {
@@ -487,13 +736,14 @@ type TransferDomainRequest struct {
 	AuthCode      string                 `protobuf:"bytes,4,opt,name=auth_code,json=authCode,proto3" json:"auth_code,omitempty"`
 	Contact       map[string]string      `protobuf:"bytes,5,rep,name=contact,proto3" json:"contact,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Config        map[string]string      `protobuf:"bytes,6,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	WhoisPrivacy  *bool                  `protobuf:"varint,7,opt,name=whois_privacy,json=whoisPrivacy,proto3,oneof" json:"whois_privacy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TransferDomainRequest) Reset() {
 	*x = TransferDomainRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[6]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -505,7 +755,7 @@ func (x *TransferDomainRequest) String() string {
 func (*TransferDomainRequest) ProtoMessage() {}
 
 func (x *TransferDomainRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[6]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,7 +768,7 @@ func (x *TransferDomainRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferDomainRequest.ProtoReflect.Descriptor instead.
 func (*TransferDomainRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{6}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *TransferDomainRequest) GetTenantId() string {
@@ -563,6 +813,13 @@ func (x *TransferDomainRequest) GetConfig() map[string]string {
 	return nil
 }
 
+func (x *TransferDomainRequest) GetWhoisPrivacy() bool {
+	if x != nil && x.WhoisPrivacy != nil {
+		return *x.WhoisPrivacy
+	}
+	return false
+}
+
 type SetNameserversRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
@@ -576,7 +833,7 @@ type SetNameserversRequest struct {
 
 func (x *SetNameserversRequest) Reset() {
 	*x = SetNameserversRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[7]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -588,7 +845,7 @@ func (x *SetNameserversRequest) String() string {
 func (*SetNameserversRequest) ProtoMessage() {}
 
 func (x *SetNameserversRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[7]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -601,7 +858,7 @@ func (x *SetNameserversRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetNameserversRequest.ProtoReflect.Descriptor instead.
 func (*SetNameserversRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{7}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SetNameserversRequest) GetTenantId() string {
@@ -654,7 +911,7 @@ type DomainOpResponse struct {
 
 func (x *DomainOpResponse) Reset() {
 	*x = DomainOpResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[8]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -666,7 +923,7 @@ func (x *DomainOpResponse) String() string {
 func (*DomainOpResponse) ProtoMessage() {}
 
 func (x *DomainOpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[8]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -679,7 +936,7 @@ func (x *DomainOpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DomainOpResponse.ProtoReflect.Descriptor instead.
 func (*DomainOpResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{8}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DomainOpResponse) GetStatus() string {
@@ -723,7 +980,7 @@ type GetDomainStatusRequest struct {
 
 func (x *GetDomainStatusRequest) Reset() {
 	*x = GetDomainStatusRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[9]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -735,7 +992,7 @@ func (x *GetDomainStatusRequest) String() string {
 func (*GetDomainStatusRequest) ProtoMessage() {}
 
 func (x *GetDomainStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[9]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -748,7 +1005,7 @@ func (x *GetDomainStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDomainStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetDomainStatusRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{9}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetDomainStatusRequest) GetTenantId() string {
@@ -798,7 +1055,7 @@ type DomainStatusResponse struct {
 
 func (x *DomainStatusResponse) Reset() {
 	*x = DomainStatusResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[10]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -810,7 +1067,7 @@ func (x *DomainStatusResponse) String() string {
 func (*DomainStatusResponse) ProtoMessage() {}
 
 func (x *DomainStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[10]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -823,7 +1080,7 @@ func (x *DomainStatusResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DomainStatusResponse.ProtoReflect.Descriptor instead.
 func (*DomainStatusResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{10}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *DomainStatusResponse) GetStatus() string {
@@ -866,7 +1123,7 @@ type ListTLDPricesRequest struct {
 
 func (x *ListTLDPricesRequest) Reset() {
 	*x = ListTLDPricesRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[11]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -878,7 +1135,7 @@ func (x *ListTLDPricesRequest) String() string {
 func (*ListTLDPricesRequest) ProtoMessage() {}
 
 func (x *ListTLDPricesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[11]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -891,7 +1148,7 @@ func (x *ListTLDPricesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTLDPricesRequest.ProtoReflect.Descriptor instead.
 func (*ListTLDPricesRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{11}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListTLDPricesRequest) GetTenantId() string {
@@ -923,7 +1180,7 @@ type TLDPrice struct {
 
 func (x *TLDPrice) Reset() {
 	*x = TLDPrice{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[12]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -935,7 +1192,7 @@ func (x *TLDPrice) String() string {
 func (*TLDPrice) ProtoMessage() {}
 
 func (x *TLDPrice) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[12]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -948,7 +1205,7 @@ func (x *TLDPrice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TLDPrice.ProtoReflect.Descriptor instead.
 func (*TLDPrice) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{12}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *TLDPrice) GetTld() string {
@@ -995,7 +1252,7 @@ type ListTLDPricesResponse struct {
 
 func (x *ListTLDPricesResponse) Reset() {
 	*x = ListTLDPricesResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[13]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1007,7 +1264,7 @@ func (x *ListTLDPricesResponse) String() string {
 func (*ListTLDPricesResponse) ProtoMessage() {}
 
 func (x *ListTLDPricesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[13]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1020,7 +1277,7 @@ func (x *ListTLDPricesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTLDPricesResponse.ProtoReflect.Descriptor instead.
 func (*ListTLDPricesResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{13}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListTLDPricesResponse) GetPrices() []*TLDPrice {
@@ -1047,7 +1304,7 @@ type ZoneRecord struct {
 
 func (x *ZoneRecord) Reset() {
 	*x = ZoneRecord{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[14]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1059,7 +1316,7 @@ func (x *ZoneRecord) String() string {
 func (*ZoneRecord) ProtoMessage() {}
 
 func (x *ZoneRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[14]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1072,7 +1329,7 @@ func (x *ZoneRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZoneRecord.ProtoReflect.Descriptor instead.
 func (*ZoneRecord) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{14}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ZoneRecord) GetName() string {
@@ -1122,7 +1379,7 @@ type ZoneRequest struct {
 
 func (x *ZoneRequest) Reset() {
 	*x = ZoneRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[15]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1134,7 +1391,7 @@ func (x *ZoneRequest) String() string {
 func (*ZoneRequest) ProtoMessage() {}
 
 func (x *ZoneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[15]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1147,7 +1404,7 @@ func (x *ZoneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZoneRequest.ProtoReflect.Descriptor instead.
 func (*ZoneRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{15}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ZoneRequest) GetTenantId() string {
@@ -1188,7 +1445,7 @@ type ListZoneRecordsResponse struct {
 
 func (x *ListZoneRecordsResponse) Reset() {
 	*x = ListZoneRecordsResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[16]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1200,7 +1457,7 @@ func (x *ListZoneRecordsResponse) String() string {
 func (*ListZoneRecordsResponse) ProtoMessage() {}
 
 func (x *ListZoneRecordsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[16]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1213,7 +1470,7 @@ func (x *ListZoneRecordsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListZoneRecordsResponse.ProtoReflect.Descriptor instead.
 func (*ListZoneRecordsResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{16}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListZoneRecordsResponse) GetFound() bool {
@@ -1243,7 +1500,7 @@ type PutZoneRequest struct {
 
 func (x *PutZoneRequest) Reset() {
 	*x = PutZoneRequest{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[17]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1512,7 @@ func (x *PutZoneRequest) String() string {
 func (*PutZoneRequest) ProtoMessage() {}
 
 func (x *PutZoneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[17]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1525,7 @@ func (x *PutZoneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutZoneRequest.ProtoReflect.Descriptor instead.
 func (*PutZoneRequest) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{17}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *PutZoneRequest) GetTenantId() string {
@@ -1319,7 +1576,7 @@ type ZoneOpResponse struct {
 
 func (x *ZoneOpResponse) Reset() {
 	*x = ZoneOpResponse{}
-	mi := &file_plugin_proto_registrar_proto_msgTypes[18]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1331,7 +1588,7 @@ func (x *ZoneOpResponse) String() string {
 func (*ZoneOpResponse) ProtoMessage() {}
 
 func (x *ZoneOpResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plugin_proto_registrar_proto_msgTypes[18]
+	mi := &file_plugin_proto_registrar_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1344,7 +1601,7 @@ func (x *ZoneOpResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ZoneOpResponse.ProtoReflect.Descriptor instead.
 func (*ZoneOpResponse) Descriptor() ([]byte, []int) {
-	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{18}
+	return file_plugin_proto_registrar_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ZoneOpResponse) GetStatus() string {
@@ -1372,8 +1629,25 @@ var File_plugin_proto_registrar_proto protoreflect.FileDescriptor
 
 const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\n" +
-	"\x1cplugin/proto/registrar.proto\x12\x12rackbill.plugin.v1\x1a\x1eplugin/proto/provisioner.proto\"\x1a\n" +
-	"\x18DescribeRegistrarRequest\"\x88\x04\n" +
+	"\x1cplugin/proto/registrar.proto\x12\x12rackbill.plugin.v1\x1a\x1eplugin/proto/provisioner.proto\"\xf7\x01\n" +
+	"\x16RegistrarDomainRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
+	"\n" +
+	"service_id\x18\x02 \x01(\tR\tserviceId\x12\x16\n" +
+	"\x06domain\x18\x03 \x01(\tR\x06domain\x12N\n" +
+	"\x06config\x18\x04 \x03(\v26.rackbill.plugin.v1.RegistrarDomainRequest.ConfigEntryR\x06config\x1a9\n" +
+	"\vConfigEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"R\n" +
+	"\x14TransferCodeResponse\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12&\n" +
+	"\x0fsent_to_contact\x18\x02 \x01(\bR\rsentToContact\"v\n" +
+	"\x16SetWhoisPrivacyRequest\x12B\n" +
+	"\x06domain\x18\x01 \x01(\v2*.rackbill.plugin.v1.RegistrarDomainRequestR\x06domain\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"0\n" +
+	"\x14WhoisPrivacyResponse\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\"\x1a\n" +
+	"\x18DescribeRegistrarRequest\"\xaa\x05\n" +
 	"\x19DescribeRegistrarResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x18\n" +
@@ -1386,7 +1660,10 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\bmaturity\x18\t \x01(\tR\bmaturity\x12.\n" +
 	"\x13supports_tld_prices\x18\n" +
 	" \x01(\bR\x11supportsTldPrices\x124\n" +
-	"\x16max_registration_years\x18\f \x01(\x05R\x14maxRegistrationYears\x120\n" +
+	"\x16max_registration_years\x18\f \x01(\x05R\x14maxRegistrationYears\x124\n" +
+	"\x16supports_transfer_code\x18\r \x01(\bR\x14supportsTransferCode\x122\n" +
+	"\x15manages_whois_privacy\x18\x0e \x01(\bR\x13managesWhoisPrivacy\x126\n" +
+	"\x17supports_privacy_choice\x18\x0f \x01(\bR\x15supportsPrivacyChoice\x120\n" +
 	"\x14supports_dns_hosting\x18\v \x01(\bR\x12supportsDnsHosting\"\xdc\x01\n" +
 	"\x18CheckAvailabilityRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x16\n" +
@@ -1397,7 +1674,7 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Q\n" +
 	"\x19CheckAvailabilityResponse\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xbb\x03\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xf7\x03\n" +
 	"\x15RegisterDomainRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -1406,13 +1683,15 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x05years\x18\x04 \x01(\x05R\x05years\x12 \n" +
 	"\vnameservers\x18\x05 \x03(\tR\vnameservers\x12P\n" +
 	"\acontact\x18\x06 \x03(\v26.rackbill.plugin.v1.RegisterDomainRequest.ContactEntryR\acontact\x12M\n" +
-	"\x06config\x18\a \x03(\v25.rackbill.plugin.v1.RegisterDomainRequest.ConfigEntryR\x06config\x1a:\n" +
+	"\x06config\x18\a \x03(\v25.rackbill.plugin.v1.RegisterDomainRequest.ConfigEntryR\x06config\x12(\n" +
+	"\rwhois_privacy\x18\b \x01(\bH\x00R\fwhoisPrivacy\x88\x01\x01\x1a:\n" +
 	"\fContactEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb7\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
+	"\x0e_whois_privacy\"\xb7\x02\n" +
 	"\x12RenewDomainRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -1423,7 +1702,7 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x06config\x18\x06 \x03(\v22.rackbill.plugin.v1.RenewDomainRequest.ConfigEntryR\x06config\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa0\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdc\x03\n" +
 	"\x15TransferDomainRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -1431,13 +1710,15 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x06domain\x18\x03 \x01(\tR\x06domain\x12\x1b\n" +
 	"\tauth_code\x18\x04 \x01(\tR\bauthCode\x12P\n" +
 	"\acontact\x18\x05 \x03(\v26.rackbill.plugin.v1.TransferDomainRequest.ContactEntryR\acontact\x12M\n" +
-	"\x06config\x18\x06 \x03(\v25.rackbill.plugin.v1.TransferDomainRequest.ConfigEntryR\x06config\x1a:\n" +
+	"\x06config\x18\x06 \x03(\v25.rackbill.plugin.v1.TransferDomainRequest.ConfigEntryR\x06config\x12(\n" +
+	"\rwhois_privacy\x18\a \x01(\bH\x00R\fwhoisPrivacy\x88\x01\x01\x1a:\n" +
 	"\fContactEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x97\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x10\n" +
+	"\x0e_whois_privacy\"\x97\x02\n" +
 	"\x15SetNameserversRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -1516,7 +1797,7 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x0eZoneOpResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12%\n" +
 	"\x0efailure_reason\x18\x02 \x01(\tR\rfailureReason\x12 \n" +
-	"\vnameservers\x18\x03 \x03(\tR\vnameservers2\xcb\b\n" +
+	"\vnameservers\x18\x03 \x03(\tR\vnameservers2\x8a\v\n" +
 	"\tRegistrar\x12p\n" +
 	"\x11DescribeRegistrar\x12,.rackbill.plugin.v1.DescribeRegistrarRequest\x1a-.rackbill.plugin.v1.DescribeRegistrarResponse\x12p\n" +
 	"\x11CheckAvailability\x12,.rackbill.plugin.v1.CheckAvailabilityRequest\x1a-.rackbill.plugin.v1.CheckAvailabilityResponse\x12a\n" +
@@ -1525,7 +1806,10 @@ const file_plugin_proto_registrar_proto_rawDesc = "" +
 	"\x0eTransferDomain\x12).rackbill.plugin.v1.TransferDomainRequest\x1a$.rackbill.plugin.v1.DomainOpResponse\x12a\n" +
 	"\x0eSetNameservers\x12).rackbill.plugin.v1.SetNameserversRequest\x1a$.rackbill.plugin.v1.DomainOpResponse\x12g\n" +
 	"\x0fGetDomainStatus\x12*.rackbill.plugin.v1.GetDomainStatusRequest\x1a(.rackbill.plugin.v1.DomainStatusResponse\x12d\n" +
-	"\rListTLDPrices\x12(.rackbill.plugin.v1.ListTLDPricesRequest\x1a).rackbill.plugin.v1.ListTLDPricesResponse\x12_\n" +
+	"\rListTLDPrices\x12(.rackbill.plugin.v1.ListTLDPricesRequest\x1a).rackbill.plugin.v1.ListTLDPricesResponse\x12k\n" +
+	"\x13RequestTransferCode\x12*.rackbill.plugin.v1.RegistrarDomainRequest\x1a(.rackbill.plugin.v1.TransferCodeResponse\x12g\n" +
+	"\x0fGetWhoisPrivacy\x12*.rackbill.plugin.v1.RegistrarDomainRequest\x1a(.rackbill.plugin.v1.WhoisPrivacyResponse\x12g\n" +
+	"\x0fSetWhoisPrivacy\x12*.rackbill.plugin.v1.SetWhoisPrivacyRequest\x1a(.rackbill.plugin.v1.WhoisPrivacyResponse\x12_\n" +
 	"\x0fListZoneRecords\x12\x1f.rackbill.plugin.v1.ZoneRequest\x1a+.rackbill.plugin.v1.ListZoneRecordsResponse\x12Q\n" +
 	"\aPutZone\x12\".rackbill.plugin.v1.PutZoneRequest\x1a\".rackbill.plugin.v1.ZoneOpResponse\x12Q\n" +
 	"\n" +
@@ -1543,83 +1827,96 @@ func file_plugin_proto_registrar_proto_rawDescGZIP() []byte {
 	return file_plugin_proto_registrar_proto_rawDescData
 }
 
-var file_plugin_proto_registrar_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_plugin_proto_registrar_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_plugin_proto_registrar_proto_goTypes = []any{
-	(*DescribeRegistrarRequest)(nil),  // 0: rackbill.plugin.v1.DescribeRegistrarRequest
-	(*DescribeRegistrarResponse)(nil), // 1: rackbill.plugin.v1.DescribeRegistrarResponse
-	(*CheckAvailabilityRequest)(nil),  // 2: rackbill.plugin.v1.CheckAvailabilityRequest
-	(*CheckAvailabilityResponse)(nil), // 3: rackbill.plugin.v1.CheckAvailabilityResponse
-	(*RegisterDomainRequest)(nil),     // 4: rackbill.plugin.v1.RegisterDomainRequest
-	(*RenewDomainRequest)(nil),        // 5: rackbill.plugin.v1.RenewDomainRequest
-	(*TransferDomainRequest)(nil),     // 6: rackbill.plugin.v1.TransferDomainRequest
-	(*SetNameserversRequest)(nil),     // 7: rackbill.plugin.v1.SetNameserversRequest
-	(*DomainOpResponse)(nil),          // 8: rackbill.plugin.v1.DomainOpResponse
-	(*GetDomainStatusRequest)(nil),    // 9: rackbill.plugin.v1.GetDomainStatusRequest
-	(*DomainStatusResponse)(nil),      // 10: rackbill.plugin.v1.DomainStatusResponse
-	(*ListTLDPricesRequest)(nil),      // 11: rackbill.plugin.v1.ListTLDPricesRequest
-	(*TLDPrice)(nil),                  // 12: rackbill.plugin.v1.TLDPrice
-	(*ListTLDPricesResponse)(nil),     // 13: rackbill.plugin.v1.ListTLDPricesResponse
-	(*ZoneRecord)(nil),                // 14: rackbill.plugin.v1.ZoneRecord
-	(*ZoneRequest)(nil),               // 15: rackbill.plugin.v1.ZoneRequest
-	(*ListZoneRecordsResponse)(nil),   // 16: rackbill.plugin.v1.ListZoneRecordsResponse
-	(*PutZoneRequest)(nil),            // 17: rackbill.plugin.v1.PutZoneRequest
-	(*ZoneOpResponse)(nil),            // 18: rackbill.plugin.v1.ZoneOpResponse
-	nil,                               // 19: rackbill.plugin.v1.CheckAvailabilityRequest.ConfigEntry
-	nil,                               // 20: rackbill.plugin.v1.RegisterDomainRequest.ContactEntry
-	nil,                               // 21: rackbill.plugin.v1.RegisterDomainRequest.ConfigEntry
-	nil,                               // 22: rackbill.plugin.v1.RenewDomainRequest.ConfigEntry
-	nil,                               // 23: rackbill.plugin.v1.TransferDomainRequest.ContactEntry
-	nil,                               // 24: rackbill.plugin.v1.TransferDomainRequest.ConfigEntry
-	nil,                               // 25: rackbill.plugin.v1.SetNameserversRequest.ConfigEntry
-	nil,                               // 26: rackbill.plugin.v1.GetDomainStatusRequest.ConfigEntry
-	nil,                               // 27: rackbill.plugin.v1.ListTLDPricesRequest.ConfigEntry
-	nil,                               // 28: rackbill.plugin.v1.ZoneRequest.ConfigEntry
-	nil,                               // 29: rackbill.plugin.v1.PutZoneRequest.ConfigEntry
-	(*ConfigField)(nil),               // 30: rackbill.plugin.v1.ConfigField
+	(*RegistrarDomainRequest)(nil),    // 0: rackbill.plugin.v1.RegistrarDomainRequest
+	(*TransferCodeResponse)(nil),      // 1: rackbill.plugin.v1.TransferCodeResponse
+	(*SetWhoisPrivacyRequest)(nil),    // 2: rackbill.plugin.v1.SetWhoisPrivacyRequest
+	(*WhoisPrivacyResponse)(nil),      // 3: rackbill.plugin.v1.WhoisPrivacyResponse
+	(*DescribeRegistrarRequest)(nil),  // 4: rackbill.plugin.v1.DescribeRegistrarRequest
+	(*DescribeRegistrarResponse)(nil), // 5: rackbill.plugin.v1.DescribeRegistrarResponse
+	(*CheckAvailabilityRequest)(nil),  // 6: rackbill.plugin.v1.CheckAvailabilityRequest
+	(*CheckAvailabilityResponse)(nil), // 7: rackbill.plugin.v1.CheckAvailabilityResponse
+	(*RegisterDomainRequest)(nil),     // 8: rackbill.plugin.v1.RegisterDomainRequest
+	(*RenewDomainRequest)(nil),        // 9: rackbill.plugin.v1.RenewDomainRequest
+	(*TransferDomainRequest)(nil),     // 10: rackbill.plugin.v1.TransferDomainRequest
+	(*SetNameserversRequest)(nil),     // 11: rackbill.plugin.v1.SetNameserversRequest
+	(*DomainOpResponse)(nil),          // 12: rackbill.plugin.v1.DomainOpResponse
+	(*GetDomainStatusRequest)(nil),    // 13: rackbill.plugin.v1.GetDomainStatusRequest
+	(*DomainStatusResponse)(nil),      // 14: rackbill.plugin.v1.DomainStatusResponse
+	(*ListTLDPricesRequest)(nil),      // 15: rackbill.plugin.v1.ListTLDPricesRequest
+	(*TLDPrice)(nil),                  // 16: rackbill.plugin.v1.TLDPrice
+	(*ListTLDPricesResponse)(nil),     // 17: rackbill.plugin.v1.ListTLDPricesResponse
+	(*ZoneRecord)(nil),                // 18: rackbill.plugin.v1.ZoneRecord
+	(*ZoneRequest)(nil),               // 19: rackbill.plugin.v1.ZoneRequest
+	(*ListZoneRecordsResponse)(nil),   // 20: rackbill.plugin.v1.ListZoneRecordsResponse
+	(*PutZoneRequest)(nil),            // 21: rackbill.plugin.v1.PutZoneRequest
+	(*ZoneOpResponse)(nil),            // 22: rackbill.plugin.v1.ZoneOpResponse
+	nil,                               // 23: rackbill.plugin.v1.RegistrarDomainRequest.ConfigEntry
+	nil,                               // 24: rackbill.plugin.v1.CheckAvailabilityRequest.ConfigEntry
+	nil,                               // 25: rackbill.plugin.v1.RegisterDomainRequest.ContactEntry
+	nil,                               // 26: rackbill.plugin.v1.RegisterDomainRequest.ConfigEntry
+	nil,                               // 27: rackbill.plugin.v1.RenewDomainRequest.ConfigEntry
+	nil,                               // 28: rackbill.plugin.v1.TransferDomainRequest.ContactEntry
+	nil,                               // 29: rackbill.plugin.v1.TransferDomainRequest.ConfigEntry
+	nil,                               // 30: rackbill.plugin.v1.SetNameserversRequest.ConfigEntry
+	nil,                               // 31: rackbill.plugin.v1.GetDomainStatusRequest.ConfigEntry
+	nil,                               // 32: rackbill.plugin.v1.ListTLDPricesRequest.ConfigEntry
+	nil,                               // 33: rackbill.plugin.v1.ZoneRequest.ConfigEntry
+	nil,                               // 34: rackbill.plugin.v1.PutZoneRequest.ConfigEntry
+	(*ConfigField)(nil),               // 35: rackbill.plugin.v1.ConfigField
 }
 var file_plugin_proto_registrar_proto_depIdxs = []int32{
-	30, // 0: rackbill.plugin.v1.DescribeRegistrarResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
-	19, // 1: rackbill.plugin.v1.CheckAvailabilityRequest.config:type_name -> rackbill.plugin.v1.CheckAvailabilityRequest.ConfigEntry
-	20, // 2: rackbill.plugin.v1.RegisterDomainRequest.contact:type_name -> rackbill.plugin.v1.RegisterDomainRequest.ContactEntry
-	21, // 3: rackbill.plugin.v1.RegisterDomainRequest.config:type_name -> rackbill.plugin.v1.RegisterDomainRequest.ConfigEntry
-	22, // 4: rackbill.plugin.v1.RenewDomainRequest.config:type_name -> rackbill.plugin.v1.RenewDomainRequest.ConfigEntry
-	23, // 5: rackbill.plugin.v1.TransferDomainRequest.contact:type_name -> rackbill.plugin.v1.TransferDomainRequest.ContactEntry
-	24, // 6: rackbill.plugin.v1.TransferDomainRequest.config:type_name -> rackbill.plugin.v1.TransferDomainRequest.ConfigEntry
-	25, // 7: rackbill.plugin.v1.SetNameserversRequest.config:type_name -> rackbill.plugin.v1.SetNameserversRequest.ConfigEntry
-	26, // 8: rackbill.plugin.v1.GetDomainStatusRequest.config:type_name -> rackbill.plugin.v1.GetDomainStatusRequest.ConfigEntry
-	27, // 9: rackbill.plugin.v1.ListTLDPricesRequest.config:type_name -> rackbill.plugin.v1.ListTLDPricesRequest.ConfigEntry
-	12, // 10: rackbill.plugin.v1.ListTLDPricesResponse.prices:type_name -> rackbill.plugin.v1.TLDPrice
-	28, // 11: rackbill.plugin.v1.ZoneRequest.config:type_name -> rackbill.plugin.v1.ZoneRequest.ConfigEntry
-	14, // 12: rackbill.plugin.v1.ListZoneRecordsResponse.records:type_name -> rackbill.plugin.v1.ZoneRecord
-	14, // 13: rackbill.plugin.v1.PutZoneRequest.records:type_name -> rackbill.plugin.v1.ZoneRecord
-	29, // 14: rackbill.plugin.v1.PutZoneRequest.config:type_name -> rackbill.plugin.v1.PutZoneRequest.ConfigEntry
-	0,  // 15: rackbill.plugin.v1.Registrar.DescribeRegistrar:input_type -> rackbill.plugin.v1.DescribeRegistrarRequest
-	2,  // 16: rackbill.plugin.v1.Registrar.CheckAvailability:input_type -> rackbill.plugin.v1.CheckAvailabilityRequest
-	4,  // 17: rackbill.plugin.v1.Registrar.RegisterDomain:input_type -> rackbill.plugin.v1.RegisterDomainRequest
-	5,  // 18: rackbill.plugin.v1.Registrar.RenewDomain:input_type -> rackbill.plugin.v1.RenewDomainRequest
-	6,  // 19: rackbill.plugin.v1.Registrar.TransferDomain:input_type -> rackbill.plugin.v1.TransferDomainRequest
-	7,  // 20: rackbill.plugin.v1.Registrar.SetNameservers:input_type -> rackbill.plugin.v1.SetNameserversRequest
-	9,  // 21: rackbill.plugin.v1.Registrar.GetDomainStatus:input_type -> rackbill.plugin.v1.GetDomainStatusRequest
-	11, // 22: rackbill.plugin.v1.Registrar.ListTLDPrices:input_type -> rackbill.plugin.v1.ListTLDPricesRequest
-	15, // 23: rackbill.plugin.v1.Registrar.ListZoneRecords:input_type -> rackbill.plugin.v1.ZoneRequest
-	17, // 24: rackbill.plugin.v1.Registrar.PutZone:input_type -> rackbill.plugin.v1.PutZoneRequest
-	15, // 25: rackbill.plugin.v1.Registrar.DeleteZone:input_type -> rackbill.plugin.v1.ZoneRequest
-	1,  // 26: rackbill.plugin.v1.Registrar.DescribeRegistrar:output_type -> rackbill.plugin.v1.DescribeRegistrarResponse
-	3,  // 27: rackbill.plugin.v1.Registrar.CheckAvailability:output_type -> rackbill.plugin.v1.CheckAvailabilityResponse
-	8,  // 28: rackbill.plugin.v1.Registrar.RegisterDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
-	8,  // 29: rackbill.plugin.v1.Registrar.RenewDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
-	8,  // 30: rackbill.plugin.v1.Registrar.TransferDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
-	8,  // 31: rackbill.plugin.v1.Registrar.SetNameservers:output_type -> rackbill.plugin.v1.DomainOpResponse
-	10, // 32: rackbill.plugin.v1.Registrar.GetDomainStatus:output_type -> rackbill.plugin.v1.DomainStatusResponse
-	13, // 33: rackbill.plugin.v1.Registrar.ListTLDPrices:output_type -> rackbill.plugin.v1.ListTLDPricesResponse
-	16, // 34: rackbill.plugin.v1.Registrar.ListZoneRecords:output_type -> rackbill.plugin.v1.ListZoneRecordsResponse
-	18, // 35: rackbill.plugin.v1.Registrar.PutZone:output_type -> rackbill.plugin.v1.ZoneOpResponse
-	18, // 36: rackbill.plugin.v1.Registrar.DeleteZone:output_type -> rackbill.plugin.v1.ZoneOpResponse
-	26, // [26:37] is the sub-list for method output_type
-	15, // [15:26] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	23, // 0: rackbill.plugin.v1.RegistrarDomainRequest.config:type_name -> rackbill.plugin.v1.RegistrarDomainRequest.ConfigEntry
+	0,  // 1: rackbill.plugin.v1.SetWhoisPrivacyRequest.domain:type_name -> rackbill.plugin.v1.RegistrarDomainRequest
+	35, // 2: rackbill.plugin.v1.DescribeRegistrarResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
+	24, // 3: rackbill.plugin.v1.CheckAvailabilityRequest.config:type_name -> rackbill.plugin.v1.CheckAvailabilityRequest.ConfigEntry
+	25, // 4: rackbill.plugin.v1.RegisterDomainRequest.contact:type_name -> rackbill.plugin.v1.RegisterDomainRequest.ContactEntry
+	26, // 5: rackbill.plugin.v1.RegisterDomainRequest.config:type_name -> rackbill.plugin.v1.RegisterDomainRequest.ConfigEntry
+	27, // 6: rackbill.plugin.v1.RenewDomainRequest.config:type_name -> rackbill.plugin.v1.RenewDomainRequest.ConfigEntry
+	28, // 7: rackbill.plugin.v1.TransferDomainRequest.contact:type_name -> rackbill.plugin.v1.TransferDomainRequest.ContactEntry
+	29, // 8: rackbill.plugin.v1.TransferDomainRequest.config:type_name -> rackbill.plugin.v1.TransferDomainRequest.ConfigEntry
+	30, // 9: rackbill.plugin.v1.SetNameserversRequest.config:type_name -> rackbill.plugin.v1.SetNameserversRequest.ConfigEntry
+	31, // 10: rackbill.plugin.v1.GetDomainStatusRequest.config:type_name -> rackbill.plugin.v1.GetDomainStatusRequest.ConfigEntry
+	32, // 11: rackbill.plugin.v1.ListTLDPricesRequest.config:type_name -> rackbill.plugin.v1.ListTLDPricesRequest.ConfigEntry
+	16, // 12: rackbill.plugin.v1.ListTLDPricesResponse.prices:type_name -> rackbill.plugin.v1.TLDPrice
+	33, // 13: rackbill.plugin.v1.ZoneRequest.config:type_name -> rackbill.plugin.v1.ZoneRequest.ConfigEntry
+	18, // 14: rackbill.plugin.v1.ListZoneRecordsResponse.records:type_name -> rackbill.plugin.v1.ZoneRecord
+	18, // 15: rackbill.plugin.v1.PutZoneRequest.records:type_name -> rackbill.plugin.v1.ZoneRecord
+	34, // 16: rackbill.plugin.v1.PutZoneRequest.config:type_name -> rackbill.plugin.v1.PutZoneRequest.ConfigEntry
+	4,  // 17: rackbill.plugin.v1.Registrar.DescribeRegistrar:input_type -> rackbill.plugin.v1.DescribeRegistrarRequest
+	6,  // 18: rackbill.plugin.v1.Registrar.CheckAvailability:input_type -> rackbill.plugin.v1.CheckAvailabilityRequest
+	8,  // 19: rackbill.plugin.v1.Registrar.RegisterDomain:input_type -> rackbill.plugin.v1.RegisterDomainRequest
+	9,  // 20: rackbill.plugin.v1.Registrar.RenewDomain:input_type -> rackbill.plugin.v1.RenewDomainRequest
+	10, // 21: rackbill.plugin.v1.Registrar.TransferDomain:input_type -> rackbill.plugin.v1.TransferDomainRequest
+	11, // 22: rackbill.plugin.v1.Registrar.SetNameservers:input_type -> rackbill.plugin.v1.SetNameserversRequest
+	13, // 23: rackbill.plugin.v1.Registrar.GetDomainStatus:input_type -> rackbill.plugin.v1.GetDomainStatusRequest
+	15, // 24: rackbill.plugin.v1.Registrar.ListTLDPrices:input_type -> rackbill.plugin.v1.ListTLDPricesRequest
+	0,  // 25: rackbill.plugin.v1.Registrar.RequestTransferCode:input_type -> rackbill.plugin.v1.RegistrarDomainRequest
+	0,  // 26: rackbill.plugin.v1.Registrar.GetWhoisPrivacy:input_type -> rackbill.plugin.v1.RegistrarDomainRequest
+	2,  // 27: rackbill.plugin.v1.Registrar.SetWhoisPrivacy:input_type -> rackbill.plugin.v1.SetWhoisPrivacyRequest
+	19, // 28: rackbill.plugin.v1.Registrar.ListZoneRecords:input_type -> rackbill.plugin.v1.ZoneRequest
+	21, // 29: rackbill.plugin.v1.Registrar.PutZone:input_type -> rackbill.plugin.v1.PutZoneRequest
+	19, // 30: rackbill.plugin.v1.Registrar.DeleteZone:input_type -> rackbill.plugin.v1.ZoneRequest
+	5,  // 31: rackbill.plugin.v1.Registrar.DescribeRegistrar:output_type -> rackbill.plugin.v1.DescribeRegistrarResponse
+	7,  // 32: rackbill.plugin.v1.Registrar.CheckAvailability:output_type -> rackbill.plugin.v1.CheckAvailabilityResponse
+	12, // 33: rackbill.plugin.v1.Registrar.RegisterDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
+	12, // 34: rackbill.plugin.v1.Registrar.RenewDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
+	12, // 35: rackbill.plugin.v1.Registrar.TransferDomain:output_type -> rackbill.plugin.v1.DomainOpResponse
+	12, // 36: rackbill.plugin.v1.Registrar.SetNameservers:output_type -> rackbill.plugin.v1.DomainOpResponse
+	14, // 37: rackbill.plugin.v1.Registrar.GetDomainStatus:output_type -> rackbill.plugin.v1.DomainStatusResponse
+	17, // 38: rackbill.plugin.v1.Registrar.ListTLDPrices:output_type -> rackbill.plugin.v1.ListTLDPricesResponse
+	1,  // 39: rackbill.plugin.v1.Registrar.RequestTransferCode:output_type -> rackbill.plugin.v1.TransferCodeResponse
+	3,  // 40: rackbill.plugin.v1.Registrar.GetWhoisPrivacy:output_type -> rackbill.plugin.v1.WhoisPrivacyResponse
+	3,  // 41: rackbill.plugin.v1.Registrar.SetWhoisPrivacy:output_type -> rackbill.plugin.v1.WhoisPrivacyResponse
+	20, // 42: rackbill.plugin.v1.Registrar.ListZoneRecords:output_type -> rackbill.plugin.v1.ListZoneRecordsResponse
+	22, // 43: rackbill.plugin.v1.Registrar.PutZone:output_type -> rackbill.plugin.v1.ZoneOpResponse
+	22, // 44: rackbill.plugin.v1.Registrar.DeleteZone:output_type -> rackbill.plugin.v1.ZoneOpResponse
+	31, // [31:45] is the sub-list for method output_type
+	17, // [17:31] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_plugin_proto_registrar_proto_init() }
@@ -1628,13 +1925,15 @@ func file_plugin_proto_registrar_proto_init() {
 		return
 	}
 	file_plugin_proto_provisioner_proto_init()
+	file_plugin_proto_registrar_proto_msgTypes[8].OneofWrappers = []any{}
+	file_plugin_proto_registrar_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugin_proto_registrar_proto_rawDesc), len(file_plugin_proto_registrar_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   30,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

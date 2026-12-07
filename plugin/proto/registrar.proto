@@ -37,10 +37,31 @@ service Registrar {
   // there is no zone), used once to import a zone when hosting is switched
   // on. PutZone creates the zone when absent and makes its records exactly
   // the set sent. DeleteZone removes it; an absent zone is success.
+  // Optional post-registration management. Transfer codes are secrets.
+  rpc RequestTransferCode(RegistrarDomainRequest) returns (TransferCodeResponse);
+  rpc GetWhoisPrivacy(RegistrarDomainRequest) returns (WhoisPrivacyResponse);
+  rpc SetWhoisPrivacy(SetWhoisPrivacyRequest) returns (WhoisPrivacyResponse);
   rpc ListZoneRecords(ZoneRequest) returns (ListZoneRecordsResponse);
   rpc PutZone(PutZoneRequest) returns (ZoneOpResponse);
   rpc DeleteZone(ZoneRequest) returns (ZoneOpResponse);
 }
+
+message RegistrarDomainRequest {
+  string tenant_id = 1;
+  string service_id = 2;
+  string domain = 3;
+  map<string,string> config = 4;
+}
+message TransferCodeResponse {
+  // Exactly one of a directly returned code or registrar delivery to its contact.
+  string code = 1;
+  bool sent_to_contact = 2;
+}
+message SetWhoisPrivacyRequest {
+  RegistrarDomainRequest domain = 1;
+  bool enabled = 2;
+}
+message WhoisPrivacyResponse { bool enabled = 1; }
 
 message DescribeRegistrarRequest {}
 
@@ -56,6 +77,9 @@ message DescribeRegistrarResponse {
   string maturity = 9;                    // "dev" | "alpha" | "beta" | "stable"; empty = alpha (see gateway.proto)
   bool supports_tld_prices = 10;          // ListTLDPrices works
   int32 max_registration_years = 12;     // initial registration limit; zero means one year
+  bool supports_transfer_code = 13;
+  bool manages_whois_privacy = 14;
+  bool supports_privacy_choice = 15;
   bool supports_dns_hosting = 11;         // ListZoneRecords, PutZone, DeleteZone work
 }
 
@@ -80,6 +104,7 @@ message RegisterDomainRequest {
   repeated string nameservers = 5;  // empty = registrar defaults
   map<string, string> contact = 6;
   map<string, string> config = 7;
+  optional bool whois_privacy = 8; // omitted uses the configured registrar default
 }
 
 message RenewDomainRequest {
@@ -98,6 +123,7 @@ message TransferDomainRequest {
   string auth_code = 4;
   map<string, string> contact = 5;
   map<string, string> config = 6;
+  optional bool whois_privacy = 7;
 }
 
 message SetNameserversRequest {

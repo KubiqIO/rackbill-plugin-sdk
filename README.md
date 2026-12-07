@@ -40,6 +40,21 @@ The SDK includes buildable examples:
 Each example's README explains how to build it, inspect its metadata and adapt it
 for your own plugin. Provider operations are left for your implementation.
 
+## Registrar management
+
+Contract 19 adds optional registration capabilities. Existing registrar
+implementations keep the same required interface.
+
+- Advertise `SupportsPrivacyChoice` when both `RegisterInput.WhoisPrivacy`
+  and `TransferInput.WhoisPrivacy` are honored. A nil pointer uses your
+  registrar configuration. An explicit false requests an order without privacy protection.
+- Implement `WhoisPrivacyManager` and advertise `ManagesWhoisPrivacy` to read
+  and set protection on existing domains. Return an error if the registrar
+  cannot confirm the setting. Repeated desired-state writes must be safe.
+- Implement `TransferCodeProvider` and advertise `SupportsTransferCode` to
+  release a transfer-out code. Return exactly one of `Code` or
+  `SentToContact: true`. Keep codes out of provider errors and logs.
+
 ## Installing and choosing a version
 
 The SDK is published in

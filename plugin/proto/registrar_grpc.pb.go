@@ -19,17 +19,20 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Registrar_DescribeRegistrar_FullMethodName = "/rackbill.plugin.v1.Registrar/DescribeRegistrar"
-	Registrar_CheckAvailability_FullMethodName = "/rackbill.plugin.v1.Registrar/CheckAvailability"
-	Registrar_RegisterDomain_FullMethodName    = "/rackbill.plugin.v1.Registrar/RegisterDomain"
-	Registrar_RenewDomain_FullMethodName       = "/rackbill.plugin.v1.Registrar/RenewDomain"
-	Registrar_TransferDomain_FullMethodName    = "/rackbill.plugin.v1.Registrar/TransferDomain"
-	Registrar_SetNameservers_FullMethodName    = "/rackbill.plugin.v1.Registrar/SetNameservers"
-	Registrar_GetDomainStatus_FullMethodName   = "/rackbill.plugin.v1.Registrar/GetDomainStatus"
-	Registrar_ListTLDPrices_FullMethodName     = "/rackbill.plugin.v1.Registrar/ListTLDPrices"
-	Registrar_ListZoneRecords_FullMethodName   = "/rackbill.plugin.v1.Registrar/ListZoneRecords"
-	Registrar_PutZone_FullMethodName           = "/rackbill.plugin.v1.Registrar/PutZone"
-	Registrar_DeleteZone_FullMethodName        = "/rackbill.plugin.v1.Registrar/DeleteZone"
+	Registrar_DescribeRegistrar_FullMethodName   = "/rackbill.plugin.v1.Registrar/DescribeRegistrar"
+	Registrar_CheckAvailability_FullMethodName   = "/rackbill.plugin.v1.Registrar/CheckAvailability"
+	Registrar_RegisterDomain_FullMethodName      = "/rackbill.plugin.v1.Registrar/RegisterDomain"
+	Registrar_RenewDomain_FullMethodName         = "/rackbill.plugin.v1.Registrar/RenewDomain"
+	Registrar_TransferDomain_FullMethodName      = "/rackbill.plugin.v1.Registrar/TransferDomain"
+	Registrar_SetNameservers_FullMethodName      = "/rackbill.plugin.v1.Registrar/SetNameservers"
+	Registrar_GetDomainStatus_FullMethodName     = "/rackbill.plugin.v1.Registrar/GetDomainStatus"
+	Registrar_ListTLDPrices_FullMethodName       = "/rackbill.plugin.v1.Registrar/ListTLDPrices"
+	Registrar_RequestTransferCode_FullMethodName = "/rackbill.plugin.v1.Registrar/RequestTransferCode"
+	Registrar_GetWhoisPrivacy_FullMethodName     = "/rackbill.plugin.v1.Registrar/GetWhoisPrivacy"
+	Registrar_SetWhoisPrivacy_FullMethodName     = "/rackbill.plugin.v1.Registrar/SetWhoisPrivacy"
+	Registrar_ListZoneRecords_FullMethodName     = "/rackbill.plugin.v1.Registrar/ListZoneRecords"
+	Registrar_PutZone_FullMethodName             = "/rackbill.plugin.v1.Registrar/PutZone"
+	Registrar_DeleteZone_FullMethodName          = "/rackbill.plugin.v1.Registrar/DeleteZone"
 )
 
 // RegistrarClient is the client API for Registrar service.
@@ -67,6 +70,10 @@ type RegistrarClient interface {
 	// there is no zone), used once to import a zone when hosting is switched
 	// on. PutZone creates the zone when absent and makes its records exactly
 	// the set sent. DeleteZone removes it; an absent zone is success.
+	// Optional post-registration management. Transfer codes are secrets.
+	RequestTransferCode(ctx context.Context, in *RegistrarDomainRequest, opts ...grpc.CallOption) (*TransferCodeResponse, error)
+	GetWhoisPrivacy(ctx context.Context, in *RegistrarDomainRequest, opts ...grpc.CallOption) (*WhoisPrivacyResponse, error)
+	SetWhoisPrivacy(ctx context.Context, in *SetWhoisPrivacyRequest, opts ...grpc.CallOption) (*WhoisPrivacyResponse, error)
 	ListZoneRecords(ctx context.Context, in *ZoneRequest, opts ...grpc.CallOption) (*ListZoneRecordsResponse, error)
 	PutZone(ctx context.Context, in *PutZoneRequest, opts ...grpc.CallOption) (*ZoneOpResponse, error)
 	DeleteZone(ctx context.Context, in *ZoneRequest, opts ...grpc.CallOption) (*ZoneOpResponse, error)
@@ -160,6 +167,36 @@ func (c *registrarClient) ListTLDPrices(ctx context.Context, in *ListTLDPricesRe
 	return out, nil
 }
 
+func (c *registrarClient) RequestTransferCode(ctx context.Context, in *RegistrarDomainRequest, opts ...grpc.CallOption) (*TransferCodeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TransferCodeResponse)
+	err := c.cc.Invoke(ctx, Registrar_RequestTransferCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *registrarClient) GetWhoisPrivacy(ctx context.Context, in *RegistrarDomainRequest, opts ...grpc.CallOption) (*WhoisPrivacyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WhoisPrivacyResponse)
+	err := c.cc.Invoke(ctx, Registrar_GetWhoisPrivacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *registrarClient) SetWhoisPrivacy(ctx context.Context, in *SetWhoisPrivacyRequest, opts ...grpc.CallOption) (*WhoisPrivacyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WhoisPrivacyResponse)
+	err := c.cc.Invoke(ctx, Registrar_SetWhoisPrivacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *registrarClient) ListZoneRecords(ctx context.Context, in *ZoneRequest, opts ...grpc.CallOption) (*ListZoneRecordsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListZoneRecordsResponse)
@@ -225,6 +262,10 @@ type RegistrarServer interface {
 	// there is no zone), used once to import a zone when hosting is switched
 	// on. PutZone creates the zone when absent and makes its records exactly
 	// the set sent. DeleteZone removes it; an absent zone is success.
+	// Optional post-registration management. Transfer codes are secrets.
+	RequestTransferCode(context.Context, *RegistrarDomainRequest) (*TransferCodeResponse, error)
+	GetWhoisPrivacy(context.Context, *RegistrarDomainRequest) (*WhoisPrivacyResponse, error)
+	SetWhoisPrivacy(context.Context, *SetWhoisPrivacyRequest) (*WhoisPrivacyResponse, error)
 	ListZoneRecords(context.Context, *ZoneRequest) (*ListZoneRecordsResponse, error)
 	PutZone(context.Context, *PutZoneRequest) (*ZoneOpResponse, error)
 	DeleteZone(context.Context, *ZoneRequest) (*ZoneOpResponse, error)
@@ -261,6 +302,15 @@ func (UnimplementedRegistrarServer) GetDomainStatus(context.Context, *GetDomainS
 }
 func (UnimplementedRegistrarServer) ListTLDPrices(context.Context, *ListTLDPricesRequest) (*ListTLDPricesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListTLDPrices not implemented")
+}
+func (UnimplementedRegistrarServer) RequestTransferCode(context.Context, *RegistrarDomainRequest) (*TransferCodeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestTransferCode not implemented")
+}
+func (UnimplementedRegistrarServer) GetWhoisPrivacy(context.Context, *RegistrarDomainRequest) (*WhoisPrivacyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWhoisPrivacy not implemented")
+}
+func (UnimplementedRegistrarServer) SetWhoisPrivacy(context.Context, *SetWhoisPrivacyRequest) (*WhoisPrivacyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetWhoisPrivacy not implemented")
 }
 func (UnimplementedRegistrarServer) ListZoneRecords(context.Context, *ZoneRequest) (*ListZoneRecordsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListZoneRecords not implemented")
@@ -436,6 +486,60 @@ func _Registrar_ListTLDPrices_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Registrar_RequestTransferCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegistrarDomainRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RegistrarServer).RequestTransferCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Registrar_RequestTransferCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RegistrarServer).RequestTransferCode(ctx, req.(*RegistrarDomainRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Registrar_GetWhoisPrivacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegistrarDomainRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RegistrarServer).GetWhoisPrivacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Registrar_GetWhoisPrivacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RegistrarServer).GetWhoisPrivacy(ctx, req.(*RegistrarDomainRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Registrar_SetWhoisPrivacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetWhoisPrivacyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RegistrarServer).SetWhoisPrivacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Registrar_SetWhoisPrivacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RegistrarServer).SetWhoisPrivacy(ctx, req.(*SetWhoisPrivacyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Registrar_ListZoneRecords_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ZoneRequest)
 	if err := dec(in); err != nil {
@@ -528,6 +632,18 @@ var Registrar_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListTLDPrices",
 			Handler:    _Registrar_ListTLDPrices_Handler,
+		},
+		{
+			MethodName: "RequestTransferCode",
+			Handler:    _Registrar_RequestTransferCode_Handler,
+		},
+		{
+			MethodName: "GetWhoisPrivacy",
+			Handler:    _Registrar_GetWhoisPrivacy_Handler,
+		},
+		{
+			MethodName: "SetWhoisPrivacy",
+			Handler:    _Registrar_SetWhoisPrivacy_Handler,
 		},
 		{
 			MethodName: "ListZoneRecords",

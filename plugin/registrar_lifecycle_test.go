@@ -240,3 +240,79 @@ func TestRegistrarCatalogAndCostSheetRoundTrip(t *testing.T) {
 		t.Fatalf("registrar without pricing returned %v, want Unimplemented", err)
 	}
 }
+
+type managedRegistry struct {
+	registryOrders
+	ref        DomainRef
+	resultCode TransferCodeResult
+	private    bool
+}
+
+func (r *managedRegistry) Describe(context.Context) (RegistrarInfo, error) {
+	return RegistrarInfo{Name: "managed", SupportsPrivacyChoice: true, ManagesWhoisPrivacy: true, SupportsTransferCode: true}, nil
+}
+func (r *managedRegistry) RequestTransferCode(_ context.Context, ref DomainRef) (TransferCodeResult, error) {
+	r.ref = ref
+	return r.resultCode, nil
+}
+func (r *managedRegistry) WhoisPrivacy(_ context.Context, ref DomainRef) (bool, error) {
+	r.ref = ref
+	return r.private, nil
+}
+func (r *managedRegistry) SetWhoisPrivacy(_ context.Context, ref DomainRef, enabled bool) error {
+	r.ref = ref
+	r.private = enabled
+	return nil
+}
+
+func TestRegistrarManagementOptionalContract(t *testing.T) {
+	impl := &managedRegistry{}
+	client := dialRegistrar(t, impl)
+	ctx := t.Context()
+	ref := DomainRef{TenantID: "t", ServiceID: "s", Domain: "site.example", Config: map[string]string{"contact": "holder"}}
+	caps, err := client.Describe(ctx)
+	if err != nil || !caps.ManagesWhoisPrivacy || !caps.SupportsTransferCode || !caps.SupportsPrivacyChoice {
+		t.Fatalf("flags: %+v %v", caps, err)
+	}
+	privacy := client.(WhoisPrivacyManager)
+	codesProvider := client.(TransferCodeProvider)
+	for _, state := range []bool{true, false} {
+		if err := privacy.SetWhoisPrivacy(ctx, ref, state); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := privacy.WhoisPrivacy(ctx, ref); err != nil || got != state || !reflect.DeepEqual(impl.ref, ref) {
+			t.Fatalf("privacy %v %v %+v", got, err, impl.ref)
+		}
+		if _, err := client.Register(ctx, RegisterInput{DomainRef: ref, WhoisPrivacy: &state}); err != nil || impl.registered.WhoisPrivacy == nil || *impl.registered.WhoisPrivacy != state {
+			t.Fatalf("registration privacy: %+v %v", impl.registered, err)
+		}
+		if _, err := client.Transfer(ctx, TransferInput{DomainRef: ref, WhoisPrivacy: &state}); err != nil || impl.transferred.WhoisPrivacy == nil || *impl.transferred.WhoisPrivacy != state {
+			t.Fatalf("transfer privacy: %+v %v", impl.transferred, err)
+		}
+	}
+	for _, answer := range []TransferCodeResult{{Code: "direct"}, {SentToContact: true}, {Code: "ambiguous", SentToContact: true}, {}} {
+		impl.resultCode = answer
+		got, err := codesProvider.RequestTransferCode(ctx, ref)
+		if (answer.Code != "") == answer.SentToContact {
+			if status.Code(err) != codes.FailedPrecondition {
+				t.Fatal("invalid delivery appeared successful", err)
+			}
+		} else if err != nil || got != answer || !reflect.DeepEqual(impl.ref, ref) {
+			t.Fatalf("code response %+v %v", got, err)
+		}
+	}
+	legacy := dialRegistrar(t, &registryOrders{})
+	caps, err = legacy.Describe(ctx)
+	if err != nil || caps.ManagesWhoisPrivacy || caps.SupportsTransferCode || caps.SupportsPrivacyChoice {
+		t.Fatalf("legacy registrar flags: %+v %v", caps, err)
+	}
+	if _, err := legacy.(TransferCodeProvider).RequestTransferCode(ctx, ref); status.Code(err) != codes.Unimplemented {
+		t.Fatal(err)
+	}
+	if _, err := legacy.(WhoisPrivacyManager).WhoisPrivacy(ctx, ref); status.Code(err) != codes.Unimplemented {
+		t.Fatal(err)
+	}
+	if err := legacy.(WhoisPrivacyManager).SetWhoisPrivacy(ctx, ref, true); status.Code(err) != codes.Unimplemented {
+		t.Fatal(err)
+	}
+}

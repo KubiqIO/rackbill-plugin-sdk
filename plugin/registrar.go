@@ -41,6 +41,13 @@ type RegistrarInfo struct {
 	SupportsTransfers    bool     `json:"supports_transfers"`
 	SupportsDNSSEC       bool     `json:"supports_dnssec"`
 	SupportsWhoisPrivacy bool     `json:"supports_whois_privacy"`
+	// SupportsPrivacyChoice accepts an explicit WHOIS privacy setting on new orders.
+	SupportsPrivacyChoice bool `json:"supports_privacy_choice"`
+	// SupportsTransferCode gates the optional TransferCodeProvider.
+	SupportsTransferCode bool `json:"supports_transfer_code"`
+	// ManagesWhoisPrivacy gates the optional WhoisPrivacyManager. A registrar
+	// can offer privacy at registration without supporting later changes.
+	ManagesWhoisPrivacy bool `json:"manages_whois_privacy"`
 	// SupportsTLDPrices: the impl also satisfies TLDPricer.
 	SupportsTLDPrices bool `json:"supports_tld_prices"`
 	// SupportsDNSHosting: the impl also satisfies ZoneHoster.
@@ -123,11 +130,26 @@ type DomainRef struct {
 	Config    map[string]string
 }
 
+// TransferCodeResult returns either the secret or confirmation of delivery
+// by the registry to its authorized contact.
+type TransferCodeResult struct {
+	Code          string `json:"code,omitempty"`
+	SentToContact bool   `json:"sent_to_contact"`
+}
+type TransferCodeProvider interface {
+	RequestTransferCode(context.Context, DomainRef) (TransferCodeResult, error)
+}
+type WhoisPrivacyManager interface {
+	WhoisPrivacy(context.Context, DomainRef) (bool, error)
+	SetWhoisPrivacy(context.Context, DomainRef, bool) error
+}
+
 type RegisterInput struct {
 	DomainRef
-	Years       int
-	Nameservers []string
-	Contact     map[string]string
+	WhoisPrivacy *bool // nil uses the registrar configuration
+	Years        int
+	Nameservers  []string
+	Contact      map[string]string
 }
 
 type RenewInput struct {
@@ -138,8 +160,9 @@ type RenewInput struct {
 
 type TransferInput struct {
 	DomainRef
-	AuthCode string
-	Contact  map[string]string
+	WhoisPrivacy *bool // nil uses the registrar configuration
+	AuthCode     string
+	Contact      map[string]string
 }
 
 // DomainOpResult is the outcome of a mutating call. Pending results must
@@ -205,6 +228,7 @@ func (s *registrarGRPCServer) DescribeRegistrar(ctx context.Context, _ *proto.De
 	fields := configFieldsToProto(info.ConfigFields)
 	return &proto.DescribeRegistrarResponse{
 		Name: info.Name, DisplayName: info.DisplayName, Version: info.Version, Maturity: info.Maturity,
+		SupportsPrivacyChoice: info.SupportsPrivacyChoice, SupportsTransferCode: info.SupportsTransferCode, ManagesWhoisPrivacy: info.ManagesWhoisPrivacy,
 		Tlds: info.TLDs, SupportsTransfers: info.SupportsTransfers,
 		SupportsDnssec: info.SupportsDNSSEC, SupportsWhoisPrivacy: info.SupportsWhoisPrivacy,
 		MaxRegistrationYears: int32(info.MaxRegistrationYears), SupportsTldPrices: info.SupportsTLDPrices, SupportsDnsHosting: info.SupportsDNSHosting,
@@ -313,7 +337,7 @@ func opResponse(res DomainOpResult) *proto.DomainOpResponse {
 func (s *registrarGRPCServer) RegisterDomain(ctx context.Context, req *proto.RegisterDomainRequest) (*proto.DomainOpResponse, error) {
 	res, err := s.impl.Register(ctx, RegisterInput{
 		DomainRef: DomainRef{TenantID: req.TenantId, ServiceID: req.ServiceId, Domain: req.Domain, Config: req.Config},
-		Years:     int(req.Years), Nameservers: req.Nameservers, Contact: req.Contact,
+		Years:     int(req.Years), Nameservers: req.Nameservers, Contact: req.Contact, WhoisPrivacy: req.WhoisPrivacy,
 	})
 	if err != nil {
 		return nil, err
@@ -339,7 +363,7 @@ func (s *registrarGRPCServer) RenewDomain(ctx context.Context, req *proto.RenewD
 func (s *registrarGRPCServer) TransferDomain(ctx context.Context, req *proto.TransferDomainRequest) (*proto.DomainOpResponse, error) {
 	res, err := s.impl.Transfer(ctx, TransferInput{
 		DomainRef: DomainRef{TenantID: req.TenantId, ServiceID: req.ServiceId, Domain: req.Domain, Config: req.Config},
-		AuthCode:  req.AuthCode, Contact: req.Contact,
+		AuthCode:  req.AuthCode, Contact: req.Contact, WhoisPrivacy: req.WhoisPrivacy,
 	})
 	if err != nil {
 		return nil, err
@@ -386,6 +410,7 @@ func (c *registrarGRPCClient) Describe(ctx context.Context) (RegistrarInfo, erro
 	fields := configFieldsFromProto(resp.ConfigFields)
 	return RegistrarInfo{
 		Name: resp.Name, DisplayName: resp.DisplayName, Version: resp.Version, Maturity: resp.Maturity,
+		SupportsPrivacyChoice: resp.SupportsPrivacyChoice, SupportsTransferCode: resp.SupportsTransferCode, ManagesWhoisPrivacy: resp.ManagesWhoisPrivacy,
 		TLDs: resp.Tlds, SupportsTransfers: resp.SupportsTransfers,
 		SupportsDNSSEC: resp.SupportsDnssec, SupportsWhoisPrivacy: resp.SupportsWhoisPrivacy,
 		MaxRegistrationYears: int(resp.MaxRegistrationYears), SupportsTLDPrices: resp.SupportsTldPrices, SupportsDNSHosting: resp.SupportsDnsHosting,
@@ -462,7 +487,7 @@ func opResult(resp *proto.DomainOpResponse) DomainOpResult {
 func (c *registrarGRPCClient) Register(ctx context.Context, in RegisterInput) (DomainOpResult, error) {
 	resp, err := c.client.RegisterDomain(ctx, &proto.RegisterDomainRequest{
 		TenantId: in.TenantID, ServiceId: in.ServiceID, Domain: in.Domain,
-		Years: int32(in.Years), Nameservers: in.Nameservers, Contact: in.Contact, Config: in.Config,
+		Years: int32(in.Years), Nameservers: in.Nameservers, Contact: in.Contact, Config: in.Config, WhoisPrivacy: in.WhoisPrivacy,
 	})
 	if err != nil {
 		return DomainOpResult{}, err
@@ -488,7 +513,7 @@ func (c *registrarGRPCClient) Renew(ctx context.Context, in RenewInput) (DomainO
 func (c *registrarGRPCClient) Transfer(ctx context.Context, in TransferInput) (DomainOpResult, error) {
 	resp, err := c.client.TransferDomain(ctx, &proto.TransferDomainRequest{
 		TenantId: in.TenantID, ServiceId: in.ServiceID, Domain: in.Domain,
-		AuthCode: in.AuthCode, Contact: in.Contact, Config: in.Config,
+		AuthCode: in.AuthCode, Contact: in.Contact, Config: in.Config, WhoisPrivacy: in.WhoisPrivacy,
 	})
 	if err != nil {
 		return DomainOpResult{}, err
@@ -522,4 +547,67 @@ func (c *registrarGRPCClient) Status(ctx context.Context, ref DomainRef, orderRe
 		st.Expires = time.Unix(resp.ExpiresUnix, 0).UTC()
 	}
 	return st, nil
+}
+
+func domainRefFromProto(r *proto.RegistrarDomainRequest) DomainRef {
+	return DomainRef{TenantID: r.GetTenantId(), ServiceID: r.GetServiceId(), Domain: r.GetDomain(), Config: r.GetConfig()}
+}
+func domainRefToProto(r DomainRef) *proto.RegistrarDomainRequest {
+	return &proto.RegistrarDomainRequest{TenantId: r.TenantID, ServiceId: r.ServiceID, Domain: r.Domain, Config: r.Config}
+}
+func (s *registrarGRPCServer) RequestTransferCode(ctx context.Context, r *proto.RegistrarDomainRequest) (*proto.TransferCodeResponse, error) {
+	provider, ok := s.impl.(TransferCodeProvider)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "transfer codes unavailable")
+	}
+	result, err := provider.RequestTransferCode(ctx, domainRefFromProto(r))
+	if err != nil {
+		return nil, err
+	}
+	return &proto.TransferCodeResponse{Code: result.Code, SentToContact: result.SentToContact}, nil
+}
+func (s *registrarGRPCServer) GetWhoisPrivacy(ctx context.Context, r *proto.RegistrarDomainRequest) (*proto.WhoisPrivacyResponse, error) {
+	provider, ok := s.impl.(WhoisPrivacyManager)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "WHOIS privacy management unavailable")
+	}
+	enabled, err := provider.WhoisPrivacy(ctx, domainRefFromProto(r))
+	if err != nil {
+		return nil, err
+	}
+	return &proto.WhoisPrivacyResponse{Enabled: enabled}, nil
+}
+func (s *registrarGRPCServer) SetWhoisPrivacy(ctx context.Context, r *proto.SetWhoisPrivacyRequest) (*proto.WhoisPrivacyResponse, error) {
+	provider, ok := s.impl.(WhoisPrivacyManager)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "WHOIS privacy management unavailable")
+	}
+	if err := provider.SetWhoisPrivacy(ctx, domainRefFromProto(r.Domain), r.Enabled); err != nil {
+		return nil, err
+	}
+	return &proto.WhoisPrivacyResponse{Enabled: r.Enabled}, nil
+}
+func (c *registrarGRPCClient) RequestTransferCode(ctx context.Context, d DomainRef) (TransferCodeResult, error) {
+	v, err := c.client.RequestTransferCode(ctx, domainRefToProto(d))
+	if err != nil {
+		return TransferCodeResult{}, err
+	}
+	if (v.Code != "") == v.SentToContact {
+		return TransferCodeResult{}, status.Error(codes.FailedPrecondition, "registrar did not confirm transfer code delivery")
+	}
+	return TransferCodeResult{Code: v.Code, SentToContact: v.SentToContact}, nil
+}
+func (c *registrarGRPCClient) WhoisPrivacy(ctx context.Context, d DomainRef) (bool, error) {
+	v, err := c.client.GetWhoisPrivacy(ctx, domainRefToProto(d))
+	if err != nil {
+		return false, err
+	}
+	return v.Enabled, nil
+}
+func (c *registrarGRPCClient) SetWhoisPrivacy(ctx context.Context, d DomainRef, enabled bool) error {
+	v, err := c.client.SetWhoisPrivacy(ctx, &proto.SetWhoisPrivacyRequest{Domain: domainRefToProto(d), Enabled: enabled})
+	if err == nil && v.Enabled != enabled {
+		return status.Error(codes.FailedPrecondition, "registrar did not confirm the requested privacy setting")
+	}
+	return err
 }
