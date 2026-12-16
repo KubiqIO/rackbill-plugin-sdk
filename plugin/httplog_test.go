@@ -212,6 +212,24 @@ func TestLoggingTransportWithholdsConsoleReplies(t *testing.T) {
 	}
 }
 
+func TestLoggingTransportKeepsLicenseErrorsPrivate(t *testing.T) {
+	buf := captureLog(t, LogDebug)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "https://provider.example/api/v1/licenses/private-license-key/logs?token=private-token", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failure := errors.New("connection failed for " + req.URL.String())
+	transport := LoggingTransport(roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return nil, failure
+	}))
+	if resp, err := transport.RoundTrip(req); resp != nil || err != failure {
+		t.Fatalf("license error changed: response=%v, error=%v", resp, err)
+	}
+	if log := buf.String(); strings.Contains(log, "private-") || !strings.Contains(log, "license provider HTTP request failed") {
+		t.Fatalf("unexpected license failure log %q", log)
+	}
+}
+
 func TestLoggingTransportKeepsLicenseRequestsPrivate(t *testing.T) {
 	buf := captureLog(t, LogDebug)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

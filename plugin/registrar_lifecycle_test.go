@@ -8,8 +8,11 @@ import (
 	"testing"
 	"time"
 
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"rackbill.com/sdk/plugin/proto"
 )
 
 type registryOrders struct {
@@ -246,6 +249,7 @@ type managedRegistry struct {
 	ref        DomainRef
 	resultCode TransferCodeResult
 	private    bool
+	failure    error
 }
 
 func (r *managedRegistry) Describe(context.Context) (RegistrarInfo, error) {
@@ -253,16 +257,51 @@ func (r *managedRegistry) Describe(context.Context) (RegistrarInfo, error) {
 }
 func (r *managedRegistry) RequestTransferCode(_ context.Context, ref DomainRef) (TransferCodeResult, error) {
 	r.ref = ref
-	return r.resultCode, nil
+	return r.resultCode, r.failure
 }
 func (r *managedRegistry) WhoisPrivacy(_ context.Context, ref DomainRef) (bool, error) {
 	r.ref = ref
-	return r.private, nil
+	return r.private, r.failure
 }
 func (r *managedRegistry) SetWhoisPrivacy(_ context.Context, ref DomainRef, enabled bool) error {
 	r.ref = ref
+	if r.failure != nil {
+		return r.failure
+	}
 	r.private = enabled
 	return nil
+}
+
+func TestRegistrarManagementPropagatesProviderFailure(t *testing.T) {
+	impl := &managedRegistry{private: true, resultCode: TransferCodeResult{Code: "unconfirmed"}, failure: status.Error(codes.Unavailable, "registry offline")}
+	client := dialRegistrar(t, impl)
+	ref := DomainRef{Domain: "site.example"}
+	ctx := t.Context()
+	if answer, err := client.(TransferCodeProvider).RequestTransferCode(ctx, ref); status.Code(err) != codes.Unavailable || answer != (TransferCodeResult{}) {
+		t.Fatalf("transfer code on failure = %+v, %v", answer, err)
+	}
+	privacy := client.(WhoisPrivacyManager)
+	if enabled, err := privacy.WhoisPrivacy(ctx, ref); status.Code(err) != codes.Unavailable || enabled {
+		t.Fatalf("privacy on failure = %t, %v", enabled, err)
+	}
+	if err := privacy.SetWhoisPrivacy(ctx, ref, false); status.Code(err) != codes.Unavailable || !impl.private {
+		t.Fatalf("privacy after failed update = %t, %v", impl.private, err)
+	}
+}
+
+type conflictingPrivacyReply struct{ proto.RegistrarClient }
+
+func (conflictingPrivacyReply) SetWhoisPrivacy(_ context.Context, req *proto.SetWhoisPrivacyRequest, _ ...grpc.CallOption) (*proto.WhoisPrivacyResponse, error) {
+	return &proto.WhoisPrivacyResponse{Enabled: !req.Enabled}, nil
+}
+
+func TestRegistrarRejectsConflictingPrivacyConfirmation(t *testing.T) {
+	client := registrarGRPCClient{client: conflictingPrivacyReply{}}
+	for _, requested := range []bool{true, false} {
+		if err := client.SetWhoisPrivacy(t.Context(), DomainRef{Domain: "site.example"}, requested); status.Code(err) != codes.FailedPrecondition {
+			t.Fatalf("opposite confirmation for privacy=%t: %v", requested, err)
+		}
+	}
 }
 
 func TestRegistrarManagementOptionalContract(t *testing.T) {
