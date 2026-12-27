@@ -76,11 +76,12 @@ type Bundle struct {
 // is the declared Describe version, which first-party plugins leave empty
 // (the release lock assigns theirs, §17.4) and the publisher refuses.
 type ServedKind struct {
-	Kind        string `json:"kind"`
-	Name        string `json:"name"`
-	DisplayName string `json:"display_name"`
-	Version     string `json:"version,omitempty"`
-	Maturity    string `json:"maturity"`
+	Kind        string       `json:"kind"`
+	Name        string       `json:"name"`
+	DisplayName string       `json:"display_name"`
+	Version     string       `json:"version,omitempty"`
+	Maturity    string       `json:"maturity"`
+	ProviderAPI *ProviderAPI `json:"provider_api,omitempty"`
 }
 
 // served is one kind a bundle serves: its dispense key, the go-plugin
@@ -111,7 +112,11 @@ func (b Bundle) served() []served {
 	if impl := b.Provisioner; impl != nil {
 		add(ProvisionerPluginName, impl, &ProvisionerPlugin{Impl: impl}, func(ctx context.Context) (ServedKind, error) {
 			i, err := impl.Describe(ctx)
-			return identity(ProvisionerPluginName, i.Name, i.DisplayName, i.Version, i.Maturity), err
+			s := identity(ProvisionerPluginName, i.Name, i.DisplayName, i.Version, i.Maturity)
+			if err == nil {
+				s.ProviderAPI, err = describeProviderAPI(impl, i.ConfigFields)
+			}
+			return s, err
 		})
 	}
 	if impl := b.UsageSource; impl != nil {

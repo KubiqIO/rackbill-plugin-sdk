@@ -216,6 +216,43 @@ implementations must advertise the flag and prefer `rate_units` when nonzero,
 falling back to legacy integer `rate_bps` for old agents. Whole basis-point
 rates retain the legacy field for compatibility.
 
+## Supporting several provider API versions
+
+Keep one provisioner name when a provider changes its API. Contract 20
+adds the optional `sdk.ProviderAPIDescriber` interface. Declare the API
+versions and put `p.ProviderAPI().ConfigField()` in the fields returned by
+`Describe`. Choose the scope that carries the connection.
+
+```go
+func (p Panel) ProviderAPI() sdk.ProviderAPI {
+    return sdk.ProviderAPI{
+        Scope: sdk.ScopeNode, Default: "1.x", LegacyDefault: "1.x",
+        Versions: []string{"1.x", "2.x"}, Deprecated: []string{"1.x"},
+    }
+}
+```
+
+Read `config[sdk.ProviderAPIVersionKey]` on every call. Use `Default`
+when blank. Reject unknown versions. Keep `LegacyDefault` equal to the API
+used before introducing the selector. An installation may upgrade directly
+from that earlier release.
+
+Set `Auto: true` only when you can identify the API using read-only
+requests. Implement the explicit `auto` setting and return one detected
+option from `ListConfigOptions` for `sdk.ProviderAPIVersionKey`. Return an
+error if detection is inconclusive. Never try a write on multiple APIs.
+
+Keep the selector static. The SDK verifies that every advertised choice
+passes the field constraints when printing `-rb-plugin-info`. It includes
+the names of destination and credential fields so the agent can recognize
+direct connections using a default endpoint. The marketplace verifies
+the declaration against the downloaded plugin and checks saved connections
+before installing or reinstalling it. Deprecate an API while operators
+can still migrate and ask them to pin automatic connections before
+retiring it. Keep a release available
+that supports both versions and retains the original default so operators
+upgrading from before the selector existed can migrate their connections.
+
 ## Customer software licenses
 
 A software license provisioner can set `SupportsLicense` in `Describe` and
