@@ -192,6 +192,11 @@ type Registrar interface {
 	Renew(ctx context.Context, in RenewInput) (DomainOpResult, error)
 	Transfer(ctx context.Context, in TransferInput) (DomainOpResult, error)
 	SetNameservers(ctx context.Context, ref DomainRef, nameservers []string) (DomainOpResult, error)
+	// Status reports a pending order by its reference. With an empty
+	// orderRef it reports the domain as the configured account holds it:
+	// active only for a registration that account holds, pending when it
+	// does not hold the domain yet. The agent relies on that answer before
+	// it attaches an existing domain to this registrar.
 	Status(ctx context.Context, ref DomainRef, orderRef string) (DomainStatus, error)
 }
 
