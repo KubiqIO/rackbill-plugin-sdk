@@ -19,11 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PaymentGateway_Describe_FullMethodName    = "/rackbill.plugin.v1.PaymentGateway/Describe"
-	PaymentGateway_Charge_FullMethodName      = "/rackbill.plugin.v1.PaymentGateway/Charge"
-	PaymentGateway_Refund_FullMethodName      = "/rackbill.plugin.v1.PaymentGateway/Refund"
-	PaymentGateway_CheckCharge_FullMethodName = "/rackbill.plugin.v1.PaymentGateway/CheckCharge"
-	PaymentGateway_CheckRefund_FullMethodName = "/rackbill.plugin.v1.PaymentGateway/CheckRefund"
+	PaymentGateway_Describe_FullMethodName                = "/rackbill.plugin.v1.PaymentGateway/Describe"
+	PaymentGateway_Charge_FullMethodName                  = "/rackbill.plugin.v1.PaymentGateway/Charge"
+	PaymentGateway_Refund_FullMethodName                  = "/rackbill.plugin.v1.PaymentGateway/Refund"
+	PaymentGateway_CheckCharge_FullMethodName             = "/rackbill.plugin.v1.PaymentGateway/CheckCharge"
+	PaymentGateway_CheckRefund_FullMethodName             = "/rackbill.plugin.v1.PaymentGateway/CheckRefund"
+	PaymentGateway_StartPaymentMethodSetup_FullMethodName = "/rackbill.plugin.v1.PaymentGateway/StartPaymentMethodSetup"
+	PaymentGateway_CheckPaymentMethodSetup_FullMethodName = "/rackbill.plugin.v1.PaymentGateway/CheckPaymentMethodSetup"
+	PaymentGateway_ReadSavedCard_FullMethodName           = "/rackbill.plugin.v1.PaymentGateway/ReadSavedCard"
 )
 
 // PaymentGatewayClient is the client API for PaymentGateway service.
@@ -42,6 +45,11 @@ type PaymentGatewayClient interface {
 	CheckCharge(ctx context.Context, in *CheckChargeRequest, opts ...grpc.CallOption) (*CheckChargeResponse, error)
 	// Optional: older plugins return UNIMPLEMENTED. Advertised in Describe.
 	CheckRefund(ctx context.Context, in *CheckRefundRequest, opts ...grpc.CallOption) (*RefundResponse, error)
+	// Optional hosted vault setup without an invoice or a charge.
+	StartPaymentMethodSetup(ctx context.Context, in *StartPaymentMethodSetupRequest, opts ...grpc.CallOption) (*StartPaymentMethodSetupResponse, error)
+	CheckPaymentMethodSetup(ctx context.Context, in *CheckPaymentMethodSetupRequest, opts ...grpc.CallOption) (*CheckPaymentMethodSetupResponse, error)
+	// Optional read-only lookup for a previously vaulted card.
+	ReadSavedCard(ctx context.Context, in *ReadSavedCardRequest, opts ...grpc.CallOption) (*ReadSavedCardResponse, error)
 }
 
 type paymentGatewayClient struct {
@@ -102,6 +110,36 @@ func (c *paymentGatewayClient) CheckRefund(ctx context.Context, in *CheckRefundR
 	return out, nil
 }
 
+func (c *paymentGatewayClient) StartPaymentMethodSetup(ctx context.Context, in *StartPaymentMethodSetupRequest, opts ...grpc.CallOption) (*StartPaymentMethodSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartPaymentMethodSetupResponse)
+	err := c.cc.Invoke(ctx, PaymentGateway_StartPaymentMethodSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentGatewayClient) CheckPaymentMethodSetup(ctx context.Context, in *CheckPaymentMethodSetupRequest, opts ...grpc.CallOption) (*CheckPaymentMethodSetupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckPaymentMethodSetupResponse)
+	err := c.cc.Invoke(ctx, PaymentGateway_CheckPaymentMethodSetup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentGatewayClient) ReadSavedCard(ctx context.Context, in *ReadSavedCardRequest, opts ...grpc.CallOption) (*ReadSavedCardResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReadSavedCardResponse)
+	err := c.cc.Invoke(ctx, PaymentGateway_ReadSavedCard_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentGatewayServer is the server API for PaymentGateway service.
 // All implementations must embed UnimplementedPaymentGatewayServer
 // for forward compatibility.
@@ -118,6 +156,11 @@ type PaymentGatewayServer interface {
 	CheckCharge(context.Context, *CheckChargeRequest) (*CheckChargeResponse, error)
 	// Optional: older plugins return UNIMPLEMENTED. Advertised in Describe.
 	CheckRefund(context.Context, *CheckRefundRequest) (*RefundResponse, error)
+	// Optional hosted vault setup without an invoice or a charge.
+	StartPaymentMethodSetup(context.Context, *StartPaymentMethodSetupRequest) (*StartPaymentMethodSetupResponse, error)
+	CheckPaymentMethodSetup(context.Context, *CheckPaymentMethodSetupRequest) (*CheckPaymentMethodSetupResponse, error)
+	// Optional read-only lookup for a previously vaulted card.
+	ReadSavedCard(context.Context, *ReadSavedCardRequest) (*ReadSavedCardResponse, error)
 	mustEmbedUnimplementedPaymentGatewayServer()
 }
 
@@ -142,6 +185,15 @@ func (UnimplementedPaymentGatewayServer) CheckCharge(context.Context, *CheckChar
 }
 func (UnimplementedPaymentGatewayServer) CheckRefund(context.Context, *CheckRefundRequest) (*RefundResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckRefund not implemented")
+}
+func (UnimplementedPaymentGatewayServer) StartPaymentMethodSetup(context.Context, *StartPaymentMethodSetupRequest) (*StartPaymentMethodSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartPaymentMethodSetup not implemented")
+}
+func (UnimplementedPaymentGatewayServer) CheckPaymentMethodSetup(context.Context, *CheckPaymentMethodSetupRequest) (*CheckPaymentMethodSetupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckPaymentMethodSetup not implemented")
+}
+func (UnimplementedPaymentGatewayServer) ReadSavedCard(context.Context, *ReadSavedCardRequest) (*ReadSavedCardResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadSavedCard not implemented")
 }
 func (UnimplementedPaymentGatewayServer) mustEmbedUnimplementedPaymentGatewayServer() {}
 func (UnimplementedPaymentGatewayServer) testEmbeddedByValue()                        {}
@@ -254,6 +306,60 @@ func _PaymentGateway_CheckRefund_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentGateway_StartPaymentMethodSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartPaymentMethodSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentGatewayServer).StartPaymentMethodSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentGateway_StartPaymentMethodSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentGatewayServer).StartPaymentMethodSetup(ctx, req.(*StartPaymentMethodSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentGateway_CheckPaymentMethodSetup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckPaymentMethodSetupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentGatewayServer).CheckPaymentMethodSetup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentGateway_CheckPaymentMethodSetup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentGatewayServer).CheckPaymentMethodSetup(ctx, req.(*CheckPaymentMethodSetupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentGateway_ReadSavedCard_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReadSavedCardRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentGatewayServer).ReadSavedCard(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentGateway_ReadSavedCard_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentGatewayServer).ReadSavedCard(ctx, req.(*ReadSavedCardRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentGateway_ServiceDesc is the grpc.ServiceDesc for PaymentGateway service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -280,6 +386,18 @@ var PaymentGateway_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckRefund",
 			Handler:    _PaymentGateway_CheckRefund_Handler,
+		},
+		{
+			MethodName: "StartPaymentMethodSetup",
+			Handler:    _PaymentGateway_StartPaymentMethodSetup_Handler,
+		},
+		{
+			MethodName: "CheckPaymentMethodSetup",
+			Handler:    _PaymentGateway_CheckPaymentMethodSetup_Handler,
+		},
+		{
+			MethodName: "ReadSavedCard",
+			Handler:    _PaymentGateway_ReadSavedCard_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

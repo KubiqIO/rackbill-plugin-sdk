@@ -21,7 +21,7 @@ package plugin
 // surface fingerprint in contract_test.go, which is what makes the question
 // unmissable: that test fails on any change to the surface until one or the
 // other is done deliberately.
-const ContractVersion = 20
+const ContractVersion = 21
 
 // Contract is one row of the contract history.
 type Contract struct {
@@ -83,6 +83,7 @@ var Contracts = []Contract{
 	{Version: 18, Agent: "0.2.36", Note: "staff editing of individual license IP addresses and CIDR networks"},
 	{Version: 19, Agent: "0.2.39", Note: "optional registrar transfer-out authorization codes and WHOIS privacy at checkout and after registration"},
 	{Version: 20, Agent: "0.2.43", Note: "provisioner API version declarations, per-connection selection and marketplace compatibility checks"},
+	{Version: 21, Agent: "0.2.44", Note: "hosted payment method setup without a charge, masked card details, read-only saved card lookup and checkout completion before settlement"},
 }
 
 // AgentForContract returns the first agent release that speaks the

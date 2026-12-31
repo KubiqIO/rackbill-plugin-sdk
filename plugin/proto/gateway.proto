@@ -18,6 +18,11 @@ service PaymentGateway {
   rpc CheckCharge(CheckChargeRequest) returns (CheckChargeResponse);
   // Optional: older plugins return UNIMPLEMENTED. Advertised in Describe.
   rpc CheckRefund(CheckRefundRequest) returns (RefundResponse);
+  // Optional hosted vault setup without an invoice or a charge.
+  rpc StartPaymentMethodSetup(StartPaymentMethodSetupRequest) returns (StartPaymentMethodSetupResponse);
+  rpc CheckPaymentMethodSetup(CheckPaymentMethodSetupRequest) returns (CheckPaymentMethodSetupResponse);
+  // Optional read-only lookup for a previously vaulted card.
+  rpc ReadSavedCard(ReadSavedCardRequest) returns (ReadSavedCardResponse);
 }
 
 message DescribeRequest {}
@@ -44,6 +49,8 @@ message DescribeResponse {
   int32 currency_units_version = 10; // 1 = sdk/money units, including provider exceptions
   bool supports_recurring_payments = 11; // hosted vault opt-in and off-session payments
   string recurring_payments_config_key = 12; // optional tenant checkbox prerequisite
+  bool supports_payment_method_setup = 13;
+  bool supports_saved_card_lookup = 14;
 }
 
 message ChargeRequest {
@@ -99,10 +106,56 @@ message CheckChargeResponse {
   int64 amount_cents = 4; // verified captured amount in RackBill currency minor units
   string currency = 5; // nonempty only when amount was observed at the provider
   string payment_token = 6; // SECRET, only after verified payment and vaulting
+  CardDetails card = 7; // optional display details for the vaulted card
+  bool checkout_complete = 8; // pending settlement, hosted page can no longer be used
 }
 
 message RefundResponse {
   string status = 1;              // "succeeded", "failed", "pending", "requires_action"
   string refund_id = 2;
   string failure_reason = 3;
+}
+
+// Display metadata only. Never send a full card number or security code.
+message CardDetails {
+  string brand = 1;
+  string last4 = 2;
+  int32 exp_month = 3;
+  int32 exp_year = 4;
+}
+
+message StartPaymentMethodSetupRequest {
+  string tenant_id = 1;
+  string account_id = 2;
+  string setup_id = 3; // unique host-generated idempotency key
+  string currency = 4;
+  string success_url = 5;
+  string cancel_url = 6;
+  map<string, string> config = 7;
+}
+
+message StartPaymentMethodSetupResponse {
+  string session_id = 1; // provider reference for server-side verification
+  string redirect_url = 2;
+}
+
+message CheckPaymentMethodSetupRequest {
+  string session_id = 1;
+  string setup_id = 2;
+  map<string, string> config = 3;
+}
+
+message CheckPaymentMethodSetupResponse {
+  string status = 1; // "succeeded", "declined", "pending"
+  string payment_token = 2; // SECRET, only after verified setup for off-session use
+  CardDetails card = 3;
+}
+
+message ReadSavedCardRequest {
+  string payment_token = 1; // SECRET, a previously verified vault reference
+  map<string, string> config = 2;
+}
+
+message ReadSavedCardResponse {
+  CardDetails card = 1; // absent for non-card methods
 }

@@ -80,6 +80,8 @@ type DescribeResponse struct {
 	CurrencyUnitsVersion       int32  `protobuf:"varint,10,opt,name=currency_units_version,json=currencyUnitsVersion,proto3" json:"currency_units_version,omitempty"`                    // 1 = sdk/money units, including provider exceptions
 	SupportsRecurringPayments  bool   `protobuf:"varint,11,opt,name=supports_recurring_payments,json=supportsRecurringPayments,proto3" json:"supports_recurring_payments,omitempty"`     // hosted vault opt-in and off-session payments
 	RecurringPaymentsConfigKey string `protobuf:"bytes,12,opt,name=recurring_payments_config_key,json=recurringPaymentsConfigKey,proto3" json:"recurring_payments_config_key,omitempty"` // optional tenant checkbox prerequisite
+	SupportsPaymentMethodSetup bool   `protobuf:"varint,13,opt,name=supports_payment_method_setup,json=supportsPaymentMethodSetup,proto3" json:"supports_payment_method_setup,omitempty"`
+	SupportsSavedCardLookup    bool   `protobuf:"varint,14,opt,name=supports_saved_card_lookup,json=supportsSavedCardLookup,proto3" json:"supports_saved_card_lookup,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -196,6 +198,20 @@ func (x *DescribeResponse) GetRecurringPaymentsConfigKey() string {
 		return x.RecurringPaymentsConfigKey
 	}
 	return ""
+}
+
+func (x *DescribeResponse) GetSupportsPaymentMethodSetup() bool {
+	if x != nil {
+		return x.SupportsPaymentMethodSetup
+	}
+	return false
+}
+
+func (x *DescribeResponse) GetSupportsSavedCardLookup() bool {
+	if x != nil {
+		return x.SupportsSavedCardLookup
+	}
+	return false
 }
 
 type ChargeRequest struct {
@@ -592,15 +608,17 @@ func (x *CheckChargeRequest) GetRetrievePaymentMethod() bool {
 }
 
 type CheckChargeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`                                    // "succeeded", "declined", "pending"
-	TransactionId string                 `protobuf:"bytes,2,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"` // non-empty = replace the stored id (e.g. session → payment intent)
-	FailureReason string                 `protobuf:"bytes,3,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
-	AmountCents   int64                  `protobuf:"varint,4,opt,name=amount_cents,json=amountCents,proto3" json:"amount_cents,omitempty"`   // verified captured amount in RackBill currency minor units
-	Currency      string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`                             // nonempty only when amount was observed at the provider
-	PaymentToken  string                 `protobuf:"bytes,6,opt,name=payment_token,json=paymentToken,proto3" json:"payment_token,omitempty"` // SECRET, only after verified payment and vaulting
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Status           string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`                                    // "succeeded", "declined", "pending"
+	TransactionId    string                 `protobuf:"bytes,2,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"` // non-empty = replace the stored id (e.g. session → payment intent)
+	FailureReason    string                 `protobuf:"bytes,3,opt,name=failure_reason,json=failureReason,proto3" json:"failure_reason,omitempty"`
+	AmountCents      int64                  `protobuf:"varint,4,opt,name=amount_cents,json=amountCents,proto3" json:"amount_cents,omitempty"`                // verified captured amount in RackBill currency minor units
+	Currency         string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`                                          // nonempty only when amount was observed at the provider
+	PaymentToken     string                 `protobuf:"bytes,6,opt,name=payment_token,json=paymentToken,proto3" json:"payment_token,omitempty"`              // SECRET, only after verified payment and vaulting
+	Card             *CardDetails           `protobuf:"bytes,7,opt,name=card,proto3" json:"card,omitempty"`                                                  // optional display details for the vaulted card
+	CheckoutComplete bool                   `protobuf:"varint,8,opt,name=checkout_complete,json=checkoutComplete,proto3" json:"checkout_complete,omitempty"` // pending settlement, hosted page can no longer be used
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CheckChargeResponse) Reset() {
@@ -675,6 +693,20 @@ func (x *CheckChargeResponse) GetPaymentToken() string {
 	return ""
 }
 
+func (x *CheckChargeResponse) GetCard() *CardDetails {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+func (x *CheckChargeResponse) GetCheckoutComplete() bool {
+	if x != nil {
+		return x.CheckoutComplete
+	}
+	return false
+}
+
 type RefundResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"` // "succeeded", "failed", "pending", "requires_action"
@@ -735,12 +767,441 @@ func (x *RefundResponse) GetFailureReason() string {
 	return ""
 }
 
+// Display metadata only. Never send a full card number or security code.
+type CardDetails struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Brand         string                 `protobuf:"bytes,1,opt,name=brand,proto3" json:"brand,omitempty"`
+	Last4         string                 `protobuf:"bytes,2,opt,name=last4,proto3" json:"last4,omitempty"`
+	ExpMonth      int32                  `protobuf:"varint,3,opt,name=exp_month,json=expMonth,proto3" json:"exp_month,omitempty"`
+	ExpYear       int32                  `protobuf:"varint,4,opt,name=exp_year,json=expYear,proto3" json:"exp_year,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CardDetails) Reset() {
+	*x = CardDetails{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CardDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CardDetails) ProtoMessage() {}
+
+func (x *CardDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CardDetails.ProtoReflect.Descriptor instead.
+func (*CardDetails) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CardDetails) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+func (x *CardDetails) GetLast4() string {
+	if x != nil {
+		return x.Last4
+	}
+	return ""
+}
+
+func (x *CardDetails) GetExpMonth() int32 {
+	if x != nil {
+		return x.ExpMonth
+	}
+	return 0
+}
+
+func (x *CardDetails) GetExpYear() int32 {
+	if x != nil {
+		return x.ExpYear
+	}
+	return 0
+}
+
+type StartPaymentMethodSetupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	SetupId       string                 `protobuf:"bytes,3,opt,name=setup_id,json=setupId,proto3" json:"setup_id,omitempty"` // unique host-generated idempotency key
+	Currency      string                 `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
+	SuccessUrl    string                 `protobuf:"bytes,5,opt,name=success_url,json=successUrl,proto3" json:"success_url,omitempty"`
+	CancelUrl     string                 `protobuf:"bytes,6,opt,name=cancel_url,json=cancelUrl,proto3" json:"cancel_url,omitempty"`
+	Config        map[string]string      `protobuf:"bytes,7,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPaymentMethodSetupRequest) Reset() {
+	*x = StartPaymentMethodSetupRequest{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPaymentMethodSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPaymentMethodSetupRequest) ProtoMessage() {}
+
+func (x *StartPaymentMethodSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPaymentMethodSetupRequest.ProtoReflect.Descriptor instead.
+func (*StartPaymentMethodSetupRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *StartPaymentMethodSetupRequest) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetSetupId() string {
+	if x != nil {
+		return x.SetupId
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetSuccessUrl() string {
+	if x != nil {
+		return x.SuccessUrl
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetCancelUrl() string {
+	if x != nil {
+		return x.CancelUrl
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupRequest) GetConfig() map[string]string {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+type StartPaymentMethodSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"` // provider reference for server-side verification
+	RedirectUrl   string                 `protobuf:"bytes,2,opt,name=redirect_url,json=redirectUrl,proto3" json:"redirect_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartPaymentMethodSetupResponse) Reset() {
+	*x = StartPaymentMethodSetupResponse{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartPaymentMethodSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartPaymentMethodSetupResponse) ProtoMessage() {}
+
+func (x *StartPaymentMethodSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartPaymentMethodSetupResponse.ProtoReflect.Descriptor instead.
+func (*StartPaymentMethodSetupResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *StartPaymentMethodSetupResponse) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *StartPaymentMethodSetupResponse) GetRedirectUrl() string {
+	if x != nil {
+		return x.RedirectUrl
+	}
+	return ""
+}
+
+type CheckPaymentMethodSetupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	SetupId       string                 `protobuf:"bytes,2,opt,name=setup_id,json=setupId,proto3" json:"setup_id,omitempty"`
+	Config        map[string]string      `protobuf:"bytes,3,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckPaymentMethodSetupRequest) Reset() {
+	*x = CheckPaymentMethodSetupRequest{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckPaymentMethodSetupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckPaymentMethodSetupRequest) ProtoMessage() {}
+
+func (x *CheckPaymentMethodSetupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckPaymentMethodSetupRequest.ProtoReflect.Descriptor instead.
+func (*CheckPaymentMethodSetupRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CheckPaymentMethodSetupRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *CheckPaymentMethodSetupRequest) GetSetupId() string {
+	if x != nil {
+		return x.SetupId
+	}
+	return ""
+}
+
+func (x *CheckPaymentMethodSetupRequest) GetConfig() map[string]string {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+type CheckPaymentMethodSetupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`                                 // "succeeded", "declined", "pending"
+	PaymentToken  string                 `protobuf:"bytes,2,opt,name=payment_token,json=paymentToken,proto3" json:"payment_token,omitempty"` // SECRET, only after verified setup for off-session use
+	Card          *CardDetails           `protobuf:"bytes,3,opt,name=card,proto3" json:"card,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckPaymentMethodSetupResponse) Reset() {
+	*x = CheckPaymentMethodSetupResponse{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckPaymentMethodSetupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckPaymentMethodSetupResponse) ProtoMessage() {}
+
+func (x *CheckPaymentMethodSetupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckPaymentMethodSetupResponse.ProtoReflect.Descriptor instead.
+func (*CheckPaymentMethodSetupResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CheckPaymentMethodSetupResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CheckPaymentMethodSetupResponse) GetPaymentToken() string {
+	if x != nil {
+		return x.PaymentToken
+	}
+	return ""
+}
+
+func (x *CheckPaymentMethodSetupResponse) GetCard() *CardDetails {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
+type ReadSavedCardRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaymentToken  string                 `protobuf:"bytes,1,opt,name=payment_token,json=paymentToken,proto3" json:"payment_token,omitempty"` // SECRET, a previously verified vault reference
+	Config        map[string]string      `protobuf:"bytes,2,rep,name=config,proto3" json:"config,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadSavedCardRequest) Reset() {
+	*x = ReadSavedCardRequest{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadSavedCardRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadSavedCardRequest) ProtoMessage() {}
+
+func (x *ReadSavedCardRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadSavedCardRequest.ProtoReflect.Descriptor instead.
+func (*ReadSavedCardRequest) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ReadSavedCardRequest) GetPaymentToken() string {
+	if x != nil {
+		return x.PaymentToken
+	}
+	return ""
+}
+
+func (x *ReadSavedCardRequest) GetConfig() map[string]string {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+type ReadSavedCardResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Card          *CardDetails           `protobuf:"bytes,1,opt,name=card,proto3" json:"card,omitempty"` // absent for non-card methods
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReadSavedCardResponse) Reset() {
+	*x = ReadSavedCardResponse{}
+	mi := &file_plugin_proto_gateway_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReadSavedCardResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReadSavedCardResponse) ProtoMessage() {}
+
+func (x *ReadSavedCardResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_plugin_proto_gateway_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReadSavedCardResponse.ProtoReflect.Descriptor instead.
+func (*ReadSavedCardResponse) Descriptor() ([]byte, []int) {
+	return file_plugin_proto_gateway_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ReadSavedCardResponse) GetCard() *CardDetails {
+	if x != nil {
+		return x.Card
+	}
+	return nil
+}
+
 var File_plugin_proto_gateway_proto protoreflect.FileDescriptor
 
 const file_plugin_proto_gateway_proto_rawDesc = "" +
 	"\n" +
 	"\x1aplugin/proto/gateway.proto\x12\x12rackbill.plugin.v1\x1a\x1eplugin/proto/provisioner.proto\"\x11\n" +
-	"\x0fDescribeRequest\"\xbd\x04\n" +
+	"\x0fDescribeRequest\"\xbd\x05\n" +
 	"\x10DescribeResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x18\n" +
@@ -756,7 +1217,9 @@ const file_plugin_proto_gateway_proto_rawDesc = "" +
 	"\x16currency_units_version\x18\n" +
 	" \x01(\x05R\x14currencyUnitsVersion\x12>\n" +
 	"\x1bsupports_recurring_payments\x18\v \x01(\bR\x19supportsRecurringPayments\x12A\n" +
-	"\x1drecurring_payments_config_key\x18\f \x01(\tR\x1arecurringPaymentsConfigKey\"\x8a\x04\n" +
+	"\x1drecurring_payments_config_key\x18\f \x01(\tR\x1arecurringPaymentsConfigKey\x12A\n" +
+	"\x1dsupports_payment_method_setup\x18\r \x01(\bR\x1asupportsPaymentMethodSetup\x12;\n" +
+	"\x1asupports_saved_card_lookup\x18\x0e \x01(\bR\x17supportsSavedCardLookup\"\x8a\x04\n" +
 	"\rChargeRequest\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
 	"\n" +
@@ -807,24 +1270,72 @@ const file_plugin_proto_gateway_proto_rawDesc = "" +
 	"\x17retrieve_payment_method\x18\x05 \x01(\bR\x15retrievePaymentMethod\x1a9\n" +
 	"\vConfigEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xdf\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc1\x02\n" +
 	"\x13CheckChargeResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12%\n" +
 	"\x0etransaction_id\x18\x02 \x01(\tR\rtransactionId\x12%\n" +
 	"\x0efailure_reason\x18\x03 \x01(\tR\rfailureReason\x12!\n" +
 	"\famount_cents\x18\x04 \x01(\x03R\vamountCents\x12\x1a\n" +
 	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12#\n" +
-	"\rpayment_token\x18\x06 \x01(\tR\fpaymentToken\"l\n" +
+	"\rpayment_token\x18\x06 \x01(\tR\fpaymentToken\x123\n" +
+	"\x04card\x18\a \x01(\v2\x1f.rackbill.plugin.v1.CardDetailsR\x04card\x12+\n" +
+	"\x11checkout_complete\x18\b \x01(\bR\x10checkoutComplete\"l\n" +
 	"\x0eRefundResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x1b\n" +
 	"\trefund_id\x18\x02 \x01(\tR\brefundId\x12%\n" +
-	"\x0efailure_reason\x18\x03 \x01(\tR\rfailureReason2\xc4\x03\n" +
+	"\x0efailure_reason\x18\x03 \x01(\tR\rfailureReason\"q\n" +
+	"\vCardDetails\x12\x14\n" +
+	"\x05brand\x18\x01 \x01(\tR\x05brand\x12\x14\n" +
+	"\x05last4\x18\x02 \x01(\tR\x05last4\x12\x1b\n" +
+	"\texp_month\x18\x03 \x01(\x05R\bexpMonth\x12\x19\n" +
+	"\bexp_year\x18\x04 \x01(\x05R\aexpYear\"\xe6\x02\n" +
+	"\x1eStartPaymentMethodSetupRequest\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12\x19\n" +
+	"\bsetup_id\x18\x03 \x01(\tR\asetupId\x12\x1a\n" +
+	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12\x1f\n" +
+	"\vsuccess_url\x18\x05 \x01(\tR\n" +
+	"successUrl\x12\x1d\n" +
+	"\n" +
+	"cancel_url\x18\x06 \x01(\tR\tcancelUrl\x12V\n" +
+	"\x06config\x18\a \x03(\v2>.rackbill.plugin.v1.StartPaymentMethodSetupRequest.ConfigEntryR\x06config\x1a9\n" +
+	"\vConfigEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"c\n" +
+	"\x1fStartPaymentMethodSetupResponse\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
+	"\fredirect_url\x18\x02 \x01(\tR\vredirectUrl\"\xed\x01\n" +
+	"\x1eCheckPaymentMethodSetupRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x19\n" +
+	"\bsetup_id\x18\x02 \x01(\tR\asetupId\x12V\n" +
+	"\x06config\x18\x03 \x03(\v2>.rackbill.plugin.v1.CheckPaymentMethodSetupRequest.ConfigEntryR\x06config\x1a9\n" +
+	"\vConfigEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x93\x01\n" +
+	"\x1fCheckPaymentMethodSetupResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12#\n" +
+	"\rpayment_token\x18\x02 \x01(\tR\fpaymentToken\x123\n" +
+	"\x04card\x18\x03 \x01(\v2\x1f.rackbill.plugin.v1.CardDetailsR\x04card\"\xc4\x01\n" +
+	"\x14ReadSavedCardRequest\x12#\n" +
+	"\rpayment_token\x18\x01 \x01(\tR\fpaymentToken\x12L\n" +
+	"\x06config\x18\x02 \x03(\v24.rackbill.plugin.v1.ReadSavedCardRequest.ConfigEntryR\x06config\x1a9\n" +
+	"\vConfigEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"L\n" +
+	"\x15ReadSavedCardResponse\x123\n" +
+	"\x04card\x18\x01 \x01(\v2\x1f.rackbill.plugin.v1.CardDetailsR\x04card2\xb4\x06\n" +
 	"\x0ePaymentGateway\x12U\n" +
 	"\bDescribe\x12#.rackbill.plugin.v1.DescribeRequest\x1a$.rackbill.plugin.v1.DescribeResponse\x12O\n" +
 	"\x06Charge\x12!.rackbill.plugin.v1.ChargeRequest\x1a\".rackbill.plugin.v1.ChargeResponse\x12O\n" +
 	"\x06Refund\x12!.rackbill.plugin.v1.RefundRequest\x1a\".rackbill.plugin.v1.RefundResponse\x12^\n" +
 	"\vCheckCharge\x12&.rackbill.plugin.v1.CheckChargeRequest\x1a'.rackbill.plugin.v1.CheckChargeResponse\x12Y\n" +
-	"\vCheckRefund\x12&.rackbill.plugin.v1.CheckRefundRequest\x1a\".rackbill.plugin.v1.RefundResponseB%Z#rackbill.com/sdk/plugin/proto;protob\x06proto3"
+	"\vCheckRefund\x12&.rackbill.plugin.v1.CheckRefundRequest\x1a\".rackbill.plugin.v1.RefundResponse\x12\x82\x01\n" +
+	"\x17StartPaymentMethodSetup\x122.rackbill.plugin.v1.StartPaymentMethodSetupRequest\x1a3.rackbill.plugin.v1.StartPaymentMethodSetupResponse\x12\x82\x01\n" +
+	"\x17CheckPaymentMethodSetup\x122.rackbill.plugin.v1.CheckPaymentMethodSetupRequest\x1a3.rackbill.plugin.v1.CheckPaymentMethodSetupResponse\x12d\n" +
+	"\rReadSavedCard\x12(.rackbill.plugin.v1.ReadSavedCardRequest\x1a).rackbill.plugin.v1.ReadSavedCardResponseB%Z#rackbill.com/sdk/plugin/proto;protob\x06proto3"
 
 var (
 	file_plugin_proto_gateway_proto_rawDescOnce sync.Once
@@ -838,48 +1349,70 @@ func file_plugin_proto_gateway_proto_rawDescGZIP() []byte {
 	return file_plugin_proto_gateway_proto_rawDescData
 }
 
-var file_plugin_proto_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_plugin_proto_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_plugin_proto_gateway_proto_goTypes = []any{
-	(*DescribeRequest)(nil),     // 0: rackbill.plugin.v1.DescribeRequest
-	(*DescribeResponse)(nil),    // 1: rackbill.plugin.v1.DescribeResponse
-	(*ChargeRequest)(nil),       // 2: rackbill.plugin.v1.ChargeRequest
-	(*ChargeResponse)(nil),      // 3: rackbill.plugin.v1.ChargeResponse
-	(*RefundRequest)(nil),       // 4: rackbill.plugin.v1.RefundRequest
-	(*CheckRefundRequest)(nil),  // 5: rackbill.plugin.v1.CheckRefundRequest
-	(*CheckChargeRequest)(nil),  // 6: rackbill.plugin.v1.CheckChargeRequest
-	(*CheckChargeResponse)(nil), // 7: rackbill.plugin.v1.CheckChargeResponse
-	(*RefundResponse)(nil),      // 8: rackbill.plugin.v1.RefundResponse
-	nil,                         // 9: rackbill.plugin.v1.ChargeRequest.MetadataEntry
-	nil,                         // 10: rackbill.plugin.v1.ChargeRequest.ConfigEntry
-	nil,                         // 11: rackbill.plugin.v1.ChargeResponse.RedirectParamsEntry
-	nil,                         // 12: rackbill.plugin.v1.RefundRequest.ConfigEntry
-	nil,                         // 13: rackbill.plugin.v1.CheckRefundRequest.ConfigEntry
-	nil,                         // 14: rackbill.plugin.v1.CheckChargeRequest.ConfigEntry
-	(*ConfigField)(nil),         // 15: rackbill.plugin.v1.ConfigField
+	(*DescribeRequest)(nil),                 // 0: rackbill.plugin.v1.DescribeRequest
+	(*DescribeResponse)(nil),                // 1: rackbill.plugin.v1.DescribeResponse
+	(*ChargeRequest)(nil),                   // 2: rackbill.plugin.v1.ChargeRequest
+	(*ChargeResponse)(nil),                  // 3: rackbill.plugin.v1.ChargeResponse
+	(*RefundRequest)(nil),                   // 4: rackbill.plugin.v1.RefundRequest
+	(*CheckRefundRequest)(nil),              // 5: rackbill.plugin.v1.CheckRefundRequest
+	(*CheckChargeRequest)(nil),              // 6: rackbill.plugin.v1.CheckChargeRequest
+	(*CheckChargeResponse)(nil),             // 7: rackbill.plugin.v1.CheckChargeResponse
+	(*RefundResponse)(nil),                  // 8: rackbill.plugin.v1.RefundResponse
+	(*CardDetails)(nil),                     // 9: rackbill.plugin.v1.CardDetails
+	(*StartPaymentMethodSetupRequest)(nil),  // 10: rackbill.plugin.v1.StartPaymentMethodSetupRequest
+	(*StartPaymentMethodSetupResponse)(nil), // 11: rackbill.plugin.v1.StartPaymentMethodSetupResponse
+	(*CheckPaymentMethodSetupRequest)(nil),  // 12: rackbill.plugin.v1.CheckPaymentMethodSetupRequest
+	(*CheckPaymentMethodSetupResponse)(nil), // 13: rackbill.plugin.v1.CheckPaymentMethodSetupResponse
+	(*ReadSavedCardRequest)(nil),            // 14: rackbill.plugin.v1.ReadSavedCardRequest
+	(*ReadSavedCardResponse)(nil),           // 15: rackbill.plugin.v1.ReadSavedCardResponse
+	nil,                                     // 16: rackbill.plugin.v1.ChargeRequest.MetadataEntry
+	nil,                                     // 17: rackbill.plugin.v1.ChargeRequest.ConfigEntry
+	nil,                                     // 18: rackbill.plugin.v1.ChargeResponse.RedirectParamsEntry
+	nil,                                     // 19: rackbill.plugin.v1.RefundRequest.ConfigEntry
+	nil,                                     // 20: rackbill.plugin.v1.CheckRefundRequest.ConfigEntry
+	nil,                                     // 21: rackbill.plugin.v1.CheckChargeRequest.ConfigEntry
+	nil,                                     // 22: rackbill.plugin.v1.StartPaymentMethodSetupRequest.ConfigEntry
+	nil,                                     // 23: rackbill.plugin.v1.CheckPaymentMethodSetupRequest.ConfigEntry
+	nil,                                     // 24: rackbill.plugin.v1.ReadSavedCardRequest.ConfigEntry
+	(*ConfigField)(nil),                     // 25: rackbill.plugin.v1.ConfigField
 }
 var file_plugin_proto_gateway_proto_depIdxs = []int32{
-	15, // 0: rackbill.plugin.v1.DescribeResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
-	9,  // 1: rackbill.plugin.v1.ChargeRequest.metadata:type_name -> rackbill.plugin.v1.ChargeRequest.MetadataEntry
-	10, // 2: rackbill.plugin.v1.ChargeRequest.config:type_name -> rackbill.plugin.v1.ChargeRequest.ConfigEntry
-	11, // 3: rackbill.plugin.v1.ChargeResponse.redirect_params:type_name -> rackbill.plugin.v1.ChargeResponse.RedirectParamsEntry
-	12, // 4: rackbill.plugin.v1.RefundRequest.config:type_name -> rackbill.plugin.v1.RefundRequest.ConfigEntry
-	13, // 5: rackbill.plugin.v1.CheckRefundRequest.config:type_name -> rackbill.plugin.v1.CheckRefundRequest.ConfigEntry
-	14, // 6: rackbill.plugin.v1.CheckChargeRequest.config:type_name -> rackbill.plugin.v1.CheckChargeRequest.ConfigEntry
-	0,  // 7: rackbill.plugin.v1.PaymentGateway.Describe:input_type -> rackbill.plugin.v1.DescribeRequest
-	2,  // 8: rackbill.plugin.v1.PaymentGateway.Charge:input_type -> rackbill.plugin.v1.ChargeRequest
-	4,  // 9: rackbill.plugin.v1.PaymentGateway.Refund:input_type -> rackbill.plugin.v1.RefundRequest
-	6,  // 10: rackbill.plugin.v1.PaymentGateway.CheckCharge:input_type -> rackbill.plugin.v1.CheckChargeRequest
-	5,  // 11: rackbill.plugin.v1.PaymentGateway.CheckRefund:input_type -> rackbill.plugin.v1.CheckRefundRequest
-	1,  // 12: rackbill.plugin.v1.PaymentGateway.Describe:output_type -> rackbill.plugin.v1.DescribeResponse
-	3,  // 13: rackbill.plugin.v1.PaymentGateway.Charge:output_type -> rackbill.plugin.v1.ChargeResponse
-	8,  // 14: rackbill.plugin.v1.PaymentGateway.Refund:output_type -> rackbill.plugin.v1.RefundResponse
-	7,  // 15: rackbill.plugin.v1.PaymentGateway.CheckCharge:output_type -> rackbill.plugin.v1.CheckChargeResponse
-	8,  // 16: rackbill.plugin.v1.PaymentGateway.CheckRefund:output_type -> rackbill.plugin.v1.RefundResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	25, // 0: rackbill.plugin.v1.DescribeResponse.config_fields:type_name -> rackbill.plugin.v1.ConfigField
+	16, // 1: rackbill.plugin.v1.ChargeRequest.metadata:type_name -> rackbill.plugin.v1.ChargeRequest.MetadataEntry
+	17, // 2: rackbill.plugin.v1.ChargeRequest.config:type_name -> rackbill.plugin.v1.ChargeRequest.ConfigEntry
+	18, // 3: rackbill.plugin.v1.ChargeResponse.redirect_params:type_name -> rackbill.plugin.v1.ChargeResponse.RedirectParamsEntry
+	19, // 4: rackbill.plugin.v1.RefundRequest.config:type_name -> rackbill.plugin.v1.RefundRequest.ConfigEntry
+	20, // 5: rackbill.plugin.v1.CheckRefundRequest.config:type_name -> rackbill.plugin.v1.CheckRefundRequest.ConfigEntry
+	21, // 6: rackbill.plugin.v1.CheckChargeRequest.config:type_name -> rackbill.plugin.v1.CheckChargeRequest.ConfigEntry
+	9,  // 7: rackbill.plugin.v1.CheckChargeResponse.card:type_name -> rackbill.plugin.v1.CardDetails
+	22, // 8: rackbill.plugin.v1.StartPaymentMethodSetupRequest.config:type_name -> rackbill.plugin.v1.StartPaymentMethodSetupRequest.ConfigEntry
+	23, // 9: rackbill.plugin.v1.CheckPaymentMethodSetupRequest.config:type_name -> rackbill.plugin.v1.CheckPaymentMethodSetupRequest.ConfigEntry
+	9,  // 10: rackbill.plugin.v1.CheckPaymentMethodSetupResponse.card:type_name -> rackbill.plugin.v1.CardDetails
+	24, // 11: rackbill.plugin.v1.ReadSavedCardRequest.config:type_name -> rackbill.plugin.v1.ReadSavedCardRequest.ConfigEntry
+	9,  // 12: rackbill.plugin.v1.ReadSavedCardResponse.card:type_name -> rackbill.plugin.v1.CardDetails
+	0,  // 13: rackbill.plugin.v1.PaymentGateway.Describe:input_type -> rackbill.plugin.v1.DescribeRequest
+	2,  // 14: rackbill.plugin.v1.PaymentGateway.Charge:input_type -> rackbill.plugin.v1.ChargeRequest
+	4,  // 15: rackbill.plugin.v1.PaymentGateway.Refund:input_type -> rackbill.plugin.v1.RefundRequest
+	6,  // 16: rackbill.plugin.v1.PaymentGateway.CheckCharge:input_type -> rackbill.plugin.v1.CheckChargeRequest
+	5,  // 17: rackbill.plugin.v1.PaymentGateway.CheckRefund:input_type -> rackbill.plugin.v1.CheckRefundRequest
+	10, // 18: rackbill.plugin.v1.PaymentGateway.StartPaymentMethodSetup:input_type -> rackbill.plugin.v1.StartPaymentMethodSetupRequest
+	12, // 19: rackbill.plugin.v1.PaymentGateway.CheckPaymentMethodSetup:input_type -> rackbill.plugin.v1.CheckPaymentMethodSetupRequest
+	14, // 20: rackbill.plugin.v1.PaymentGateway.ReadSavedCard:input_type -> rackbill.plugin.v1.ReadSavedCardRequest
+	1,  // 21: rackbill.plugin.v1.PaymentGateway.Describe:output_type -> rackbill.plugin.v1.DescribeResponse
+	3,  // 22: rackbill.plugin.v1.PaymentGateway.Charge:output_type -> rackbill.plugin.v1.ChargeResponse
+	8,  // 23: rackbill.plugin.v1.PaymentGateway.Refund:output_type -> rackbill.plugin.v1.RefundResponse
+	7,  // 24: rackbill.plugin.v1.PaymentGateway.CheckCharge:output_type -> rackbill.plugin.v1.CheckChargeResponse
+	8,  // 25: rackbill.plugin.v1.PaymentGateway.CheckRefund:output_type -> rackbill.plugin.v1.RefundResponse
+	11, // 26: rackbill.plugin.v1.PaymentGateway.StartPaymentMethodSetup:output_type -> rackbill.plugin.v1.StartPaymentMethodSetupResponse
+	13, // 27: rackbill.plugin.v1.PaymentGateway.CheckPaymentMethodSetup:output_type -> rackbill.plugin.v1.CheckPaymentMethodSetupResponse
+	15, // 28: rackbill.plugin.v1.PaymentGateway.ReadSavedCard:output_type -> rackbill.plugin.v1.ReadSavedCardResponse
+	21, // [21:29] is the sub-list for method output_type
+	13, // [13:21] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_plugin_proto_gateway_proto_init() }
@@ -894,7 +1427,7 @@ func file_plugin_proto_gateway_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plugin_proto_gateway_proto_rawDesc), len(file_plugin_proto_gateway_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

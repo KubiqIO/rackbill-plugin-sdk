@@ -35,6 +35,11 @@ type GatewayInfo struct {
 	// SupportsRecurringPayments promises hosted opt-in vaulting and subsequent
 	// off-session charges. The provider holds the underlying payment details.
 	SupportsRecurringPayments bool `json:"supports_recurring_payments"`
+	// SupportsPaymentMethodSetup additionally offers hosted enrollment without a charge.
+	// The adapter must implement PaymentMethodSetupGateway.
+	SupportsPaymentMethodSetup bool `json:"supports_payment_method_setup"`
+	// SupportsSavedCardLookup indicates the gateway implements SavedCardReader.
+	SupportsSavedCardLookup bool `json:"supports_saved_card_lookup"`
 	// RecurringPaymentsConfigKey optionally names a tenant checkbox that must
 	// be enabled before vaulting is offered (for provider merchant approval).
 	RecurringPaymentsConfigKey string `json:"recurring_payments_config_key,omitempty"`
@@ -141,15 +146,74 @@ type CheckChargeInput struct {
 // TransactionID replaces the stored one — e.g. a checkout session id becomes
 // the settled payment intent id, which refunds are issued against.
 type CheckChargeResult struct {
+	// CheckoutComplete retires the hosted redirect while a charge is pending.
+	// Set it only when the provider confirms the payer cannot use that page
+	// again. It does not establish settlement.
+	CheckoutComplete bool
 	// PaymentToken is returned only after verified settlement and provider
 	// vaulting. The host seals it before storage and never sends it to browsers.
 	PaymentToken string `json:"-"`
+	// Card optionally describes the vaulted method returned with PaymentToken.
+	Card *CardDetails
 	// AmountCents and Currency are provider-observed, not echoed request values.
 	AmountCents   int64
 	Currency      string
 	Status        string // "succeeded", "declined", "pending"
 	TransactionID string
 	FailureReason string
+}
+
+// CardDetails holds only provider-supplied display details for a saved card.
+// Last4 is exactly four digits. ExpYear is the four-digit year.
+type CardDetails struct {
+	Brand, Last4      string
+	ExpMonth, ExpYear int32
+}
+
+// SavedCardReader optionally retrieves display details for an existing vault
+// reference without charging it or changing its authorization. Verify that
+// the method still belongs to the saved customer. Return nil, nil for non-cards.
+type SavedCardReader interface {
+	ReadSavedCard(context.Context, ReadSavedCardInput) (*CardDetails, error)
+}
+
+type ReadSavedCardInput struct {
+	PaymentToken string `json:"-"`
+	Config       map[string]string
+}
+
+// PaymentMethodSetupGateway is an optional extension for recurring gateways.
+// Start creates a hosted setup session without charging the customer. Check
+// must verify the session and off-session authorization with the provider.
+type PaymentMethodSetupGateway interface {
+	StartPaymentMethodSetup(context.Context, StartPaymentMethodSetupInput) (StartPaymentMethodSetupResult, error)
+	CheckPaymentMethodSetup(context.Context, CheckPaymentMethodSetupInput) (CheckPaymentMethodSetupResult, error)
+}
+
+type StartPaymentMethodSetupInput struct {
+	TenantID, AccountID   string
+	SetupID               string // Unique host reference. Use for idempotency and bind to the session.
+	Currency              string
+	SuccessURL, CancelURL string
+	Config                map[string]string
+}
+
+type StartPaymentMethodSetupResult struct {
+	SessionID   string `json:"-"` // Server-side provider reference used for Check.
+	RedirectURL string
+}
+
+type CheckPaymentMethodSetupInput struct {
+	SessionID string `json:"-"`
+	SetupID   string
+	Config    map[string]string
+}
+
+type CheckPaymentMethodSetupResult struct {
+	Status string // ChargeSucceeded, ChargeDeclined or ChargePending
+	// Only on successful setup. Used for subsequent ChargeInput.PaymentToken.
+	PaymentToken string `json:"-"`
+	Card         *CardDetails
 }
 
 // PaymentGateway is what a gateway plugin implements.
@@ -208,6 +272,8 @@ func (s *gatewayGRPCServer) Describe(ctx context.Context, _ *proto.DescribeReque
 		Name: info.Name, DisplayName: info.DisplayName, Version: info.Version, Maturity: info.Maturity,
 		Currencies: info.Currencies, SupportsRefunds: info.SupportsRefunds,
 		SupportsRecurringPayments:  info.SupportsRecurringPayments,
+		SupportsPaymentMethodSetup: info.SupportsPaymentMethodSetup,
+		SupportsSavedCardLookup:    info.SupportsSavedCardLookup,
 		RecurringPaymentsConfigKey: info.RecurringPaymentsConfigKey,
 		IdempotencyWindowSeconds:   info.IdempotencyWindowSeconds, SupportsRefundChecks: info.SupportsRefundChecks, CurrencyUnitsVersion: info.CurrencyUnitsVersion,
 		ConfigFields: fields,
@@ -263,8 +329,61 @@ func (s *gatewayGRPCServer) CheckCharge(ctx context.Context, req *proto.CheckCha
 	return &proto.CheckChargeResponse{
 		Status: res.Status, TransactionId: res.TransactionID, FailureReason: res.FailureReason,
 		AmountCents: res.AmountCents, Currency: res.Currency,
-		PaymentToken: res.PaymentToken,
+		PaymentToken: res.PaymentToken, Card: cardToProto(res.Card), CheckoutComplete: res.CheckoutComplete,
 	}, nil
+}
+
+func cardToProto(card *CardDetails) *proto.CardDetails {
+	if card == nil {
+		return nil
+	}
+	return &proto.CardDetails{Brand: card.Brand, Last4: card.Last4, ExpMonth: card.ExpMonth, ExpYear: card.ExpYear}
+}
+
+func cardFromProto(card *proto.CardDetails) *CardDetails {
+	if card == nil {
+		return nil
+	}
+	return &CardDetails{Brand: card.Brand, Last4: card.Last4, ExpMonth: card.ExpMonth, ExpYear: card.ExpYear}
+}
+
+func (s *gatewayGRPCServer) ReadSavedCard(ctx context.Context, req *proto.ReadSavedCardRequest) (*proto.ReadSavedCardResponse, error) {
+	reader, ok := s.impl.(SavedCardReader)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "gateway does not support saved card lookup")
+	}
+	card, err := reader.ReadSavedCard(ctx, ReadSavedCardInput{PaymentToken: req.PaymentToken, Config: req.Config})
+	if err != nil {
+		return nil, err
+	}
+	return &proto.ReadSavedCardResponse{Card: cardToProto(card)}, nil
+}
+
+func (s *gatewayGRPCServer) StartPaymentMethodSetup(ctx context.Context, req *proto.StartPaymentMethodSetupRequest) (*proto.StartPaymentMethodSetupResponse, error) {
+	setup, ok := s.impl.(PaymentMethodSetupGateway)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "gateway does not support payment method setup")
+	}
+	res, err := setup.StartPaymentMethodSetup(ctx, StartPaymentMethodSetupInput{
+		TenantID: req.TenantId, AccountID: req.AccountId, SetupID: req.SetupId, Currency: req.Currency,
+		SuccessURL: req.SuccessUrl, CancelURL: req.CancelUrl, Config: req.Config,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &proto.StartPaymentMethodSetupResponse{SessionId: res.SessionID, RedirectUrl: res.RedirectURL}, nil
+}
+
+func (s *gatewayGRPCServer) CheckPaymentMethodSetup(ctx context.Context, req *proto.CheckPaymentMethodSetupRequest) (*proto.CheckPaymentMethodSetupResponse, error) {
+	setup, ok := s.impl.(PaymentMethodSetupGateway)
+	if !ok {
+		return nil, status.Error(codes.Unimplemented, "gateway does not support payment method setup")
+	}
+	res, err := setup.CheckPaymentMethodSetup(ctx, CheckPaymentMethodSetupInput{SessionID: req.SessionId, SetupID: req.SetupId, Config: req.Config})
+	if err != nil {
+		return nil, err
+	}
+	return &proto.CheckPaymentMethodSetupResponse{Status: res.Status, PaymentToken: res.PaymentToken, Card: cardToProto(res.Card)}, nil
 }
 
 type gatewayGRPCClient struct {
@@ -281,6 +400,8 @@ func (c *gatewayGRPCClient) Describe(ctx context.Context) (GatewayInfo, error) {
 		Name: resp.Name, DisplayName: resp.DisplayName, Version: resp.Version, Maturity: resp.Maturity,
 		Currencies: resp.Currencies, SupportsRefunds: resp.SupportsRefunds,
 		SupportsRecurringPayments:  resp.SupportsRecurringPayments,
+		SupportsPaymentMethodSetup: resp.SupportsPaymentMethodSetup,
+		SupportsSavedCardLookup:    resp.SupportsSavedCardLookup,
 		RecurringPaymentsConfigKey: resp.RecurringPaymentsConfigKey,
 		IdempotencyWindowSeconds:   resp.IdempotencyWindowSeconds, SupportsRefundChecks: resp.SupportsRefundChecks, CurrencyUnitsVersion: resp.CurrencyUnitsVersion,
 		ConfigFields: fields,
@@ -332,6 +453,33 @@ func (c *gatewayGRPCClient) CheckCharge(ctx context.Context, in CheckChargeInput
 	return CheckChargeResult{
 		Status: resp.Status, TransactionID: resp.TransactionId, FailureReason: resp.FailureReason,
 		AmountCents: resp.AmountCents, Currency: resp.Currency,
-		PaymentToken: resp.PaymentToken,
+		PaymentToken: resp.PaymentToken, Card: cardFromProto(resp.Card), CheckoutComplete: resp.CheckoutComplete,
 	}, nil
+}
+
+func (c *gatewayGRPCClient) StartPaymentMethodSetup(ctx context.Context, in StartPaymentMethodSetupInput) (StartPaymentMethodSetupResult, error) {
+	resp, err := c.client.StartPaymentMethodSetup(ctx, &proto.StartPaymentMethodSetupRequest{
+		TenantId: in.TenantID, AccountId: in.AccountID, SetupId: in.SetupID, Currency: in.Currency,
+		SuccessUrl: in.SuccessURL, CancelUrl: in.CancelURL, Config: in.Config,
+	})
+	if err != nil {
+		return StartPaymentMethodSetupResult{}, err
+	}
+	return StartPaymentMethodSetupResult{SessionID: resp.SessionId, RedirectURL: resp.RedirectUrl}, nil
+}
+
+func (c *gatewayGRPCClient) CheckPaymentMethodSetup(ctx context.Context, in CheckPaymentMethodSetupInput) (CheckPaymentMethodSetupResult, error) {
+	resp, err := c.client.CheckPaymentMethodSetup(ctx, &proto.CheckPaymentMethodSetupRequest{SessionId: in.SessionID, SetupId: in.SetupID, Config: in.Config})
+	if err != nil {
+		return CheckPaymentMethodSetupResult{}, err
+	}
+	return CheckPaymentMethodSetupResult{Status: resp.Status, PaymentToken: resp.PaymentToken, Card: cardFromProto(resp.Card)}, nil
+}
+
+func (c *gatewayGRPCClient) ReadSavedCard(ctx context.Context, in ReadSavedCardInput) (*CardDetails, error) {
+	resp, err := c.client.ReadSavedCard(ctx, &proto.ReadSavedCardRequest{PaymentToken: in.PaymentToken, Config: in.Config})
+	if err != nil {
+		return nil, err
+	}
+	return cardFromProto(resp.Card), nil
 }

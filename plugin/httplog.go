@@ -35,7 +35,7 @@ import (
 // written: sensitive headers, query parameters, and secret-shaped fields
 // in bodies (RedactSecrets). Console and panel session replies are withheld
 // whole. Checkout/vault exchanges with reusable payment references
-// withhold both bodies without capturing their contents (paymentPath).
+// withhold IDs, headers and both bodies (paymentPath).
 
 // httpLogBodyLimit is how much of each body a debug record keeps.
 const httpLogBodyLimit = 8 << 10
@@ -85,8 +85,15 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		}
 		return resp, err
 	}
-	x := &exchange{method: req.Method, url: redactURL(req.URL), reqHeader: req.Header.Clone(), start: time.Now()}
-	x.paymentBodies = paymentPath(req.URL)
+	x := &exchange{method: req.Method, start: time.Now()}
+	if resource := paymentPath(req.URL); resource != "" {
+		// Provider URLs and Location headers can contain vault references.
+		x.paymentBodies = true
+		x.url = (&url.URL{Scheme: req.URL.Scheme, Host: req.URL.Host, Path: resource}).String()
+	} else {
+		x.url = redactURL(req.URL)
+		x.reqHeader = req.Header.Clone()
+	}
 	if consolePath(req.URL) {
 		x.withhold = "console session reply"
 	} else if panelSessionPath(req.URL) {
@@ -110,7 +117,9 @@ func (t *loggingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	}
 	x.status = resp.Status
 	x.statusCode = resp.StatusCode
-	x.respHeader = resp.Header.Clone()
+	if !x.paymentBodies {
+		x.respHeader = resp.Header.Clone()
+	}
 	x.respType = resp.Header.Get("Content-Type")
 	x.respLen = resp.ContentLength
 	if resp.Body == nil {
@@ -333,21 +342,26 @@ func panelSessionPath(u *url.URL) bool {
 	return false
 }
 
-// Stripe and PayPal place reusable payment references in fields such as id,
-// including nested error responses. Withhold both bodies for the complete
-// checkout/intent resource family, including provider-compatible test endpoints.
-// Path matching avoids relying on configurable API hosts to preserve privacy.
-func paymentPath(u *url.URL) bool {
+// paymentPath returns a safe resource name for Stripe and PayPal calls,
+// including test endpoints behind a proxy prefix. The rest of the URL and
+// both bodies can contain reusable references, even on an error response.
+func paymentPath(u *url.URL) string {
 	if u == nil {
-		return false
+		return ""
 	}
 	p := strings.ToLower(u.Path)
-	for _, prefix := range []string{"/v1/checkout/sessions", "/v1/payment_intents", "/v2/checkout/orders"} {
-		if p == prefix || strings.HasPrefix(p, prefix+"/") {
-			return true
+	for _, resource := range []string{
+		"/v1/checkout/sessions", "/v1/payment_intents", "/v2/checkout/orders",
+		"/v3/vault/setup-tokens", "/v3/vault/payment-tokens",
+	} {
+		if strings.HasSuffix(p, resource) || strings.Contains(p, resource+"/") {
+			return resource
 		}
 	}
-	return false
+	if strings.Contains(p, "/v1/customers/") && strings.Contains(p, "/payment_methods/") {
+		return "/v1/customers/[redacted]/payment_methods"
+	}
+	return ""
 }
 
 var sensitiveHeaderWords = []string{

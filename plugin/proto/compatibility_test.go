@@ -48,7 +48,7 @@ func TestGatewayClientWithLegacyDescribe(t *testing.T) {
 	if info.Name != "legacy-card" || !info.SupportsRefunds || !slices.Equal(info.Currencies, []string{"CAD", "JPY"}) {
 		t.Fatalf("legacy gateway description = %v", info)
 	}
-	if info.IdempotencyWindowSeconds != 0 || info.SupportsRefundChecks || info.SupportsRecurringPayments || info.CurrencyUnitsVersion != 0 {
+	if info.IdempotencyWindowSeconds != 0 || info.SupportsRefundChecks || info.SupportsRecurringPayments || info.SupportsPaymentMethodSetup || info.SupportsSavedCardLookup || info.CurrencyUnitsVersion != 0 {
 		t.Fatalf("legacy gateway acquired additional capabilities: %v", info)
 	}
 	if _, err := client.CheckRefund(t.Context(), &rpc.CheckRefundRequest{RefundId: "refund-6"}); status.Code(err) != codes.Unimplemented {

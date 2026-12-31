@@ -354,9 +354,11 @@ call. The agent also records every RPC it makes into your plugin at debug,
 so an operator validating your integration sees what they asked and what
 your plugin asked in turn.
 
-Stripe Checkout, Stripe PaymentIntents and PayPal Orders withhold both bodies
-even at debug, without copying their contents into the log buffer. Their
-responses can contain reusable payment references under ordinary `id` fields.
+For Stripe Checkout, PaymentIntents and customer payment methods and for
+PayPal Orders and Vault, the transport withholds headers and bodies even
+at debug and logs only the origin and resource name for the URL. Reusable
+payment references can appear in paths, redirect headers and ordinary
+`id` fields.
 Other gateway authors must likewise keep vault references out of logs, errors,
 metadata and hosted checkout results; field-name redaction alone is insufficient.
 
@@ -389,6 +391,33 @@ settlement. Preserve a hosted approval URL when the provider requires customer
 action. RackBill owns the schedule and protects stored tokens with encryption
 bound to the tenant, account and gateway; never create a separate processor
 subscription or return a token in `ChargeResult` or user-visible fields.
+
+Contract 21 adds `CheckChargeResult.CheckoutComplete`. Set it on a pending
+charge only when the provider confirms the hosted page is finished and
+cannot accept further payer input. RackBill retires the redirect and form
+parameters permanently and continues polling for settlement. Leave it false
+when the payer can still retry on the same page or the page state is unknown.
+
+Contract 21 also adds hosted payment method setup without a charge. Recurring
+gateways can implement the optional `PaymentMethodSetupGateway` interface and
+advertise `SupportsPaymentMethodSetup`. In `StartPaymentMethodSetup`, use
+`SetupID` for idempotency and bind it to the provider session. Return the
+hosted page in `RedirectURL` and keep `SessionID` private. On
+`CheckPaymentMethodSetup`, verify both IDs and the provider's authorization
+for future off-session charges. Return `ChargePending` while awaiting a
+decision and `ChargeDeclined` for an expired or declined setup. Only
+`ChargeSucceeded` can supply the confidential `PaymentToken`.
+
+For a saved card, `CheckPaymentMethodSetupResult.Card` and
+`CheckChargeResult.Card` accept optional `CardDetails` from the provider.
+Include only brand, last four digits (as a string), expiration month and
+four-digit year. Leave the field nil for methods without card details.
+
+To supply display details for previously saved cards, implement
+`SavedCardReader.ReadSavedCard` and advertise `SupportsSavedCardLookup`.
+Verify the method and customer against the supplied vault reference before
+returning details. Return `nil, nil` for non-card methods. The lookup must
+never charge the method or change its authorization.
 
 `sdk.ContractVersion` names the contract between agents and plugins — the
 wire, the string vocabularies it carries (config field scopes and types,

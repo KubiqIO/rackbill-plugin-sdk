@@ -260,6 +260,7 @@ func TestLoggingTransportWithholdsPaymentBodies(t *testing.T) {
 			t.Error("withholding changed the provider request")
 		}
 		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Location", "/v3/vault/payment-tokens/private-vault-location")
 		if r.URL.Query().Get("fail") != "" {
 			w.WriteHeader(http.StatusUnprocessableEntity)
 		}
@@ -267,16 +268,31 @@ func TestLoggingTransportWithholdsPaymentBodies(t *testing.T) {
 	}))
 	defer srv.Close()
 	buf := captureLog(t, LogDebug)
-	for _, path := range []string{"/v1/checkout/sessions", "/v1/checkout/sessions/cs_paid", "/v1/payment_intents", "/v1/payment_intents/pi_paid", "/v1/payment_intents/pi_paid?expand%5B%5D=latest_charge", "/v1/payment_intents/pi_paid/cancel", "/v2/checkout/orders", "/v2/checkout/orders/order/capture", "/v2/checkout/orders/order?fail=1"} {
+	for _, path := range []string{
+		"/v1/checkout/sessions", "/v1/checkout/sessions/cs_paid", "/v1/checkout/sessions/cs_privateSetup?expand%5B%5D=setup_intent.payment_method",
+		"/v1/customers/cus_privateCustomer/payment_methods/pm_privateMethod",
+		"/gateway/v1/customers/cus_privateCustomer/payment_methods/pm_privateMethod",
+		"/gateway/v1/checkout/sessions/cs_privateSetup",
+		"/v1/payment_intents", "/v1/payment_intents/pi_paid", "/v1/payment_intents/pi_paid?expand%5B%5D=latest_charge", "/v1/payment_intents/pi_paid/cancel",
+		"/v2/checkout/orders", "/v2/checkout/orders/order/capture", "/v2/checkout/orders/order?fail=1",
+		"/v3/vault/setup-tokens", "/v3/vault/setup-tokens/private-vault-id",
+		"/v3/vault/payment-tokens", "/gateway/v3/vault/payment-tokens/private-vault-id?fail=1",
+	} {
 		t.Run(path, func(t *testing.T) {
 			buf.Reset()
-			resp, err := HTTPClient(time.Second).Post(srv.URL+path, "application/json", strings.NewReader(request))
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodPost, srv.URL+path, strings.NewReader(request))
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Referer", "https://example.test/v3/vault/setup-tokens/private-vault-referrer")
+			resp, err := HTTPClient(time.Second).Do(req)
 			if err != nil {
 				t.Fatal(err)
 			}
 			body, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
-			if string(body) != response {
+			if string(body) != response || !strings.Contains(resp.Header.Get("Location"), "private-vault-location") {
 				t.Fatal("withholding changed the provider response")
 			}
 			line := strings.TrimSpace(buf.String())
@@ -284,7 +300,7 @@ func TestLoggingTransportWithholdsPaymentBodies(t *testing.T) {
 			if strings.Count(msg, "bytes withheld: payment provider body") != 2 || kv["request_bytes"] != float64(len(request)) || kv["response_bytes"] != float64(len(response)) || kv["status"] != float64(resp.StatusCode) {
 				t.Fatalf("payment exchange metadata missing: %s", line)
 			}
-			for _, secret := range []string{"private-vault-request", "private-vault-response", "pm_privateMethod", "cus_privateCustomer", "pm_privateGenerated", "mandate_privateGenerated"} {
+			for _, secret := range []string{"private-vault-", "pm_privateMethod", "cus_privateCustomer", "pm_privateGenerated", "mandate_privateGenerated", "cs_privateSetup"} {
 				if strings.Contains(line, secret) {
 					t.Fatal("payment reference entered debug log")
 				}
@@ -311,12 +327,15 @@ func (paymentErrorTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 func TestLoggingTransportPaymentErrorOmitsProviderDetails(t *testing.T) {
 	buf := captureLog(t, LogDebug)
 	c := &http.Client{Transport: LoggingTransport(paymentErrorTransport{})}
-	_, err := c.Post("https://example.invalid/v2/checkout/orders", "application/json", strings.NewReader(`{"id":"private-vault-value"}`))
-	if err == nil || !strings.Contains(err.Error(), "private-vault-value") {
-		t.Fatal("transport must preserve the caller's error")
-	}
-	if strings.Contains(buf.String(), "private-vault-value") || !strings.Contains(buf.String(), "payment provider transport failed") {
-		t.Fatal("payment transport error entered debug log")
+	for _, path := range []string{"/v2/checkout/orders", "/v3/vault/setup-tokens/private-vault-id", "/v3/vault/payment-tokens", "/v1/customers/cus_private/payment_methods/pm_private"} {
+		buf.Reset()
+		_, err := c.Post("https://example.invalid"+path, "application/json", strings.NewReader(`{"id":"private-vault-value"}`))
+		if err == nil || !strings.Contains(err.Error(), "private-vault-value") {
+			t.Fatal("transport must preserve the caller's error")
+		}
+		if strings.Contains(buf.String(), "private") || !strings.Contains(buf.String(), "payment provider transport failed") {
+			t.Fatal("payment transport error entered debug log")
+		}
 	}
 }
 
